@@ -206,6 +206,7 @@ def create_app(scheduler, port, token):
                             status_code=200 if healthy else 503)
 
     app.add_route("/health", health, methods=["GET"])
+    app.add_route("/healthz", health, methods=["GET"])
     return StaticBearer(app, token) if token is not None else app
 
 
