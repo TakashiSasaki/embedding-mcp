@@ -1,0 +1,16 @@
+{
+  "name": "embedding",
+  "unit": "embedding-mcp.service",
+  "command": [
+    "@APP@/.venv/bin/python",
+    "@APP@/service/main.py",
+    "--state-dir",
+    "%S/embedding-mcp",
+    "--runtime-dir",
+    "%t/embedding-mcp"
+  ],
+  "health": "http://127.0.0.1:18765/healthz",
+  "requirements": "deploy/rootfs/requirements.lock",
+  "build": "deploy/rootfs/build.sh",
+  "web": "@APP@/service/web"
+}
