@@ -1,0 +1,22 @@
+2026-11-09 22:29:24,470 [INFO] === Starting Focused Remediation & Single 8192 Forward Verification ===
+2026-11-09 22:29:24,470 [INFO] Starting llama-server: /data/cpu-embedding-experiments/main/.assets/embedding-worker/6a9045a9e9b2-f0e07667d8513b72/llama-server -m /data/cpu-embedding-experiments/main/.assets/embeddinggemma-2-Q8_0.gguf --embedding --pooling mean -ngl 0 -np 1 -t 2 -tb 2 -c 8192 -b 8192 -ub 8192 --host 127.0.0.1 --port 38413 --no-mmproj --log-verbosity 1
+2026-11-09 22:29:26,015 [INFO] llama-server PID=523443 is ready on port 38413 (startup 1.54s)
+2026-11-09 22:29:26,015 [INFO] Regenerating deterministic full texts and token IDs...
+2026-11-09 22:29:26,074 [INFO] Regenerated document for Target=512: ActualTokens=512 (First10=[2, 3250, 236787, 7293, 1109, 1816, 236787, 23253, 237496, 237669], Last10=[8906, 3550, 20340, 236764, 15468, 52322, 36787, 1131, 235500, 1])
+2026-11-09 22:29:26,325 [INFO] Regenerated document for Target=2048: ActualTokens=2048 (First10=[2, 3250, 236787, 7293, 1109, 1816, 236787, 23253, 237496, 237669], Last10=[143710, 236924, 79428, 51139, 4681, 41193, 27490, 532, 9413, 1])
+2026-11-09 22:29:26,858 [INFO] Regenerated document for Target=4096: ActualTokens=4096 (First10=[2, 3250, 236787, 7293, 1109, 1816, 236787, 23253, 237496, 237669], Last10=[2744, 17047, 236761, 147224, 236743, 236778, 13217, 47641, 236743, 1])
+2026-11-09 22:29:28,071 [INFO] Regenerated document for Target=8192: ActualTokens=8192 (First10=[2, 3250, 236787, 7293, 1109, 1816, 236787, 23253, 237496, 237669], Last10=[61118, 236761, 138, 19990, 110368, 110368, 110368, 110368, 110368, 1])
+2026-11-09 22:29:28,071 [INFO] Target 512: 100% verified match with prior manifest (First10 & Last10 IDs identical)
+2026-11-09 22:29:28,071 [INFO] Target 2048: 100% verified match with prior manifest (First10 & Last10 IDs identical)
+2026-11-09 22:29:28,071 [INFO] Target 4096: 100% verified match with prior manifest (First10 & Last10 IDs identical)
+2026-11-09 22:29:28,072 [INFO] Target 8192: 100% verified match with prior manifest (First10 & Last10 IDs identical)
+2026-11-09 22:29:28,080 [INFO] Saved complete untruncated documents and token IDs to /data/cpu-embedding-experiments/main/benchmark-results/20261109-text-small/long-context/full_input_documents_and_tokens.json
+2026-11-09 22:29:28,080 [INFO] === Preparing ONE Single 8,192 Token Forward Verification ===
+2026-11-09 22:29:28,080 [INFO] Input text character length: 36335 chars, tokens: 8192
+2026-11-09 22:29:28,080 [INFO] Dispatching /v1/embeddings request (Timeout: 300s)...
+2026-11-09 22:32:02,950 [INFO] Forward request completed in 154.840 seconds
+2026-11-09 22:32:02,950 [INFO] Response: dim=768, usage={'prompt_tokens': 8192, 'total_tokens': 8192}
+2026-11-09 22:32:02,950 [INFO] Server PID 523443 sampled peak memory during forward: VmRSS=1760.39 MiB, VmHWM=1760.39 MiB
+2026-11-09 22:32:02,951 [INFO] Saved complete response JSON to /data/cpu-embedding-experiments/main/benchmark-results/20261109-text-small/long-context/verification_8192_response.json
+2026-11-09 22:32:02,952 [INFO] Saved verification profile to /data/cpu-embedding-experiments/main/benchmark-results/20261109-text-small/long-context/verification_8192_profile.json
+2026-11-09 22:32:03,216 [INFO] Server terminated. Logs written to /data/cpu-embedding-experiments/main/benchmark-results/20261109-text-small/long-context/verification_8192_server_stdout.log and /data/cpu-embedding-experiments/main/benchmark-results/20261109-text-small/long-context/verification_8192_server_stderr.log

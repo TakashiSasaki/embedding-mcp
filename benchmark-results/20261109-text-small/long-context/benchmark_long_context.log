@@ -1,0 +1,37 @@
+2026-11-09 22:07:43,773 [INFO] === Starting EmbeddingGemma 2 Long-Context Inference Benchmark ===
+2026-11-09 22:07:44,004 [INFO] Verified EmbeddingGemma 2 GGUF SHA-256: 2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135
+2026-11-09 22:07:44,005 [INFO] Starting llama-server for EmbeddingGemma 2 (port 44145, -c 8192, -t 2)...
+2026-11-09 22:07:45,547 [INFO] Server is ready (startup time: 1.542 s)
+2026-11-09 22:07:45,548 [INFO] Prefix analysis: Total=9, Special=2 (IDs [2, 1]), PurePrefix=7
+2026-11-09 22:07:45,603 [INFO] Prepared document for Target=512: ActualTokens=512 (Prefix=7, Body=503, Special=2)
+2026-11-09 22:07:45,844 [INFO] Prepared document for Target=2048: ActualTokens=2048 (Prefix=7, Body=2039, Special=2)
+2026-11-09 22:07:46,346 [INFO] Prepared document for Target=4096: ActualTokens=4096 (Prefix=7, Body=4087, Special=2)
+2026-11-09 22:07:47,517 [INFO] Prepared document for Target=8192: ActualTokens=8192 (Prefix=7, Body=8183, Special=2)
+2026-11-09 22:07:47,518 [INFO] Saved input_document_and_tokens.json
+2026-11-09 22:07:47,518 [INFO] === Benchmarking Context Length: Target 512 (Actual 512) ===
+2026-11-09 22:07:47,518 [INFO] Running 1 warmup for length 512...
+2026-11-09 22:07:56,006 [INFO] [1] Length=512 Rep=1 -> Forward=4.23 s (4230.4 ms), Throughput=121.0 tok/s, RSS=34.0 MiB
+2026-11-09 22:08:00,237 [INFO] [2] Length=512 Rep=2 -> Forward=4.23 s (4227.6 ms), Throughput=121.1 tok/s, RSS=34.0 MiB
+2026-11-09 22:08:04,473 [INFO] [3] Length=512 Rep=3 -> Forward=4.23 s (4232.1 ms), Throughput=121.0 tok/s, RSS=34.0 MiB
+2026-11-09 22:08:04,473 [INFO] === Benchmarking Context Length: Target 2048 (Actual 2048) ===
+2026-11-09 22:08:04,474 [INFO] Running 1 warmup for length 2048...
+2026-11-09 22:08:49,877 [INFO] [4] Length=2048 Rep=1 -> Forward=22.65 s (22655.0 ms), Throughput=90.4 tok/s, RSS=34.0 MiB
+2026-11-09 22:09:12,549 [INFO] [5] Length=2048 Rep=2 -> Forward=22.66 s (22661.8 ms), Throughput=90.4 tok/s, RSS=34.0 MiB
+2026-11-09 22:09:35,230 [INFO] [6] Length=2048 Rep=3 -> Forward=22.67 s (22670.7 ms), Throughput=90.3 tok/s, RSS=34.0 MiB
+2026-11-09 22:09:35,230 [INFO] === Benchmarking Context Length: Target 4096 (Actual 4096) ===
+2026-11-09 22:09:35,230 [INFO] Running 1 warmup for length 4096...
+2026-11-09 22:11:25,492 [INFO] [7] Length=4096 Rep=1 -> Forward=55.01 s (55012.4 ms), Throughput=74.5 tok/s, RSS=34.0 MiB
+2026-11-09 22:12:20,730 [INFO] [8] Length=4096 Rep=2 -> Forward=55.22 s (55219.1 ms), Throughput=74.2 tok/s, RSS=34.0 MiB
+2026-11-09 22:13:16,059 [INFO] [9] Length=4096 Rep=3 -> Forward=55.31 s (55309.0 ms), Throughput=74.1 tok/s, RSS=34.0 MiB
+2026-11-09 22:13:16,059 [INFO] === Benchmarking Context Length: Target 8192 (Actual 8192) ===
+2026-11-09 22:13:16,059 [INFO] Running 1 warmup for length 8192...
+2026-11-09 22:18:23,997 [INFO] [10] Length=8192 Rep=1 -> Forward=153.40 s (153403.8 ms), Throughput=53.4 tok/s, RSS=34.0 MiB
+2026-11-09 22:18:23,997 [INFO] All long-context evaluations finished in 640.22 seconds
+2026-11-09 22:18:23,998 [INFO] Saved raw_measurements.json and raw_measurements.csv
+2026-11-09 22:18:23,998 [INFO] Saved aggregate_summary.json and aggregate_summary.csv
+2026-11-09 22:18:23,998 [INFO] Generating long-context comparison charts (SVG & PNG)...
+2026-11-09 22:18:23,998 [INFO] Saved long_context_comparison.svg
+2026-11-09 22:18:24,038 [INFO] Saved long_context_comparison.png
+2026-11-09 22:18:24,038 [INFO] Computing SHA256 manifest and creating deliverables_long_context.zip...
+2026-11-09 22:18:24,042 [INFO] Saved deliverables_long_context.zip (10 files, 33361 bytes)
+2026-11-09 22:18:24,306 [INFO] llama-server stopped cleanly.

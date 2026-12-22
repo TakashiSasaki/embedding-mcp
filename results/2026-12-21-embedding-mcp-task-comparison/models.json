@@ -1,0 +1,78 @@
+{
+  "service_version": "0.6.0+local.3ef0b35015f0",
+  "inputs": [
+    {
+      "text": "東京の桜はいつ咲く？",
+      "task": "search_query"
+    },
+    {
+      "text": "東京の桜は春に満開になる。",
+      "task": "document",
+      "title": "東京の桜"
+    },
+    {
+      "text": "北海道では冬に雪が積もる。",
+      "task": "document"
+    }
+  ],
+  "pool_span": "body",
+  "models": {
+    "e5": {
+      "tested_dims": [
+        384,
+        256,
+        128,
+        1
+      ],
+      "model_sha256": "6a5b2dfb958f98c851028f8c08424458249359ea921314be378f8b82088dcac1",
+      "mrl_supported": false,
+      "max_score_or_margin_error": 1.1102230246251565e-16,
+      "max_vector_error": 7.406711410862243e-09,
+      "inference_count": 3
+    },
+    "minilm": {
+      "tested_dims": [
+        384,
+        256,
+        128,
+        1
+      ],
+      "model_sha256": "fa47907f8732d52ba31796d74bc87c4642b76da465d7d1f74df04ca89f3a9aab",
+      "mrl_supported": false,
+      "max_score_or_margin_error": 5.551115123125783e-17,
+      "max_vector_error": 1.1439013625214045e-08,
+      "inference_count": 3
+    },
+    "qwen3": {
+      "tested_dims": [
+        1024,
+        768,
+        512,
+        256,
+        128,
+        64,
+        32,
+        1
+      ],
+      "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "mrl_supported": true,
+      "max_score_or_margin_error": 1.1102230246251565e-16,
+      "max_vector_error": 2.330307602438353e-08,
+      "inference_count": 3
+    },
+    "embeddinggemma2": {
+      "tested_dims": [
+        768,
+        512,
+        256,
+        128,
+        1
+      ],
+      "model_sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "mrl_supported": true,
+      "max_score_or_margin_error": 5.551115123125783e-17,
+      "max_vector_error": 2.24901938183919e-08,
+      "inference_count": 3
+    }
+  }
+}

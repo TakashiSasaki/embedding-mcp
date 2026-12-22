@@ -12,11 +12,11 @@ from common import ASSETS, PROJECT
 LOCK = PROJECT / "assets.lock.json"
 MANIFEST = json.loads(LOCK.read_text())
 GROUPS = MANIFEST["groups"]
-TEXT_MODELS = ("e5", "minilm", "labse", "gemma2", "qwen3")
+TEXT_MODELS = ("e5", "minilm", "labse", "embeddinggemma2", "qwen3")
 REFERENCES = ("e5", "minilm", "labse")
 ALIASES = {
     "text": ("runtime", *TEXT_MODELS),
-    "multimodal": ("runtime", "gemma2", "gemma2-media"),
+    "multimodal": ("runtime", "embeddinggemma2", "embeddinggemma2-media"),
     "reference": ("runtime", *REFERENCES, *(f"ref-{model}" for model in REFERENCES)),
     "nonbert": ("ref-laser", "ref-potion"),
     "all": tuple(GROUPS),

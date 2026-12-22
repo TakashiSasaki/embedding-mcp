@@ -4,6 +4,8 @@
   "command": [
     "@APP@/.venv/bin/python",
     "@APP@/service/main.py",
+    "--assets",
+    "@APP@/.assets",
     "--state-dir",
     "%S/embedding-mcp",
     "--runtime-dir",

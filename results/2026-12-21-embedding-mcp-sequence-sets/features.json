@@ -1,0 +1,567 @@
+{
+  "models": [
+    {
+      "attention_rules": {
+        "actions": [
+          "allow",
+          "block",
+          "bias"
+        ],
+        "scopes": [
+          "layer",
+          "query_head"
+        ],
+        "text_presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ]
+      },
+      "dimension": 384,
+      "heads": 12,
+      "id": "e5",
+      "layers": 12,
+      "max_tokens": 511,
+      "modalities": [
+        "text"
+      ],
+      "model_sha256": "6a5b2dfb958f98c851028f8c08424458249359ea921314be378f8b82088dcac1",
+      "name": "multilingual-e5-small",
+      "pooling": "mean",
+      "projector_present": null,
+      "projector_sha256": null,
+      "state_dimension": 384,
+      "text_experiments": {
+        "allow_empty_row": true,
+        "apply_mask_to_refs": true,
+        "attention_stats": true,
+        "compare_texts": true,
+        "comparison_modes": [
+          "symmetric",
+          "asymmetric"
+        ],
+        "diagonal": true,
+        "document_with_title": "passage: {title}\n{text}",
+        "embed_set": {
+          "allow_chunking": true,
+          "expected_input_count": true,
+          "max_chunked_inputs": 256,
+          "max_inputs": 16
+        },
+        "expected_rule_count": true,
+        "full_attention_layers": null,
+        "head_scales": true,
+        "include_resolved_spans": true,
+        "invert": true,
+        "layer_probes": true,
+        "local_instructions": [],
+        "max_async_sweep": 128,
+        "max_compact_page": 128,
+        "max_compare_items": 32,
+        "max_head_scales": 128,
+        "max_output_dims": 16,
+        "max_page": 32,
+        "max_reference_texts": 16,
+        "max_rules": 64,
+        "max_span_pairs": 8,
+        "max_state_rows_per_request": 2048,
+        "max_sweep": 32,
+        "mrl_supported": false,
+        "named_spans": [
+          "prefix",
+          "title",
+          "body"
+        ],
+        "native_summary": true,
+        "output_dim": true,
+        "output_dims": true,
+        "pad_gemm_rows": false,
+        "pooling_override": [
+          "mean",
+          "last",
+          "first",
+          "max"
+        ],
+        "position_ids": false,
+        "recommended_mrl_dims": [],
+        "reference_masks_require_no_rules": true,
+        "sequence_sets": null,
+        "span_pairs_granularity": [
+          "head",
+          "layer",
+          "summary"
+        ],
+        "span_pooling": "mean",
+        "span_selectors": [
+          "token_range",
+          "match_text",
+          "char_span",
+          "named"
+        ],
+        "special": [
+          "bos",
+          "eos"
+        ],
+        "special_requires_boundary": true,
+        "state_encoding": "f32_base64",
+        "task_presets": {
+          "classification": "query: {text}",
+          "clustering": "query: {text}",
+          "code_retrieval": "query: {text}",
+          "document": "passage: {text}",
+          "fact_checking": "query: {text}",
+          "none": "{text}",
+          "question_answering": "query: {text}",
+          "search_query": "query: {text}",
+          "sentence_similarity": "query: {text}"
+        },
+        "threads": 4,
+        "title_style": "local_first_line"
+      },
+      "weights_present": true
+    },
+    {
+      "attention_rules": {
+        "actions": [
+          "allow",
+          "block",
+          "bias"
+        ],
+        "scopes": [
+          "layer",
+          "query_head"
+        ],
+        "text_presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ]
+      },
+      "dimension": 384,
+      "heads": 12,
+      "id": "minilm",
+      "layers": 12,
+      "max_tokens": 128,
+      "modalities": [
+        "text"
+      ],
+      "model_sha256": "fa47907f8732d52ba31796d74bc87c4642b76da465d7d1f74df04ca89f3a9aab",
+      "name": "paraphrase-multilingual-MiniLM-L12-v2",
+      "pooling": "mean",
+      "projector_present": null,
+      "projector_sha256": null,
+      "state_dimension": 384,
+      "text_experiments": {
+        "allow_empty_row": true,
+        "apply_mask_to_refs": true,
+        "attention_stats": true,
+        "compare_texts": true,
+        "comparison_modes": [
+          "symmetric",
+          "asymmetric"
+        ],
+        "diagonal": true,
+        "document_with_title": "{title}\n{text}",
+        "embed_set": {
+          "allow_chunking": true,
+          "expected_input_count": true,
+          "max_chunked_inputs": 256,
+          "max_inputs": 16
+        },
+        "expected_rule_count": true,
+        "full_attention_layers": null,
+        "head_scales": true,
+        "include_resolved_spans": true,
+        "invert": true,
+        "layer_probes": true,
+        "local_instructions": [],
+        "max_async_sweep": 128,
+        "max_compact_page": 128,
+        "max_compare_items": 32,
+        "max_head_scales": 128,
+        "max_output_dims": 16,
+        "max_page": 32,
+        "max_reference_texts": 16,
+        "max_rules": 64,
+        "max_span_pairs": 8,
+        "max_state_rows_per_request": 2048,
+        "max_sweep": 32,
+        "mrl_supported": false,
+        "named_spans": [
+          "prefix",
+          "title",
+          "body"
+        ],
+        "native_summary": true,
+        "output_dim": true,
+        "output_dims": true,
+        "pad_gemm_rows": false,
+        "pooling_override": [
+          "mean",
+          "last",
+          "first",
+          "max"
+        ],
+        "position_ids": false,
+        "recommended_mrl_dims": [],
+        "reference_masks_require_no_rules": true,
+        "sequence_sets": null,
+        "span_pairs_granularity": [
+          "head",
+          "layer",
+          "summary"
+        ],
+        "span_pooling": "mean",
+        "span_selectors": [
+          "token_range",
+          "match_text",
+          "char_span",
+          "named"
+        ],
+        "special": [
+          "bos",
+          "eos"
+        ],
+        "special_requires_boundary": true,
+        "state_encoding": "f32_base64",
+        "task_presets": {
+          "classification": "{text}",
+          "clustering": "{text}",
+          "code_retrieval": "{text}",
+          "document": "{text}",
+          "fact_checking": "{text}",
+          "none": "{text}",
+          "question_answering": "{text}",
+          "search_query": "{text}",
+          "sentence_similarity": "{text}"
+        },
+        "threads": 4,
+        "title_style": "local_first_line"
+      },
+      "weights_present": true
+    },
+    {
+      "attention_rules": {
+        "actions": [
+          "allow",
+          "block",
+          "bias"
+        ],
+        "scopes": [
+          "layer",
+          "query_head"
+        ],
+        "text_presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ]
+      },
+      "dimension": 1024,
+      "heads": 16,
+      "id": "qwen3",
+      "layers": 28,
+      "max_tokens": 1024,
+      "modalities": [
+        "text"
+      ],
+      "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "name": "Qwen3-Embedding-0.6B",
+      "pooling": "last",
+      "projector_present": null,
+      "projector_sha256": null,
+      "state_dimension": 1024,
+      "text_experiments": {
+        "allow_empty_row": true,
+        "apply_mask_to_refs": true,
+        "attention_stats": true,
+        "compare_texts": true,
+        "comparison_modes": [
+          "symmetric",
+          "asymmetric"
+        ],
+        "diagonal": true,
+        "document_with_title": "{title}\n{text}",
+        "embed_set": {
+          "allow_chunking": true,
+          "expected_input_count": true,
+          "max_chunked_inputs": 256,
+          "max_inputs": 16
+        },
+        "expected_rule_count": true,
+        "full_attention_layers": null,
+        "head_scales": true,
+        "include_resolved_spans": true,
+        "invert": true,
+        "layer_probes": true,
+        "local_instructions": [
+          "question_answering",
+          "fact_checking",
+          "code_retrieval",
+          "classification",
+          "clustering",
+          "sentence_similarity"
+        ],
+        "max_async_sweep": 128,
+        "max_compact_page": 128,
+        "max_compare_items": 32,
+        "max_head_scales": 128,
+        "max_output_dims": 16,
+        "max_page": 32,
+        "max_reference_texts": 16,
+        "max_rules": 64,
+        "max_span_pairs": 8,
+        "max_state_rows_per_request": 2048,
+        "max_sweep": 32,
+        "mrl_supported": true,
+        "named_spans": [
+          "prefix",
+          "title",
+          "body"
+        ],
+        "native_summary": true,
+        "output_dim": true,
+        "output_dims": true,
+        "pad_gemm_rows": false,
+        "pooling_override": [
+          "mean",
+          "last",
+          "first",
+          "max"
+        ],
+        "position_ids": true,
+        "recommended_mrl_dims": [
+          1024,
+          768,
+          512,
+          256,
+          128,
+          64,
+          32
+        ],
+        "reference_masks_require_no_rules": true,
+        "sequence_sets": null,
+        "span_pairs_granularity": [
+          "head",
+          "layer",
+          "summary"
+        ],
+        "span_pooling": "mean",
+        "span_selectors": [
+          "token_range",
+          "match_text",
+          "char_span",
+          "named"
+        ],
+        "special": [
+          "bos",
+          "eos"
+        ],
+        "special_requires_boundary": true,
+        "state_encoding": "f32_base64",
+        "task_presets": {
+          "classification": "Instruct: Represent this text for classification by topic\nQuery:{text}",
+          "clustering": "Instruct: Represent this text for clustering by topic\nQuery:{text}",
+          "code_retrieval": "Instruct: Given a programming query, retrieve relevant code snippets\nQuery:{text}",
+          "document": "{text}",
+          "fact_checking": "Instruct: Given a claim, retrieve evidence that supports or refutes the claim\nQuery:{text}",
+          "none": "{text}",
+          "question_answering": "Instruct: Given a question, retrieve passages that answer the question\nQuery:{text}",
+          "search_query": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:{text}",
+          "sentence_similarity": "Instruct: Represent this sentence for semantic similarity\nQuery:{text}"
+        },
+        "threads": 4,
+        "title_style": "local_first_line"
+      },
+      "weights_present": true
+    },
+    {
+      "attention_rules": {
+        "actions": [
+          "allow",
+          "block",
+          "bias"
+        ],
+        "scopes": [
+          "layer",
+          "query_head"
+        ],
+        "text_presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ]
+      },
+      "dimension": 768,
+      "heads": 4,
+      "id": "embeddinggemma2",
+      "layers": 24,
+      "max_tokens": 2048,
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "model_sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "name": "EmbeddingGemma 2",
+      "pooling": "mean",
+      "projector_present": true,
+      "projector_sha256": "0531309472a6bc6f4b146c3736eee7795ec9db1903c25490d3c937490cef6dd8",
+      "state_dimension": 512,
+      "text_experiments": {
+        "allow_empty_row": true,
+        "apply_mask_to_refs": true,
+        "attention_stats": true,
+        "compare_texts": true,
+        "comparison_modes": [
+          "symmetric",
+          "asymmetric"
+        ],
+        "diagonal": true,
+        "document_with_title": "title: {title} | text: {text}",
+        "embed_set": {
+          "allow_chunking": true,
+          "expected_input_count": true,
+          "max_chunked_inputs": 256,
+          "max_inputs": 16
+        },
+        "expected_rule_count": true,
+        "full_attention_layers": [
+          5,
+          11,
+          17,
+          23
+        ],
+        "head_scales": true,
+        "include_resolved_spans": true,
+        "invert": true,
+        "layer_probes": true,
+        "local_instructions": [],
+        "max_async_sweep": 128,
+        "max_compact_page": 128,
+        "max_compare_items": 32,
+        "max_head_scales": 128,
+        "max_output_dims": 16,
+        "max_page": 32,
+        "max_reference_texts": 16,
+        "max_rules": 64,
+        "max_span_pairs": 8,
+        "max_state_rows_per_request": 2048,
+        "max_sweep": 32,
+        "mrl_supported": true,
+        "named_spans": [
+          "prefix",
+          "title",
+          "body"
+        ],
+        "native_summary": true,
+        "output_dim": true,
+        "output_dims": true,
+        "pad_gemm_rows": true,
+        "pooling_override": [
+          "mean",
+          "last",
+          "first",
+          "max"
+        ],
+        "position_ids": true,
+        "recommended_mrl_dims": [
+          768,
+          512,
+          256,
+          128
+        ],
+        "reference_masks_require_no_rules": true,
+        "sequence_sets": {
+          "deduplicate": "exact_sequence",
+          "expected_sequence_count": true,
+          "full_layers_0based": [
+            5,
+            11,
+            17,
+            23
+          ],
+          "independent_components": true,
+          "max_components_per_sequence": 64,
+          "max_job_regions": 4096,
+          "max_job_sequences": 8192,
+          "max_probes": 32,
+          "max_regions": 1024,
+          "max_sequences": 256,
+          "max_text_bytes": 32768,
+          "max_tokens": 2048,
+          "max_units": 512,
+          "persistent_jobs": true,
+          "pooling": [
+            "unit_sequence_mean",
+            "token_mean"
+          ],
+          "position_mode": "reset_per_sequence",
+          "scopes": [
+            "all",
+            "same_parent",
+            "shared_prefix"
+          ],
+          "serialization": [
+            "posix_absolute",
+            "words"
+          ],
+          "sliding_radius": 512
+        },
+        "span_pairs_granularity": [
+          "head",
+          "layer",
+          "summary"
+        ],
+        "span_pooling": "mean",
+        "span_selectors": [
+          "token_range",
+          "match_text",
+          "char_span",
+          "named"
+        ],
+        "special": [
+          "bos",
+          "eos"
+        ],
+        "special_requires_boundary": true,
+        "state_encoding": "f32_base64",
+        "task_presets": {
+          "classification": "task: classification | query: {text}",
+          "clustering": "task: clustering | query: {text}",
+          "code_retrieval": "task: code retrieval | query: {text}",
+          "document": "title: none | text: {text}",
+          "fact_checking": "task: fact checking | query: {text}",
+          "none": "{text}",
+          "question_answering": "task: question answering | query: {text}",
+          "search_query": "task: search result | query: {text}",
+          "sentence_similarity": "task: sentence similarity | query: {text}"
+        },
+        "threads": 4,
+        "title_style": "model_template"
+      },
+      "weights_present": true
+    }
+  ]
+}

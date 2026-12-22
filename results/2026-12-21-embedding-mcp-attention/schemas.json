@@ -1,0 +1,2067 @@
+{
+  "version": "0.2.0+local.5bde2394257c",
+  "inputSchemas": {
+    "list_models": {
+      "properties": {},
+      "title": "list_modelsArguments",
+      "type": "object"
+    },
+    "inspect_input": {
+      "$defs": {
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "gemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "maxLength": 32768,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Multipart"
+            }
+          ],
+          "title": "Input"
+        },
+        "include_tokens": {
+          "default": false,
+          "title": "Include Tokens",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model",
+        "input"
+      ],
+      "title": "inspect_inputArguments",
+      "type": "object"
+    },
+    "embed": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "allow",
+                "block"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "action",
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "gemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "maxLength": 32768,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Multipart"
+            }
+          ],
+          "title": "Input"
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttentionMask"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "pool_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "return_token_states_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attention_stats": {
+          "default": false,
+          "title": "Attention Stats",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model",
+        "input"
+      ],
+      "title": "embedArguments",
+      "type": "object"
+    },
+    "embed_batch": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "ExperimentItem": {
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "maxLength": 32768,
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Multipart"
+                }
+              ],
+              "title": "Input"
+            },
+            "mask": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AttentionMask"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "pool_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "return_token_states_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "attention_stats": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Attention Stats"
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "title": "ExperimentItem",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "allow",
+                "block"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "action",
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "gemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ExperimentItem"
+              },
+              {
+                "maxLength": 32768,
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Multipart"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "pool_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "return_token_states_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attention_stats": {
+          "default": false,
+          "title": "Attention Stats",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model",
+        "inputs"
+      ],
+      "title": "embed_batchArguments",
+      "type": "object"
+    },
+    "embed_mask_sweep": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "allow",
+                "block"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "action",
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "NamedMask": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "mask": {
+              "$ref": "#/$defs/AttentionMask"
+            }
+          },
+          "required": [
+            "name",
+            "mask"
+          ],
+          "title": "NamedMask",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "gemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "input": {
+          "maxLength": 32768,
+          "minLength": 1,
+          "title": "Input",
+          "type": "string"
+        },
+        "masks": {
+          "items": {
+            "$ref": "#/$defs/NamedMask"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Masks",
+          "type": "array"
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "pool_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "return_token_states_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attention_stats": {
+          "default": false,
+          "title": "Attention Stats",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model",
+        "input",
+        "masks"
+      ],
+      "title": "embed_mask_sweepArguments",
+      "type": "object"
+    },
+    "submit_embedding_job": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "EmbeddingItem": {
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "maxLength": 32768,
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Multipart"
+                }
+              ],
+              "title": "Input"
+            },
+            "mask": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AttentionMask"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "title": "EmbeddingItem",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "enum": [
+                "allow",
+                "block"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "discriminator": {
+                "mapping": {
+                  "all": "#/$defs/AllTokens",
+                  "modality": "#/$defs/ModalitySelector",
+                  "part": "#/$defs/PartSelector",
+                  "range": "#/$defs/TokenRange"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AllTokens"
+                },
+                {
+                  "$ref": "#/$defs/TokenRange"
+                },
+                {
+                  "$ref": "#/$defs/ModalitySelector"
+                },
+                {
+                  "$ref": "#/$defs/PartSelector"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "action",
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "gemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EmbeddingItem"
+              },
+              {
+                "maxLength": 32768,
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Multipart"
+              }
+            ]
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "idempotency_key": {
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "encoding": {
+          "default": "f32_base64",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "inputs",
+        "idempotency_key"
+      ],
+      "title": "submit_embedding_jobArguments",
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "environment": {
+    "cpu": "Neoverse-N1",
+    "arch": "aarch64",
+    "cpu_count": 4,
+    "os": "Ubuntu 24.04.5 LTS",
+    "mem_total_kib": 24548080,
+    "service_threads": 4,
+    "python": "3.12.3",
+    "mcp": "1.30.0"
+  },
+  "engine": {
+    "version": "0.9.0-dev+local.bb072c0d428f",
+    "artifact_id": "4eb8d6461ea41aadbca77c19c0422a8cde4c4e7037139e469c3dbeaa1b2673d2",
+    "upstream_release": "b12110",
+    "upstream_commit": "cd959bae99ff4bed22bef2604f45241c09bbb8c8",
+    "upstream_archive_sha256": "fbe74146a3cdc00f706773eb233bc4aedb7d8c3c7e2122440e492a99c1ec5a76",
+    "patch_sha256": "cc6fdbcb0856376b1d6461158a3e8e6e54b98e8ac4bc6f3d9e6ac3b56f8a2d26",
+    "source_revision": "bb072c0d428ffef7160a660a0bda391aa8ce63ba",
+    "dirty": false
+  },
+  "deploy_time_utc": "2026-12-21 06:22:52 UTC",
+  "service": {
+    "MemoryMax": 5368709120,
+    "MemoryHigh": 4294967296,
+    "MemoryPeak": 708132864,
+    "NRestarts": 0
+  },
+  "service_memory_events": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "isolated_rootfs_starts": [
+    {
+      "data_mounted": false,
+      "start": 1,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.4.0+local.bb072c0d428f"
+      },
+      "tools": 14,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    },
+    {
+      "data_mounted": false,
+      "start": 2,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.4.0+local.bb072c0d428f"
+      },
+      "tools": 14,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    }
+  ],
+  "loopback_and_https_identical_fields": [
+    "bias_example",
+    "engine_id",
+    "model_ids",
+    "partial",
+    "summary",
+    "tool_count",
+    "version"
+  ],
+  "https": {
+    "version": "0.4.0+local.bb072c0d428f",
+    "engine_id": "4eb8d6461ea41aadbca77c19c0422a8cde4c4e7037139e469c3dbeaa1b2673d2",
+    "tool_count": 14,
+    "model_ids": [
+      "e5",
+      "minilm",
+      "qwen3",
+      "embeddinggemma2"
+    ],
+    "bias_example": {
+      "raw_norm": 555.5836756199232,
+      "dimension": 768,
+      "resolved_spans": {
+        "pool_span": [
+          8,
+          9
+        ],
+        "rules": [
+          {
+            "index": 0,
+            "query": [
+              8,
+              9
+            ],
+            "key": [
+              1,
+              2
+            ]
+          }
+        ],
+        "span_pairs": [
+          {
+            "name": "bank_to_river",
+            "query_span": [
+              8,
+              9
+            ],
+            "key_span": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "layer_probes": [
+        {
+          "layer": 5,
+          "raw_norm": 37.47031911989609,
+          "dimension": 512
+        },
+        {
+          "layer": 11,
+          "raw_norm": 45.363963349451545,
+          "dimension": 512
+        },
+        {
+          "layer": 17,
+          "raw_norm": 44.09337148175708,
+          "dimension": 512
+        },
+        {
+          "layer": 23,
+          "raw_norm": 26.723336404359173,
+          "dimension": 512
+        }
+      ],
+      "target_mass": {
+        "bank_to_river": 0.003651173785328865
+      }
+    },
+    "summary": {
+      "items": [
+        {
+          "index": 0,
+          "name": "native",
+          "cos_vs_native": 1.0,
+          "cos_vs_refs": [
+            0.8556734998715616,
+            0.7400455585219315
+          ],
+          "raw_norm": 1072.140162183264,
+          "mask_id": null
+        },
+        {
+          "index": 1,
+          "name": "local",
+          "cos_vs_native": 0.859236584579314,
+          "cos_vs_refs": [
+            0.8113771814876326,
+            0.778031309852945
+          ],
+          "raw_norm": 958.2799833765463,
+          "mask_id": "6c3b097e0afd290ac204454cc19f9fdfe432ce2c7238f34b55e0e01af18e3796"
+        }
+      ],
+      "partial": false,
+      "completed_count": 2,
+      "remaining_indices": []
+    },
+    "partial": {
+      "items": [],
+      "partial": true,
+      "completed_count": 0,
+      "remaining_indices": [
+        0,
+        1
+      ]
+    },
+    "job": {
+      "completed_count": 2,
+      "state": "completed",
+      "matches_sync": true
+    },
+    "isolation": {
+      "texts": [
+        "red apples. The cat sleeps near the window.",
+        "the green fruit on the desk. The cat sleeps near the window."
+      ],
+      "token_counts": [
+        12,
+        16
+      ],
+      "starts": [
+        4,
+        8
+      ],
+      "suffix_ids": [
+        669,
+        5866,
+        83180,
+        3541,
+        506,
+        4771,
+        236761,
+        1
+      ],
+      "blocked_max_abs": {
+        "embedding": 0.00160110741853714,
+        "states": 0.4941234588623047,
+        "raw_norm": 0.6444758400295996
+      },
+      "blocked_reset_max_abs": {
+        "embedding": 0.0,
+        "states": 0.0,
+        "raw_norm": 0.0
+      },
+      "reset_matches_explicit": true
+    }
+  },
+  "long_sweep": {
+    "matched_request_id": true,
+    "caddy": {
+      "status": 200,
+      "duration": 185.073685565,
+      "size": 27961
+    },
+    "application": {
+      "duration_ms": 185069.732,
+      "ingress": "caddy",
+      "is_error": false,
+      "item_errors": 0,
+      "items": 20,
+      "model": "embeddinggemma2",
+      "outcome": "ok",
+      "queue_wait_ms": 0.202,
+      "tool": "embed_mask_sweep",
+      "worker_prepare_ms": 0.053,
+      "worker_request_ms": 185041.395
+    }
+  },
+  "app_server": {
+    "cli": "codex-cli 0.179.0",
+    "fresh_catalog": {
+      "tool_count": 14,
+      "names": [
+        "embedding_mcp.cancel_embedding_job",
+        "embedding_mcp.embed",
+        "embedding_mcp.embed_batch",
+        "embedding_mcp.embed_mask_sweep",
+        "embedding_mcp.embed_set",
+        "embedding_mcp.embedding_job_results",
+        "embedding_mcp.embedding_job_status",
+        "embedding_mcp.get_mask_sweep_job",
+        "embedding_mcp.inspect_input",
+        "embedding_mcp.list_models",
+        "embedding_mcp.register_media",
+        "embedding_mcp.runtime_status",
+        "embedding_mcp.start_mask_sweep_job",
+        "embedding_mcp.submit_embedding_job"
+      ],
+      "embed_properties": [
+        "attention_stats",
+        "encoding",
+        "input",
+        "layer_probe_layers",
+        "mask",
+        "model",
+        "pool_span",
+        "pooling_override",
+        "position_ids",
+        "reset_span_positions",
+        "return_layer_vectors",
+        "return_token_states_span",
+        "span_pairs"
+      ],
+      "model_ids": [
+        "e5",
+        "minilm",
+        "qwen3",
+        "embeddinggemma2"
+      ],
+      "bias_supported": true,
+      "start_properties": [
+        "attention_stats",
+        "encoding",
+        "input",
+        "layer_probe_layers",
+        "masks",
+        "model",
+        "pool_span",
+        "pooling_override",
+        "position_ids",
+        "reference_texts",
+        "reset_span_positions",
+        "return_layer_vectors",
+        "return_token_states_span",
+        "return_vectors",
+        "span_pairs",
+        "time_budget_sec"
+      ],
+      "max_masks": 96
+    },
+    "call": {
+      "engine_id": "4eb8d6461ea41aadbca77c19c0422a8cde4c4e7037139e469c3dbeaa1b2673d2",
+      "sync_timeout_sec": 240.0,
+      "catalog_count": 14,
+      "summary_matches_https": true,
+      "bias_and_probes_match_https": true
+    }
+  }
+}

@@ -1,0 +1,331 @@
+diff --git a/ggml/include/ggml.h b/ggml/include/ggml.h
+--- a/ggml/include/ggml.h
++++ b/ggml/include/ggml.h
+@@ -1846,6 +1846,9 @@
+             float                 scale,
+             float                 max_bias);
+ 
++    // Local CPU embedding experiments only. Keep the stock behavior for all other graphs.
++    GGML_API void ggml_soft_max_zero_empty_rows(struct ggml_tensor * a);
++
+     GGML_API void ggml_soft_max_add_sinks(
+             struct ggml_tensor * a,
+             struct ggml_tensor * sinks);
+diff --git a/ggml/src/ggml-cpu/ops.cpp b/ggml/src/ggml-cpu/ops.cpp
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -5880,6 +5880,13 @@
+                 float max = -INFINITY;
+                 ggml_vec_max_f32(ne00, &max, wp);
+ 
++                // An explicitly permitted all-masked row has no probability
++                // mass. Never compute exp(-inf - -inf) or inject a dummy key.
++                if (max == -INFINITY && !sk && ggml_get_op_params_i32(dst, 2)) {
++                    ggml_vec_set_f32(ne00, dp, 0.0f);
++                    continue;
++                }
++
+                 // if we have sinks, make a correction as if they were included in the softmax
+                 if (sk) {
+                     max = MAX(max, sk[i02]);
+diff --git a/ggml/src/ggml.c b/ggml/src/ggml.c
+--- a/ggml/src/ggml.c
++++ b/ggml/src/ggml.c
+@@ -4229,6 +4229,7 @@
+ 
+     float params[] = { scale, max_bias };
+     ggml_set_op_params(result, params, sizeof(params));
++    ggml_set_op_params_i32(result, 2, 0);
+ 
+     result->op     = GGML_OP_SOFT_MAX;
+     result->src[0] = a;
+@@ -4265,6 +4266,11 @@
+         float                 scale,
+         float                 max_bias) {
+     return ggml_soft_max_impl(ctx, a, mask, scale, max_bias, true);
++}
++
++void ggml_soft_max_zero_empty_rows(struct ggml_tensor * a) {
++    GGML_ASSERT(a->op == GGML_OP_SOFT_MAX);
++    ggml_set_op_params_i32(a, 2, 1);
+ }
+ 
+ void ggml_soft_max_add_sinks(
+diff --git a/include/llama.h b/include/llama.h
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -1178,6 +1178,11 @@
+         bool mass_only;
+         struct llama_layer_probe * layer_probes;
+         size_t n_layer_probes;
++        uint64_t diagonal_rules;
++        const float * head_scales;  // [layers, query heads], after V aggregation
++        size_t n_head_scales;
++        bool allow_empty_row;
++        bool pad_gemm_rows;  // validation mode for quantized token projections
+     };
+     LLAMA_API int32_t llama_process_embedding_experiment(
+             struct llama_context * ctx, struct llama_batch_ext * batch,
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -5200,11 +5200,18 @@
+                 (opt.states && (!valid_ranges(&opt.state_span, 1) ||
+                     opt.n_states != size_t(opt.state_span.end - opt.state_span.start) * model.hparams.n_embd)) ||
+                 (opt.stats && opt.n_stats != size_t(layers * heads)) ||
++                (opt.head_scales && opt.n_head_scales != size_t(layers * heads)) ||
++                (opt.pad_gemm_rows && model.arch != LLM_ARCH_GEMMA_EMBEDDING2) ||
+                 (opt.n_pairs && (!opt.stats || !opt.pairs || !opt.mass || opt.n_pairs > 8)) ||
+                 (opt.position_ids && (model.arch == LLM_ARCH_BERT || model.hparams.n_pos_per_embd() != 1 ||
+                                       opt.n_positions != request.n_tokens)) ||
+                 (opt.n_layer_probes && (!opt.layer_probes || opt.n_layer_probes > size_t(layers)))) {
+             request.error = "Invalid embedding experiment options";
++            return -1;
++        }
++        if (opt.head_scales && !std::all_of(opt.head_scales, opt.head_scales + opt.n_head_scales,
++                                          [](float x) { return std::isfinite(x); })) {
++            request.error = "Invalid head scale";
+             return -1;
+         }
+         for (size_t i = 0; i < opt.n_pairs; ++i) {
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1678,6 +1678,13 @@
+           ggml_tensor * w_s) const {
+     // a Hadamard-folded weight reads the transformed input; a LoRA delta lives in the primal basis and reads `cur`
+     ggml_tensor * cur_mm = build_hadamard_input(w, cur);
++    // The ARM repack kernels process a group of four rows via GEMM and the
++    // tail via GEMV. Pad only this projection, never the sequence or KV cache.
++    const bool pad_rows = attention && attention->options && attention->options->pad_gemm_rows &&
++            ggml_is_quantized(w->type) && ggml_is_matrix(cur_mm) && cur_mm->ne[1] == n_tokens && n_tokens % 4;
++    if (pad_rows) {
++        cur_mm = ggml_pad(ctx0, cur_mm, 0, 4 - n_tokens % 4, 0, 0);
++    }
+     ggml_tensor * res = ggml_mul_mat(ctx0, w, cur_mm);
+ 
+     if (prec_policy) {
+@@ -1686,6 +1693,10 @@
+ 
+     if (w->type == GGML_TYPE_NVFP4) {
+         ggml_prec_set_acc(res, GGML_PREC_BF16);
++    }
++
++    if (pad_rows) {
++        res = ggml_view_2d(ctx0, res, res->ne[0], n_tokens, res->nb[1], 0);
+     }
+ 
+     if (w_s) {
+@@ -3077,11 +3088,14 @@
+                     continue;
+                 }
+                 const auto & rule = request.rules[rule_index];
++                const bool diagonal = request.options && (request.options->diagonal_rules & (uint64_t{1} << rule_index));
+                 for (size_t q = 0; q < rule.n_queries; ++q) {
+                     for (int query = rule.queries[q].start; query < rule.queries[q].end; ++query) {
+                         auto * row = plane + query * n_keys;
+                         for (size_t k = 0; k < rule.n_keys; ++k) {
+-                            for (int key = rule.keys[k].start; key < rule.keys[k].end; ++key) {
++                            const int lo = diagonal ? std::max(query, rule.keys[k].start) : rule.keys[k].start;
++                            const int hi = diagonal ? std::min(query + 1, rule.keys[k].end) : rule.keys[k].end;
++                            for (int key = lo; key < hi; ++key) {
+                                 auto & cell = row[keys[key]];
+                                 if (request.options && (request.options->additive_rules & (uint64_t{1} << rule_index))) {
+                                     // Finite biases add in rule order. A blocked edge stays closed.
+@@ -3101,10 +3115,12 @@
+                     }
+                 }
+             }
+-            for (size_t query = 0; query < n_queries; ++query) {
+-                const auto * row = plane + query * n_keys;
+-                if (std::none_of(keys.begin(), keys.end(), [&](size_t key) { return std::isfinite(row[key]); })) {
+-                    throw llama_attention_error{"An attention rule leaves a query with no visible key"};
++            if (!request.options || !request.options->allow_empty_row) {
++                for (size_t query = 0; query < n_queries; ++query) {
++                    const auto * row = plane + query * n_keys;
++                    if (std::none_of(keys.begin(), keys.end(), [&](size_t key) { return std::isfinite(row[key]); })) {
++                        throw llama_attention_error{"An attention rule leaves a query with no visible key"};
++                    }
+                 }
+             }
+             plane += n_queries * n_keys;
+@@ -3179,7 +3195,8 @@
+             for (size_t k = 0; k < r.n_keys; ++k) {
+                 keys += r.keys[k].end - r.keys[k].start;
+             }
+-            attention_mask_writes += queries * keys;
++            const bool diagonal = attention->options && (attention->options->diagonal_rules & (uint64_t{1} << i));
++            attention_mask_writes += diagonal ? queries : queries * keys;
+             if (attention_mask_writes > 256 * 1024 * 1024) {
+                 throw llama_attention_error{"Attention rule coverage exceeds the edit limit"};
+             }
+@@ -3195,6 +3212,18 @@
+     res->add_input(std::move(input));
+     return effective;
+ }
++
++class llm_graph_input_head_scales : public llm_graph_input_i {
++public:
++    ggml_tensor * tensor;
++    const float * scales;
++
++    llm_graph_input_head_scales(ggml_tensor * tensor, const float * scales) : tensor(tensor), scales(scales) {}
++
++    void set_input(const llama_ubatch *) override {
++        ggml_backend_tensor_set(tensor, scales, 0, ggml_nbytes(tensor));
++    }
++};
+ 
+ ggml_tensor * llm_graph_context::build_attn_mha(
+          ggml_tensor * q,
+@@ -3312,6 +3341,9 @@
+ 
+         kq_mask = ctx_attention_mask(kq_mask, key_indices, il, q->ne[2]);
+         kq = ggml_soft_max_ext(ctx0, kq, kq_mask, kq_scale, hparams.f_max_alibi_bias);
++        if (attention && attention->options && attention->options->allow_empty_row) {
++            ggml_soft_max_zero_empty_rows(kq);
++        }
+         if (attention && (attention->want_stats() || (attention->n_probes &&
+                 std::any_of(attention->probes, attention->probes + attention->n_probes,
+                             [il](const auto & p) { return p.layer == il; })))) {
+@@ -3333,6 +3365,24 @@
+         if (v_mla) {
+             kqv = ggml_mul_mat(ctx0, v_mla, kqv);
+             cb(kqv, "kqv_mla", il);
++        }
++
++        // kqv is [value width, query, query head, stream]. Scale query
++        // heads independently, including when multiple heads share K/V.
++        if (attention && attention->options && attention->options->head_scales) {
++            const auto & opt = *attention->options;
++            const size_t heads = kqv->ne[2];
++            if (il < 0 || heads != hparams.n_head() || (size_t(il) + 1) * heads > opt.n_head_scales) {
++                throw llama_attention_error{"Unexpected query head layout"};
++            }
++            const float * scales = opt.head_scales + il * heads;
++            if (std::any_of(scales, scales + heads, [](float scale) { return scale != 1.0f; })) {
++                auto * factors = ggml_new_tensor_3d(ctx0, GGML_TYPE_F32, 1, 1, heads);
++                ggml_set_input(factors);
++                res->add_input(std::make_unique<llm_graph_input_head_scales>(factors, scales));
++                kqv = ggml_mul(ctx0, kqv, factors);
++                cb(kqv, "local_scaled_heads", il);
++            }
+         }
+ 
+         cur = ggml_permute(ctx0, kqv, 0, 2, 1, 3);
+diff --git a/src/models/gemma-embedding2.cpp b/src/models/gemma-embedding2.cpp
+--- a/src/models/gemma-embedding2.cpp
++++ b/src/models/gemma-embedding2.cpp
+@@ -223,7 +223,9 @@
+ ggml_tensor * llama_model_gemma_embedding2::graph::build_inp_per_layer(ggml_tensor * inpL) {
+     const int64_t n_embd_per_layer = hparams.n_embd_per_layer;
+ 
+-    ggml_tensor * cur = ggml_mul_mat(ctx0, model.per_layer_model_proj, inpL); // [n_embd_per_layer * n_layer, n_tokens]
++    ggml_tensor * cur = attention && attention->options && attention->options->pad_gemm_rows
++            ? build_lora_mm(model.per_layer_model_proj, inpL)
++            : ggml_mul_mat(ctx0, model.per_layer_model_proj, inpL); // [n_embd_per_layer * n_layer, n_tokens]
+     cur = ggml_scale(ctx0, cur, 1.0f / sqrtf((float) n_embd));
+     cur = ggml_reshape_3d(ctx0, cur, n_embd_per_layer, n_layer, n_tokens);
+ 
+diff --git a/tools/server/server-embedding-local.cpp b/tools/server/server-embedding-local.cpp
+--- a/tools/server/server-embedding-local.cpp
++++ b/tools/server/server-embedding-local.cpp
+@@ -68,6 +68,18 @@
+     }
+ 
+     std::vector<llama_attention_span> ranges;
++    if (kind == "ranges") {
++        // The frontend resolved a non-contiguous selector against this
++        // layout. decode_with_attention also checks ordering and bounds.
++        const auto & spans = selector.at("ranges");
++        if (!spans.is_array() || spans.empty() || spans.size() > size_t(n)) {
++            throw std::invalid_argument("Expected nonempty token ranges");
++        }
++        for (const auto & span : spans) {
++            ranges.push_back({span.at("start").get<int>(), span.at("end").get<int>()});
++        }
++        return ranges;
++    }
+     for (const auto & span : layout.at("spans")) {
+         const auto & parts = span.at("parts");
+         const bool match = kind == "modality" ? span.at("modality") == selector.at("modality") :
+@@ -204,6 +216,8 @@
+         if (!media_positions.empty()) {
+             throw std::invalid_argument("Character spans require text only");
+         }
++        result.layout["first_is_bos"] = token_ids.front() == llama_vocab_bos(vocab);
++        result.layout["last_is_eos"] = token_ids.back() == llama_vocab_eos(vocab);
+         auto & pieces = result.layout["piece_bytes"] = json::array();
+         for (const auto id : token_ids) {
+             const auto bytes = common_token_to_piece(vocab, id, true);
+@@ -251,12 +265,45 @@
+     const auto preset = body.value("preset", std::string("native"));
+     const bool stats = body.value("attention_stats", false);
+     if (rules.empty() && probes.empty() && preset == "native" && !stats && !body.contains("span_pairs") &&
++            !body.contains("head_scales") && !body.value("pad_gemm_rows", false) &&
+             !body.contains("position_ids") && !body.contains("pooling_override") && !body.contains("layer_probe_layers") &&
+             !body.contains("pool_span") && !body.contains("return_token_states_span")) {
+         return nullptr;
+     }
+     auto result = std::make_shared<server_embedding_attention>();
+     auto & opt = result->options;
++    opt.allow_empty_row = body.value("allow_empty_row", false);
++    opt.pad_gemm_rows = body.value("pad_gemm_rows", false);
++    if (body.contains("head_scales")) {
++        const auto & entries = body.at("head_scales");
++        const int layers = llama_model_n_layer(model);
++        const int heads = llama_model_n_head(model);
++        if (!entries.is_array() || entries.size() > 128 || layers < 1 || layers > 64 || heads < 1 || heads > 64) {
++            throw std::invalid_argument("Invalid head scale configuration");
++        }
++        result->head_scales.assign(layers * heads, 1.0f);
++        for (const auto & entry : entries) {
++            const auto ls = select_bits(entry.at("layers"), layers);
++            const auto hs = select_bits(entry.at("heads"), heads);
++            const float scale = entry.at("scale").get<float>();
++            for (int l = 0; l < layers; ++l) {
++                if (!(ls & (uint64_t{1} << l))) {
++                    continue;
++                }
++                for (int h = 0; h < heads; ++h) {
++                    if (hs & (uint64_t{1} << h)) {
++                        auto & factor = result->head_scales[l * heads + h];
++                        factor *= scale;
++                        if (!std::isfinite(factor)) {
++                            throw std::invalid_argument("Head scale overflow");
++                        }
++                    }
++                }
++            }
++        }
++        opt.head_scales = result->head_scales.data();
++        opt.n_head_scales = result->head_scales.size();
++    }
+     const int count = layout.at("token_count").get<int>();
+     const auto read_span = [&](const json & s, const char * name) -> llama_attention_span {
+         const int start = s.at("start").get<int>(), end = s.at("end").get<int>();
+@@ -353,8 +400,12 @@
+     for (const auto & r : rules) {
+         const auto & q = r.at("query");
+         const auto & k = r.at("key");
+-        if (supplied.empty() && (q.at("kind") == "range" || k.at("kind") == "range")) {
++        if (supplied.empty() && (q.at("kind") == "range" || k.at("kind") == "range" ||
++                                 q.at("kind") == "ranges" || k.at("kind") == "ranges")) {
+             throw std::invalid_argument("A layout_id is required for raw token ranges");
++        }
++        if (r.value("diagonal", false)) {
++            opt.diagonal_rules |= uint64_t{1} << result->rules.size();
+         }
+         const std::string action = r.at("action");
+         if (action == "bias") {
+diff --git a/tools/server/server-embedding-local.h b/tools/server/server-embedding-local.h
+--- a/tools/server/server-embedding-local.h
++++ b/tools/server/server-embedding-local.h
+@@ -17,6 +17,7 @@
+     std::vector<llama_pos> positions;
+     std::vector<llama_attention_pair> pairs;
+     std::vector<double> mass;
++    std::vector<float> head_scales;
+     std::vector<llama_layer_probe> layers;
+     std::vector<float> pooled;
+     bool return_layer_vectors = false;

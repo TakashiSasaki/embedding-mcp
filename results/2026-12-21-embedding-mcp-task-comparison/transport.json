@@ -1,0 +1,281 @@
+{
+  "observed_utc": "2026-12-21T09:07:15+00:00",
+  "source": "3ef0b35015f06bdfede69615caff93740f1f32dc",
+  "previous_version": "0.5.0+local.eaa182bb1702",
+  "activation_start_utc": "2026-12-21 09:05:46",
+  "service_version": "0.6.0+local.3ef0b35015f0",
+  "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+  "engine_id": "1e4c9a07c5d33d56a3d290c2c0b41b26d625dc7033919e5d74c2c24dbc0abf77",
+  "host": {
+    "architecture": "aarch64",
+    "cpu": "Neoverse-N1",
+    "processors": 4,
+    "ram_gb": 24,
+    "threads": 4,
+    "sync_timeout_sec": 240,
+    "sweep_ttl_sec": 900
+  },
+  "unit_tests": {
+    "worktree": 30,
+    "staged": 30
+  },
+  "isolated_starts": [
+    {
+      "data_mounted": false,
+      "start": 1,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.6.0+local.3ef0b35015f0"
+      },
+      "tools": 15,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    },
+    {
+      "data_mounted": false,
+      "start": 2,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.6.0+local.3ef0b35015f0"
+      },
+      "tools": 15,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    }
+  ],
+  "staged": {
+    "matching_source_files": 40,
+    "serving_assets_checked": 5,
+    "examples_in_guide": 10,
+    "examples_in_shared_note": 9,
+    "worker_embedding_calls_search_cluster_ablation_prefixes": [
+      3,
+      4,
+      2,
+      10
+    ],
+    "limit_case": {
+      "model": "qwen3",
+      "texts": 32,
+      "pattern": "Text number {i}, i = 0..31",
+      "labels": "i % 4",
+      "output_dims": [
+        1024,
+        960,
+        896,
+        832,
+        768,
+        704,
+        640,
+        576,
+        512,
+        448,
+        384,
+        320,
+        256,
+        192,
+        128,
+        64
+      ],
+      "inference_count": 32,
+      "elapsed_sec": 53.7465,
+      "mcp_text_bytes": 310448,
+      "frontend_peak_mib": 67.68,
+      "last_worker_peak_mib": 1229.1,
+      "excess_counts_rejected": true
+    }
+  },
+  "cutover": {
+    "no_pending_jobs": true,
+    "no_active_requests": true,
+    "no_retained_sweeps": true,
+    "prior_terminal_job_counts_preserved": true,
+    "caddy_and_tunnel_pids_unchanged": true,
+    "tunnel_processes": 1
+  },
+  "tool_changes": {
+    "new": [
+      "compare_texts"
+    ],
+    "modified_input_schemas_and_new_top_level_fields": {
+      "inspect_input": [],
+      "embed": [
+        "output_dim"
+      ],
+      "embed_batch": [
+        "mask",
+        "output_dim"
+      ],
+      "embed_mask_sweep": [
+        "output_dim"
+      ],
+      "start_mask_sweep_job": [
+        "output_dim"
+      ],
+      "submit_embedding_job": []
+    },
+    "new_capabilities_in": "list_models.models[].text_experiments"
+  },
+  "loopback": {
+    "url": "http://127.0.0.1:18765/mcp",
+    "verified_utc": "2026-12-21T09:05:55+00:00",
+    "version": "0.6.0+local.3ef0b35015f0",
+    "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+    "engine_id": "1e4c9a07c5d33d56a3d290c2c0b41b26d625dc7033919e5d74c2c24dbc0abf77",
+    "tool_count": 15,
+    "catalog_sha256": "b2f2d5d5f50faa1d7904d8fa84432240fc68bb96ca1f3083c00348b736c8b803",
+    "catalog_features_examples_match_staged": true,
+    "examples_mcp_text_bytes": {
+      "search": 1289,
+      "cluster": 1781,
+      "ablation": 1289,
+      "prefixes": 4417
+    },
+    "single_batch_sweep_comparison_equal": true,
+    "raw_and_structured_equal": true,
+    "duplicate_inference_count": 1,
+    "missing_title_rejected": true,
+    "document": {
+      "dimension": 128,
+      "raw_norm": 1222.7519270217067,
+      "full_dimension": 768,
+      "truncated_norm": 0.5806035888558153,
+      "truncated_raw_norm": 709.9341741131865,
+      "token_count": 20,
+      "resolved_spans": {
+        "prefix": [
+          1,
+          9
+        ],
+        "title": [
+          3,
+          6
+        ],
+        "body": [
+          9,
+          19
+        ]
+      },
+      "formatted_text": "title: 東京の桜 | text: 東京の桜は春に満開になる。"
+    }
+  },
+  "public_https": {
+    "url": "https://embedding-mcp.moukaeritai.work/mcp",
+    "verified_utc": "2026-12-21T09:05:59+00:00",
+    "version": "0.6.0+local.3ef0b35015f0",
+    "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+    "engine_id": "1e4c9a07c5d33d56a3d290c2c0b41b26d625dc7033919e5d74c2c24dbc0abf77",
+    "tool_count": 15,
+    "catalog_sha256": "b2f2d5d5f50faa1d7904d8fa84432240fc68bb96ca1f3083c00348b736c8b803",
+    "catalog_features_examples_match_staged": true,
+    "examples_mcp_text_bytes": {
+      "search": 1289,
+      "cluster": 1781,
+      "ablation": 1289,
+      "prefixes": 4417
+    },
+    "single_batch_sweep_comparison_equal": true,
+    "raw_and_structured_equal": true,
+    "duplicate_inference_count": 1,
+    "missing_title_rejected": true,
+    "document": {
+      "dimension": 128,
+      "raw_norm": 1222.7519270217067,
+      "full_dimension": 768,
+      "truncated_norm": 0.5806035888558153,
+      "truncated_raw_norm": 709.9341741131865,
+      "token_count": 20,
+      "resolved_spans": {
+        "prefix": [
+          1,
+          9
+        ],
+        "title": [
+          3,
+          6
+        ],
+        "body": [
+          9,
+          19
+        ]
+      },
+      "formatted_text": "title: 東京の桜 | text: 東京の桜は春に満開になる。"
+    }
+  },
+  "codex_apps": {
+    "utc": "2026-12-21T09:06:12+00:00",
+    "app_list_forceRefetch": true,
+    "catalog_count": 14,
+    "compare_texts_present": false,
+    "embed_output_dim": false,
+    "structured_task": false,
+    "mask_job_max_items": 96,
+    "app_read_count": 14,
+    "app_read_compare_texts": false,
+    "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+    "engine_id": "1e4c9a07c5d33d56a3d290c2c0b41b26d625dc7033919e5d74c2c24dbc0abf77",
+    "list_models_compare_texts": true,
+    "list_models_count": 4,
+    "raw_inspect": true,
+    "structured_inspect": false
+  },
+  "current_conversation": {
+    "version": "0.9.0-dev+local.3ef0b35015f0",
+    "engine_id": "1e4c9a07c5d33d56a3d290c2c0b41b26d625dc7033919e5d74c2c24dbc0abf77",
+    "features": [
+      [
+        "e5",
+        true,
+        []
+      ],
+      [
+        "minilm",
+        true,
+        []
+      ],
+      [
+        "qwen3",
+        true,
+        [
+          1024,
+          768,
+          512,
+          256,
+          128,
+          64,
+          32
+        ]
+      ],
+      [
+        "embeddinggemma2",
+        true,
+        [
+          768,
+          512,
+          256,
+          128
+        ]
+      ]
+    ],
+    "tools": [
+      "cancel_embedding_job",
+      "embed",
+      "embed_batch",
+      "embedding_job_results",
+      "embedding_job_status",
+      "inspect_input",
+      "list_models",
+      "register_media",
+      "runtime_status",
+      "submit_embedding_job"
+    ]
+  }
+}

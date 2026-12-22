@@ -27,6 +27,26 @@ def checked(*command, **kwargs):
     return subprocess.check_output(command, text=True, **kwargs).strip()
 
 
+def build_identity(ref):
+    revision = checked("git", "rev-parse", "--verify", "--end-of-options", (ref or "HEAD") + "^{commit}", cwd=ROOT)
+    if not ref:
+        return revision, bool(checked("git", "status", "--porcelain", cwd=ROOT))
+    # The release driver can stage a private Git ref without disturbing the
+    # checked-out branch. Only label a build with it when its inputs match.
+    inputs = [ROOT / "assets.lock.json", *NATIVE.glob("*.patch"), NATIVE / "upstream.json",
+              *(ROOT / "service").glob("*.py")]
+    paths = {p.relative_to(ROOT).as_posix() for p in inputs}
+    archived = checked("git", "ls-tree", "-r", "--name-only", revision, "--", "service", cwd=ROOT)
+    expected = {p for p in archived.splitlines() if p.endswith((".py", ".patch"))}
+    if not expected <= paths:
+        raise RuntimeError("The selected revision contains missing source files")
+    for name in sorted(paths):
+        original = subprocess.check_output(["git", "show", f"{revision}:{name}"], cwd=ROOT)
+        if (ROOT / name).read_bytes() != original:
+            raise RuntimeError(f"Source differs from {revision}: {name}")
+    return revision, False
+
+
 def atomic_link(source, target):
     temp = target.with_name(f".{target.name}.{os.getpid()}")
     temp.symlink_to(source)
@@ -101,14 +121,14 @@ def publish(binary, revision, dirty, patch_id):
 def main():
     parser = argparse.ArgumentParser(description="Build the pinned CPU llama.cpp worker and publish an immutable local release.")
     parser.add_argument("--jobs", type=int, default=min(os.cpu_count() or 1, 4))
+    parser.add_argument("--revision", help="Use this Git commit only if its worker and service sources match")
     args = parser.parse_args()
     if not 1 <= args.jobs <= 4:
         parser.error("--jobs must be between 1 and 4")
     CACHE.mkdir(parents=True, exist_ok=True)
     with (CACHE / "build.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        revision = checked("git", "rev-parse", "HEAD", cwd=ROOT)
-        dirty = bool(checked("git", "status", "--porcelain", cwd=ROOT))
+        revision, dirty = build_identity(args.revision)
         patches = sorted(NATIVE.glob("*.patch"))
         patch_id = sha256(b"".join(patch.read_bytes() for patch in patches)).hexdigest()
         source = source_tree(archive_path(), patches, patch_id)
@@ -126,8 +146,8 @@ def main():
         ], env=env, check=True)
         subprocess.run(["cmake", "--build", str(build), "--target", "llama-server", "-j", str(args.jobs)],
                        env=env, check=True)
-        if revision != checked("git", "rev-parse", "HEAD", cwd=ROOT) or patch_id != sha256(
-                b"".join(patch.read_bytes() for patch in patches)).hexdigest():
+        if (revision, dirty) != build_identity(args.revision) or patch_id != sha256(
+                b"".join(patch.read_bytes() for patch in sorted(NATIVE.glob("*.patch")))).hexdigest():
             raise RuntimeError("The source changed during the build. Re-run against the current revision.")
         publish(build / "bin/llama-server", revision, dirty, patch_id)
 

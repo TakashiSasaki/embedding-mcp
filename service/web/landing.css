@@ -177,6 +177,7 @@ nav a:hover { color: #fff; }
 }
 .model-grid, .experiment-grid { display: grid; gap: 14px; }
 .model-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.model-status { color: var(--muted); font-size: .89rem; }
 .model, .experiment {
   min-width: 0;
   padding: 20px;
@@ -203,7 +204,7 @@ nav a:hover { color: #fff; }
   font-size: .76rem;
 }
 .model h3, .experiment h3 { margin: 12px 0 6px; line-height: 1.45; }
-.model h3 { font-size: 1.02rem; }
+.model h3 { font-size: 1.02rem; overflow-wrap: anywhere; }
 .model p, .experiment p { color: var(--muted); font-size: .89rem; }
 .model-dimension {
   margin-top: auto;
@@ -285,7 +286,6 @@ nav a:hover { color: #fff; }
   .content-section h2 { margin-bottom: 15px; }
   .model-grid { gap: 9px; }
   .model { padding: 13px; }
-  .model h3 { overflow-wrap: anywhere; }
   .model p { font-size: .79rem; }
   .experiment { padding: 17px; }
   .connection h2 { margin-bottom: 7px; }

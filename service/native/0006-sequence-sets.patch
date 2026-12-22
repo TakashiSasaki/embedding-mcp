@@ -1,0 +1,575 @@
+--- a/ggml/include/ggml-cpu.h
++++ b/ggml/include/ggml-cpu.h
+@@ -123,6 +123,9 @@
+ 
+     GGML_BACKEND_API const struct ggml_type_traits_cpu * ggml_get_type_traits_cpu(enum ggml_type type);
+ 
++    // The packed CPU attention op uses the same SIMD exponentials as the dense path.
++    GGML_BACKEND_API double ggml_vec_soft_max_f32(int n, float * y, const float * x, float max);
++
+     GGML_BACKEND_API void ggml_cpu_init(void);
+ 
+     //
+--- a/ggml/src/ggml-cpu/repack.cpp
++++ b/ggml/src/ggml-cpu/repack.cpp
+@@ -4687,6 +4687,25 @@
+ 
+         const ggml_from_float_t from_float = ggml_get_type_traits_cpu(PARAM_TYPE)->from_float;
+ 
++        // Packed text carries reset positions as an optional third input.
++        // Partition both activation quantization AND GEMM/GEMV at exactly
++        // the same boundaries as each independent call.
++        const auto * pos = op->src[2] ? static_cast<const int32_t *>(op->src[2]->data) : nullptr;
++        if (pos) {
++            GGML_ASSERT(op->src[2]->type == GGML_TYPE_I32 && op->src[2]->ne[0] == ne11 && ne12 == 1);
++        }
++        auto spans = [&](int64_t first, int64_t last, auto fn) {
++            if (pos) {
++                for (int64_t i = first + 1; i < last; ++i) {
++                    if (pos[i] == 0) {
++                        fn(first, i);
++                        first = i;
++                    }
++                }
++            }
++            fn(first, last);
++        };
++
+         // INFO: Quantization is done in planes to avoid extra complexity in chunking.
+         // Flattening dimensions not multiple of INTER_SIZE would require extra handling depending on how
+         // the planes are broadcast.
+@@ -4694,15 +4713,16 @@
+             char * data_ptr  = (char *) src1->data + i12 * nb12;
+             char * wdata_ptr = wdata + i12 * nbw2;
+ 
+-            for (int64_t i11 = ith * 4; i11 < ne11 - ne11 % 4; i11 += nth * 4) {
+-                ggml_quantize_mat_t<INTER_SIZE, PARAM_TYPE>((float *) (data_ptr + i11 * nb11),
+-                                                            (void *) (wdata_ptr + i11 * nbw1), 4, ne10);
+-            }
+-
+-            const int64_t i11_processed = ne11 - ne11 % 4;
+-            for (int64_t i11 = i11_processed + ith; i11 < ne11; i11 += nth) {
+-                from_float((float *) (data_ptr + i11 * nb11), (void *) (wdata_ptr + i11 * nbw1), ne10);
+-            }
++            spans(0, ne11, [&](int64_t first, int64_t last) {
++                const int64_t tail = last - (last - first) % 4;
++                for (int64_t i = first + ith * 4; i < tail; i += nth * 4) {
++                    ggml_quantize_mat_t<INTER_SIZE, PARAM_TYPE>((float *) (data_ptr + i * nb11),
++                                                                (void *) (wdata_ptr + i * nbw1), 4, ne10);
++                }
++                for (int64_t i = tail + ith; i < last; i += nth) {
++                    from_float((float *) (data_ptr + i * nb11), (void *) (wdata_ptr + i * nbw1), ne10);
++                }
++            });
+         }
+ 
+         // disable for NUMA
+@@ -4774,7 +4794,9 @@
+                 continue;
+             }
+ 
+-            forward_mul_mat_one_chunk(params, dst, src0_start, src0_end, src1_start, src1_end);
++            spans(src1_start, src1_end, [&](int64_t first, int64_t last) {
++                forward_mul_mat_one_chunk(params, dst, src0_start, src0_end, first, last);
++            });
+ 
+             current_chunk = ggml_threadpool_chunk_add(params->threadpool, 1);
+         }
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -1154,8 +1154,9 @@
+     };
+     struct llama_layer_probe {
+         int32_t layer;
+-        float * pooled;  // n_embd values, before the final model norm/projection
++        float * pooled;  // n_embd block values, or n_embd_out projected values for layer -1
+         bool observed;
++        struct llama_attention_span span;  // {0,0} uses the request pool
+     };
+     // Caller-owned, zero-initialized. A zero-length {0,0} span disables that option.
+     struct llama_embedding_options {
+@@ -1183,6 +1184,10 @@
+         size_t n_head_scales;
+         bool allow_empty_row;
+         bool pad_gemm_rows;  // validation mode for quantized token projections
++        // Packed text only. Both arrays and position_ids use the physical token order.
++        const int32_t * sequence_ids;
++        const int32_t * group_ids;
++        uint64_t open_layers;
+     };
+     LLAMA_API int32_t llama_process_embedding_experiment(
+             struct llama_context * ctx, struct llama_batch_ext * batch,
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1677,20 +1677,22 @@
+ // GGML may reuse this block's storage immediately after the callback returns.
+ // Reduce selected rows directly, retaining just one hidden-width vector per probe.
+ static bool local_layer_eval(llama_attention_request & request, ggml_tensor * tensor, llama_layer_probe & probe) {
++    const size_t width = probe.layer == -1 ? request.n_embd_out : request.n_embd;
+     if (tensor->type != GGML_TYPE_F32 || tensor->nb[0] != sizeof(float) ||
+-            tensor->ne[0] != int64_t(request.n_embd) || tensor->ne[1] != int64_t(request.n_tokens) ||
++            tensor->ne[0] != int64_t(width) || tensor->ne[1] != int64_t(request.n_tokens) ||
+             tensor->ne[2] != 1 || tensor->ne[3] != 1 || !ggml_backend_buffer_is_host(tensor->buffer)) {
+         request.error = "Unexpected layer output layout";
+         return false;
+     }
+     const auto & opt = *request.options;
+-    int start = opt.pool.start, end = opt.pool.end ? opt.pool.end : int(request.n_tokens);
++    const auto & span = probe.span.end ? probe.span : opt.pool;
++    int start = span.start, end = span.end ? span.end : int(request.n_tokens);
+     if (opt.pooling == LLAMA_POOL_FIRST) {
+         end = start + 1;
+     } else if (opt.pooling == LLAMA_POOL_LAST) {
+         start = end - 1;
+     }
+-    std::vector<double> pooled(request.n_embd);
++    std::vector<double> pooled(width);
+     for (int t = start; t < end; ++t) {
+         const auto * row = reinterpret_cast<const float *>(static_cast<const char *>(tensor->data) + t * tensor->nb[1]);
+         for (size_t j = 0; j < pooled.size(); ++j) {
+@@ -1710,10 +1712,20 @@
+ 
+ static bool local_attention_eval(ggml_tensor * tensor, bool ask, void * user_data) {
+     auto & request = *static_cast<llama_attention_request *>(user_data);
++    bool captured = false;
+     for (const auto & output : request.layer_outputs) {
+         if (output.first == tensor) {
+-            return ask || local_layer_eval(request, tensor, *output.second);
+-        }
++            if (ask) {
++                return true;
++            }
++            if (!local_layer_eval(request, tensor, *output.second)) {
++                return false;
++            }
++            captured = true;
++        }
++    }
++    if (captured) {
++        return true;
+     }
+     const auto it = std::find_if(request.captures.begin(), request.captures.end(),
+                                 [tensor](const auto & c) { return c.probabilities == tensor; });
+@@ -5173,6 +5185,7 @@
+     }
+     request.n_tokens = batch.tokens.size();
+     request.n_embd = model.hparams.n_embd;
++    request.n_embd_out = model.hparams.n_embd_out();
+     const int layers = model.hparams.n_layer();
+     const int heads = model.hparams.n_head();
+     if (layers < 1 || layers > 64 || heads < 1 || heads > 64) {
+@@ -5205,9 +5218,23 @@
+                 (opt.n_pairs && (!opt.stats || !opt.pairs || !opt.mass || opt.n_pairs > 8)) ||
+                 (opt.position_ids && (model.arch == LLM_ARCH_BERT || model.hparams.n_pos_per_embd() != 1 ||
+                                       opt.n_positions != request.n_tokens)) ||
+-                (opt.n_layer_probes && (!opt.layer_probes || opt.n_layer_probes > size_t(layers)))) {
++                (opt.sequence_ids && (model.arch != LLM_ARCH_GEMMA_EMBEDDING2 || !opt.group_ids ||
++                    !opt.position_ids || request.n_rules || request.has_preset() || opt.stats || opt.head_scales ||
++                    (layers < 64 && opt.open_layers >> layers))) ||
++                (opt.n_layer_probes && (!opt.layer_probes ||
++                    opt.n_layer_probes > (opt.sequence_ids ? 1024u : size_t(layers))))) {
+             request.error = "Invalid embedding experiment options";
+             return -1;
++        }
++        if (opt.sequence_ids) {
++            for (size_t i = 0; i < request.n_tokens; ++i) {
++                const int id = opt.sequence_ids[i], group = opt.group_ids[i];
++                if (id < 0 || size_t(id) >= request.n_tokens || group < 0 || size_t(group) >= request.n_tokens ||
++                        opt.position_ids[i] != (i && opt.sequence_ids[i-1] == id ? opt.position_ids[i-1] + 1 : 0)) {
++                    request.error = "Invalid packed token layout";
++                    return -1;
++                }
++            }
+         }
+         if (opt.head_scales && !std::all_of(opt.head_scales, opt.head_scales + opt.n_head_scales,
+                                           [](float x) { return std::isfinite(x); })) {
+@@ -5222,7 +5249,8 @@
+         }
+         for (size_t i = 0; i < opt.n_layer_probes; ++i) {
+             const auto & p = opt.layer_probes[i];
+-            if (!p.pooled || p.layer < 0 || p.layer >= layers) {
++            if (!p.pooled || p.layer < (opt.sequence_ids ? -1 : 0) || p.layer >= layers ||
++                    ((p.span.start || p.span.end) && !valid_ranges(&p.span, 1))) {
+                 request.error = "Invalid layer probe";
+                 return -1;
+             }
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -1,4 +1,8 @@
+ #include "llama-graph.h"
++#include "ggml-cpu.h"
++#if defined(__aarch64__) && defined(__ARM_NEON)
++#include <arm_neon.h>
++#endif
+ 
+ #include "llama-impl.h"
+ #include "llama-model.h"
+@@ -1620,7 +1624,8 @@
+     }
+ 
+ void llm_graph_context::cb(ggml_tensor * cur, const char * name, int il) const {
+-    if (attention && attention->want_layers() && std::strcmp(name, "l_out") == 0) {
++    if (attention && attention->want_layers() &&
++            (std::strcmp(name, "l_out") == 0 || (il == -1 && std::strcmp(name, "result_embd") == 0))) {
+         for (size_t i = 0; i < attention->options->n_layer_probes; ++i) {
+             auto & probe = attention->options->layer_probes[i];
+             if (probe.layer == il) {
+@@ -1686,6 +1691,11 @@
+         cur_mm = ggml_pad(ctx0, cur_mm, 0, 4 - n_tokens % 4, 0, 0);
+     }
+     ggml_tensor * res = ggml_mul_mat(ctx0, w, cur_mm);
++    if (packed_positions && !attention->options->pad_gemm_rows && ggml_is_quantized(w->type) &&
++            ggml_is_matrix(cur_mm) && cur_mm->ne[1] == n_tokens) {
++        // Give the ARM CPU repacker the actual row boundaries of this matrix.
++        res->src[2] = packed_positions;
++    }
+ 
+     if (prec_policy) {
+         prec_policy->apply(res);
+@@ -2872,6 +2882,9 @@
+     cur = ggml_new_tensor_1d(ctx0, GGML_TYPE_I32, (int64_t)n_tokens*hparams.n_pos_per_embd());
+     ggml_set_input(cur);
+     cb(cur, "inp_pos", -1);
++    if (attention && attention->options && attention->options->sequence_ids) {
++        packed_positions = cur;
++    }
+ 
+     res->add_input(std::move(inp));
+ 
+@@ -3424,6 +3437,118 @@
+     return (llm_graph_input_attn_no_cache *) res->add_input(std::move(inp));
+ }
+ 
++// Gemma text-only CPU op. Gather each group's K/V rows in canonical
++// sequence order, regardless of physical order. A dense masked dot product
++// would move values between SIMD lanes and amplify rounding through Q8.
++// The largest temporary is one transposed value head per worker thread.
++class llm_packed_attention : public llm_graph_input_i {
++public:
++    const llama_attention_request & request;
++    const int layer;
++    const float scale;
++    const uint32_t window;
++    std::vector<std::vector<int>> groups;
++
++    llm_packed_attention(const llama_attention_request & r, int il, float s, uint32_t w)
++            : request(r), layer(il), scale(s), window(w) {
++        const auto & opt = *request.options;
++        const auto * ids = (opt.open_layers & (uint64_t{1} << layer)) ? opt.group_ids : opt.sequence_ids;
++        groups.resize(1 + *std::max_element(ids, ids + request.n_tokens));
++        for (size_t t = 0; t < request.n_tokens; ++t) {
++            groups[ids[t]].push_back(int(t));
++        }
++        for (auto & group : groups) {
++            std::stable_sort(group.begin(), group.end(), [&](int a, int b) {
++                return opt.sequence_ids[a] < opt.sequence_ids[b];
++            });
++        }
++    }
++
++    void set_input(const llama_ubatch *) override {}
++
++    static const float * row(const ggml_tensor * t, int token, int head) {
++        return reinterpret_cast<const float *>(static_cast<const char *>(t->data) +
++                token * t->nb[2] + head * t->nb[1]);
++    }
++
++    static void compute(ggml_tensor * dst, int ith, int nth, void * userdata) {
++        static_cast<const llm_packed_attention *>(userdata)->run(dst, ith, nth);
++    }
++
++    void run(ggml_tensor * dst, int ith, int nth) const {
++        const auto * q = dst->src[0], * k = dst->src[1], * v = dst->src[2];
++        const auto * pos = request.options->position_ids;
++        const int width = q->ne[0], heads = q->ne[1], ratio = heads / k->ne[1];
++        const auto dot = ggml_get_type_traits_cpu(GGML_TYPE_F32)->vec_dot;
++#if defined(__aarch64__) && defined(__ARM_NEON)
++        const bool use_simd_matmul = ggml_cpu_has_llamafile();
++#endif
++        std::vector<float> values, logits, weights;
++        for (int h = ith; h < heads; h += nth) {
++            for (const auto & keys : groups) {
++                if (keys.empty()) {
++                    continue;
++                }
++                // Same SIMD reduction groups as no-cache attention, with
++                // zero weight in padded columns. No N x N allocation.
++                const int n = int(keys.size()), stride = GGML_PAD(n, 64);
++                values.assign(width * stride, 0.0f);
++                logits.assign(stride, -INFINITY);
++                weights.resize(stride);
++                for (int j = 0; j < n; ++j) {
++                    const float * src = row(v, keys[j], h / ratio);
++                    for (int d = 0; d < width; ++d) {
++                        values[d * stride + j] = src[d];
++                    }
++                }
++                for (int i : keys) {
++                    float max_logit = -INFINITY;
++                    for (int j = 0; j < n; ++j) {
++                        const int t = keys[j];
++                        if (window && llama_hparams::is_masked_swa(window, LLAMA_SWA_TYPE_SYMMETRIC, pos[i], pos[t])) {
++                            logits[j] = -INFINITY;
++                            continue;
++                        }
++                        dot(width, &logits[j], 0, row(k, t, h / ratio), 0, row(q, i, h), 0, 1);
++                        logits[j] *= scale;
++                        max_logit = std::max(max_logit, logits[j]);
++                    }
++                    const float inv = float(1.0 / ggml_vec_soft_max_f32(stride, weights.data(), logits.data(), max_logit));
++                    for (float & w : weights) {
++                        w *= inv;
++                    }
++                    auto * out = static_cast<float *>(dst->data) + (i * heads + h) * width;
++                    for (int d = 0; d < width; ++d) {
++                        const float * column = values.data() + d * stride;
++#if defined(__aarch64__) && defined(__ARM_NEON)
++                        // Match the CPU backend's four-lane contiguous F32
++                        // matmul for V. Groups below four use its GEMV fallback.
++                        if (n >= 4 && use_simd_matmul) {
++                            float32x4_t acc = vdupq_n_f32(0.0f);
++                            for (int j = 0; j < n; j += 4) {
++                                acc = vfmaq_f32(acc, vld1q_f32(weights.data() + j), vld1q_f32(column + j));
++                            }
++                            out[d] = vaddvq_f32(acc);
++                            continue;
++                        }
++#endif
++                        dot(stride, &out[d], 0, column, 0, weights.data(), 0, 1);
++                    }
++                    for (size_t p = 0; p < request.n_probes; ++p) {
++                        auto & probe = request.probes[p];
++                        if (probe.layer == layer && probe.head == h && probe.query == i) {
++                            const int j = std::find(keys.begin(), keys.end(), probe.key) - keys.begin();
++                            probe.observed = true;
++                            probe.allowed = j < n && logits[j] != -INFINITY;
++                            probe.probability = j < n ? weights[j] : 0.0f;
++                        }
++                    }
++                }
++            }
++        }
++    }
++};
++
+ ggml_tensor * llm_graph_context::build_attn(
+         llm_graph_input_attn_no_cache * inp,
+         ggml_tensor * wo,
+@@ -3446,6 +3571,28 @@
+     ggml_build_forward_expand(gf, v_cur);
+ 
+     const bool is_swa = hparams.is_swa(il);
++
++    if (packed_positions) {
++        if (kq_b || sinks || v_mla || hparams.attn_soft_cap || hparams.f_max_alibi_bias != 0 ||
++                !ggml_are_same_shape(k_cur, v_cur) || q_cur->ne[0] != k_cur->ne[0] || q_cur->ne[1] % k_cur->ne[1]) {
++            throw llama_attention_error{"Unsupported packed attention geometry"};
++        }
++        ggml_tensor * inputs[] = {q_cur, k_cur, v_cur};
++        for (const auto * input : inputs) {
++            if (input->type != GGML_TYPE_F32 || input->nb[0] != sizeof(float) ||
++                    input->ne[2] != n_tokens || input->ne[3] != 1) {
++                throw llama_attention_error{"Unexpected packed Q/K/V layout"};
++            }
++        }
++        auto op = std::make_unique<llm_packed_attention>(*attention, il, kq_scale, is_swa ? hparams.n_swa : 0);
++        auto * cur = ggml_custom_4d(ctx0, GGML_TYPE_F32, q_cur->ne[0] * q_cur->ne[1], n_tokens, 1, 1,
++                inputs, 3, llm_packed_attention::compute, GGML_N_TASKS_MAX, op.get());
++        res->add_input(std::move(op));
++        ggml_build_forward_expand(gf, cur);
++        cb(cur, "kqv_out", il);
++        cur = wo ? build_lora_mm(wo, cur, wo_s) : cur;
++        return wo_b ? ggml_add(ctx0, cur, wo_b) : cur;
++    }
+ 
+     const auto & kq_mask = is_swa ? inp->self_attn_mask_swa.raw : inp->self_attn_mask.raw;
+     const auto & kv_rows = is_swa ? inp->self_attn_mask_swa.rows : inp->self_attn_mask.rows;
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -811,7 +811,7 @@
+     std::vector<capture> captures;
+     const llama_embedding_options * options = nullptr;
+     ggml_tensor * hidden = nullptr;
+-    size_t n_embd = 0;
++    size_t n_embd = 0, n_embd_out = 0;
+     std::vector<std::pair<ggml_tensor *, llama_layer_probe *>> layer_outputs{};
+ 
+     bool want_layers() const { return options && options->n_layer_probes; }
+@@ -1125,6 +1125,7 @@
+     llama_attention_request * attention;
+     mutable std::vector<llm_graph_input_attention_override *> attention_masks;
+     mutable size_t attention_mask_bytes = 0;
++    mutable ggml_tensor * packed_positions = nullptr;
+     mutable uint64_t attention_mask_writes = 0;
+ 
+     ggml_tensor * ctx_attention_mask(ggml_tensor * native, const ggml_tensor * key_indices, int layer, int heads) const;
+--- a/src/models/gemma-embedding2.cpp
++++ b/src/models/gemma-embedding2.cpp
+@@ -89,7 +89,7 @@
+     // inp_pos - contains the positions
+     ggml_tensor * inp_pos = build_inp_pos();
+ 
+-    auto * inp_attn = build_attn_inp_no_cache();
++    auto * inp_attn = packed_positions ? nullptr : build_attn_inp_no_cache();
+ 
+     ggml_tensor * inp_out_ids = build_inp_out_ids();
+ 
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -6929,6 +6929,9 @@
+         return res;
+     }
+ 
++    if (input.tokens.empty()) {
++        throw std::invalid_argument("Packed input exceeds the model token limit");
++    }
+     auto attention = server_embedding_parse_attention(body, input.layout, ctx_server.model_tgt);
+     const bool first_is_bos = input.tokens[0] == llama_vocab_bos(ctx_server.vocab);
+     const bool last_is_eos = input.tokens[input.tokens.size() - 1] == llama_vocab_eos(ctx_server.vocab);
+--- a/tools/server/server-embedding-local.cpp
++++ b/tools/server/server-embedding-local.cpp
+@@ -103,6 +103,52 @@
+ 
+ server_embedding_input server_embedding_tokenize(const llama_vocab * vocab, mtmd_context * mctx,
+         const mtmd_helper_init_opt & opt, const json & body, int max_tokens) {
++    if (body.contains("sequence_set")) {
++        const auto & spec = body.at("sequence_set");
++        const auto & texts = spec.at("texts");
++        const auto & groups = spec.at("groups");
++        if (!texts.is_array() || texts.empty() || texts.size() > 512 || !groups.is_array() ||
++                groups.size() != texts.size() || body.contains("parts")) {
++            throw std::invalid_argument("Invalid packed text input");
++        }
++        // Tokenize independently. User text cannot supply a control token
++        // or make a token straddle the boundary between two sequences.
++        llama_tokens ids;
++        std::vector<size_t> offsets{0};
++        const auto bos = llama_vocab_bos(vocab), eos = llama_vocab_eos(vocab);
++        if (bos == LLAMA_TOKEN_NULL || eos == LLAMA_TOKEN_NULL) {
++            throw std::invalid_argument("Packed text requires BOS and EOS");
++        }
++        for (const auto & text : texts) {
++            const auto tokens = common_tokenize(vocab, text.get<std::string>(), false, false);
++            if (tokens.empty() || std::any_of(tokens.begin(), tokens.end(),
++                    [vocab](llama_token id) { return control_token(vocab, id); })) {
++                throw std::invalid_argument("Invalid packed text content");
++            }
++            ids.push_back(bos);
++            ids.insert(ids.end(), tokens.begin(), tokens.end());
++            ids.push_back(eos);
++            offsets.push_back(ids.size());
++        }
++        server_embedding_input result;
++        result.layout = {{"token_count", ids.size()}, {"max_tokens", max_tokens}};
++        if (ids.size() > size_t(max_tokens)) {
++            return result;  // layout can report the actual overrun, inference must reject it
++        }
++        const auto key = json::array({"packed-v1", body.at("layout_namespace"), spec, offsets, ids}).dump();
++        result.layout["layout_id"] = hash_sha256_hex(key.data(), key.size());
++        result.layout["offsets"] = offsets;
++        if (body.value("include_piece_bytes", false)) {
++            auto & pieces = result.layout["piece_bytes"] = json::array();
++            for (const auto id : ids) {
++                const auto bytes = common_token_to_piece(vocab, id, true);
++                pieces.push_back(base64::encode(bytes.data(), bytes.size()));
++            }
++            result.layout["token_ids"] = ids;
++        }
++        result.tokens = server_tokens(ids, false);
++        return result;
++    }
+     const auto & parts = body.at("parts");
+     if (!parts.is_array() || parts.empty() || parts.size() > 32) {
+         throw std::invalid_argument("Expected 1–32 input parts");
+@@ -264,7 +310,8 @@
+     }
+     const auto preset = body.value("preset", std::string("native"));
+     const bool stats = body.value("attention_stats", false);
+-    if (rules.empty() && probes.empty() && preset == "native" && !stats && !body.contains("span_pairs") &&
++    if (!body.contains("sequence_set") && rules.empty() && probes.empty() && preset == "native" &&
++            !stats && !body.contains("span_pairs") &&
+             !body.contains("head_scales") && !body.value("pad_gemm_rows", false) &&
+             !body.contains("position_ids") && !body.contains("pooling_override") && !body.contains("layer_probe_layers") &&
+             !body.contains("pool_span") && !body.contains("return_token_states_span")) {
+@@ -323,6 +370,51 @@
+     else if (pooling == "last")  opt.pooling = LLAMA_POOL_LAST;
+     else if (pooling == "max")   opt.pooling = LLAMA_POOL_MAX;
+     else throw std::invalid_argument("Invalid pooling method");
++    if (body.contains("sequence_set")) {
++        if (supplied.empty() || body.contains("position_ids") || body.contains("layer_probe_layers") ||
++                opt.pooling != LLAMA_POOL_MEAN || !rules.empty() || preset != "native") {
++            throw std::invalid_argument("Unexpected packed attention settings");
++        }
++        const auto & spec = body.at("sequence_set");
++        const auto offsets = layout.at("offsets").get<std::vector<int>>();
++        const auto ranks = spec.at("ranks").get<std::vector<int>>();
++        if (ranks.size() + 1 != offsets.size()) {
++            throw std::invalid_argument("Missing packed sequence ranks");
++        }
++        std::vector<bool> seen(ranks.size());
++        for (size_t i = 0; i + 1 < offsets.size(); ++i) {
++            const int group = spec.at("groups").at(i).get<int>();
++            if (group < 0 || size_t(group) >= ranks.size() ||
++                    ranks[i] < 0 || size_t(ranks[i]) >= ranks.size() || seen[ranks[i]]) {
++                throw std::invalid_argument("Invalid sequence rank or group");
++            }
++            seen[ranks[i]] = true;
++            for (int j = offsets[i]; j < offsets[i+1]; ++j) {
++                result->sequence_ids.push_back(ranks[i]);
++                result->group_ids.push_back(group);
++                result->positions.push_back(j - offsets[i]);
++            }
++        }
++        opt.sequence_ids = result->sequence_ids.data();
++        opt.group_ids = result->group_ids.data();
++        opt.position_ids = result->positions.data();
++        opt.n_positions = result->positions.size();
++        const auto & open = body.at("open_layers");
++        opt.open_layers = open.empty() ? 0 : select_bits(open, llama_model_n_layer(model));
++        const auto & regions = body.at("regions");
++        if (!regions.is_array() || regions.size() > 1024) {
++            throw std::invalid_argument("Too many pooled regions");
++        }
++        const size_t width = std::max(llama_model_n_embd(model), llama_model_n_embd_out(model));
++        result->pooled.resize(regions.size() * width);
++        for (const auto & region : regions) {
++            result->layers.push_back({region.at("layer").get<int>(),
++                    result->pooled.data() + result->layers.size() * width, false, read_span(region, "region")});
++        }
++        opt.layer_probes = result->layers.data();
++        opt.n_layer_probes = result->layers.size();
++        result->return_layer_vectors = true;
++    }
+     if (body.contains("position_ids")) {
+         const auto & ids = body.at("position_ids");
+         if (!ids.is_array() || ids.size() != size_t(count) || llama_model_rope_type(model) == LLAMA_ROPE_TYPE_NONE) {
+@@ -345,7 +437,7 @@
+         }
+         result->pooled.resize(layers.size() * width);
+         for (const auto & layer : layers) {
+-            result->layers.push_back({layer.get<int>(), result->pooled.data() + result->layers.size() * width, false});
++            result->layers.push_back({layer.get<int>(), result->pooled.data() + result->layers.size() * width, false, {}});
+         }
+         opt.layer_probes = result->layers.data();
+         opt.n_layer_probes = result->layers.size();
+@@ -458,9 +550,9 @@
+         };
+     }
+     if (opt.n_layer_probes) {
+-        const size_t width = llama_model_n_embd(model);
+         auto & rows = out["layer_probes"] = json::array();
+         for (const auto & probe : attention.layers) {
++            const size_t width = probe.layer == -1 ? llama_model_n_embd_out(model) : llama_model_n_embd(model);
+             double squared = 0;
+             for (size_t j = 0; j < width; ++j) {
+                 squared += double(probe.pooled[j]) * probe.pooled[j];
+--- a/tools/server/server-embedding-local.h
++++ b/tools/server/server-embedding-local.h
+@@ -15,6 +15,7 @@
+     std::vector<float> states;
+     std::vector<llama_head_summary> stats;
+     std::vector<llama_pos> positions;
++    std::vector<int32_t> sequence_ids, group_ids;
+     std::vector<llama_attention_pair> pairs;
+     std::vector<double> mass;
+     std::vector<float> head_scales;

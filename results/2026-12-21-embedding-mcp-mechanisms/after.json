@@ -1,0 +1,58 @@
+{
+  "version": "0.4.0+local.bb072c0d428f",
+  "ignore": [
+    "engine_id",
+    "engine_version",
+    "resolved_spans"
+  ],
+  "models": {
+    "e5": {
+      "model_sha256": "6a5b2dfb958f98c851028f8c08424458249359ea921314be378f8b82088dcac1",
+      "inputs": [
+        "query: red apple and 青い空",
+        "川のバンク沿いに立つ。川のバンク沿いを歩く。",
+        "A bank is not a river bank. 🌸"
+      ],
+      "layout_id": "efe1cb336698131ee8f3aeb211e164679f7f668b85d57d9896e33c3dbb86e613",
+      "mask_id": "b1bec9315adcebf92eb675358e168fe811e088b8c24b1e02f3d46f02c8188431",
+      "plain_embedding_base64_sha256": "d9185f0acb1c3c03d2cc1982cdb81be2b73f0947685a3272170c74073d952bc8",
+      "legacy_fields_sha256": "7fb0e51a455a0ce5f3fb4eb17623901f454923461af628ae79f4fe763310bc08"
+    },
+    "minilm": {
+      "model_sha256": "fa47907f8732d52ba31796d74bc87c4642b76da465d7d1f74df04ca89f3a9aab",
+      "inputs": [
+        "query: red apple and 青い空",
+        "川のバンク沿いに立つ。川のバンク沿いを歩く。",
+        "A bank is not a river bank. 🌸"
+      ],
+      "layout_id": "44e6b525bc1123e92afbed30b0b21664f122ea7a03bd6b4e43adfa7d8e0b6468",
+      "mask_id": "7f4b013c741022acce64a1edcfd38e73e9eb0afab5b2876fa1a373ac8760fc7c",
+      "plain_embedding_base64_sha256": "b3d0f6a8ab5dfe32a3d999f0a4a71c540d7c1ce558e8c1134c41969297368ab4",
+      "legacy_fields_sha256": "753537dffe6db16458ec6f33ddc9d2c988ddef1ed4a8905558d281bc7fedaa7c"
+    },
+    "qwen3": {
+      "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "inputs": [
+        "query: red apple and 青い空",
+        "川のバンク沿いに立つ。川のバンク沿いを歩く。",
+        "A bank is not a river bank. 🌸"
+      ],
+      "layout_id": "ac6a001d9ca959db55a2512c8a14f8ac2d7b8399c77fa954c1ff0c1fecb8649a",
+      "mask_id": "a919492ec5204a3b9a6343a00a7ce2d50defcc2b47ad67a38fffea782498cf4c",
+      "plain_embedding_base64_sha256": "7eb999b381a80320ddac477260d4a9ca2f225ec26362c1687172d489aefc5c01",
+      "legacy_fields_sha256": "f0a59824fecccd9c4abc82032b72ed6ebe22f66ac6272a946a70f38f3616376f"
+    },
+    "embeddinggemma2": {
+      "model_sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "inputs": [
+        "query: red apple and 青い空",
+        "川のバンク沿いに立つ。川のバンク沿いを歩く。",
+        "A bank is not a river bank. 🌸"
+      ],
+      "layout_id": "3df1b3b5c1d75c24eadd88bce05f16c125e09e32e27160571e7aa289419e1e1a",
+      "mask_id": "1cdcde5b6caaa1f691e76b094974e3f614a7b188c881dad36e069709624e0e2e",
+      "plain_embedding_base64_sha256": "932b0cf53922e1555722e4e7a5aeaa7c42c67985897fe9a7a52b184716c3cfbd",
+      "legacy_fields_sha256": "34704954ed7c9e04467f784e8e3bf2eb4d4d715f70266f13751f088d053ef345"
+    }
+  }
+}

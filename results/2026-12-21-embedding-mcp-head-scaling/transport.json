@@ -1,0 +1,381 @@
+{
+  "source_revision": "eaa182bb1702d7568d1ab64fbfa089278bce50af",
+  "engine": {
+    "version": "0.9.0-dev+local.eaa182bb1702",
+    "artifact_id": "1c1ef25b04ae6ebdf89501074fe2a66525ebdf3eb3cb669629df5b42048b2122",
+    "upstream_commit": "cd959bae99ff4bed22bef2604f45241c09bbb8c8"
+  },
+  "mcp_version": "0.5.0+local.eaa182bb1702",
+  "activated_utc": "2026-12-21 07:53:30",
+  "recorded_utc": "2026-12-21T08:02:56.318435+00:00",
+  "unit_tests_passed": [
+    "test_native_summary_and_reference_conditions",
+    "test_paging_limits_and_replay",
+    "test_reference_validation",
+    "test_granularity_overrides_and_reductions",
+    "test_legacy_and_new_hashes",
+    "test_prepare_guards",
+    "test_reject_malformed_operations",
+    "test_complement_and_specials",
+    "test_missing_controls_and_empty_inversion",
+    "test_offsets",
+    "test_old_mask_hash_input",
+    "test_option_conflicts",
+    "test_scope_and_bias",
+    "test_budget_expired_during_cold_load",
+    "test_expiry_and_bounds",
+    "test_page_byte_limit_preserves_large_item",
+    "test_partial_preserves_item_errors_and_cancels_wait",
+    "test_preflight_and_real_row_limit"
+  ],
+  "storage": "verified immutable serving weights shared between rootfs releases",
+  "detached": [
+    {
+      "data_mounted": false,
+      "start": 1,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.5.0+local.eaa182bb1702"
+      },
+      "tools": 14,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    },
+    {
+      "data_mounted": false,
+      "start": 2,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.5.0+local.eaa182bb1702"
+      },
+      "tools": 14,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    }
+  ],
+  "other_services_unchanged": [
+    "caddy.service",
+    "tunnel-client@embedding-mcp.service"
+  ],
+  "staged_local_https_matched": true,
+  "https": {
+    "version": "0.5.0+local.eaa182bb1702",
+    "engine_id": "1c1ef25b04ae6ebdf89501074fe2a66525ebdf3eb3cb669629df5b42048b2122",
+    "tool_count": 14,
+    "catalog_sha256": "70b308ab00d5a09c3d2946a086c35f476cec48d53d4c73e64fc1eca5675bed9a",
+    "model_ids": [
+      "e5",
+      "minilm",
+      "qwen3",
+      "embeddinggemma2"
+    ],
+    "optional_defaults": {
+      "embed": {
+        "pad_gemm_rows": false,
+        "span_pairs_granularity": "head"
+      },
+      "embed_batch": {
+        "pad_gemm_rows": false,
+        "span_pairs_granularity": "head"
+      },
+      "embed_mask_sweep": {
+        "apply_mask_to_refs": false,
+        "pad_gemm_rows": false,
+        "span_pairs_granularity": "head"
+      },
+      "start_mask_sweep_job": {
+        "apply_mask_to_refs": false,
+        "pad_gemm_rows": false,
+        "span_pairs_granularity": "head"
+      },
+      "get_mask_sweep_job": {
+        "include_resolved_spans": true
+      }
+    },
+    "summary": {
+      "items": [
+        {
+          "index": 0,
+          "name": "native",
+          "cos_vs_native": 1.0,
+          "cos_vs_refs": [],
+          "raw_norm": 868.7805376991824,
+          "mask_id": null,
+          "resolved_spans": {
+            "span_pairs": [
+              {
+                "name": "tokyo_to_sakura",
+                "query_span": [
+                  1,
+                  2
+                ],
+                "key_span": [
+                  3,
+                  4
+                ]
+              }
+            ]
+          },
+          "attention_stats": {
+            "mean_all": {
+              "tokyo_to_sakura": 0.06078972094933658
+            },
+            "mean_full": {
+              "tokyo_to_sakura": 0.07259750380399055
+            },
+            "mean_sliding": {
+              "tokyo_to_sakura": 0.05842816437840579
+            }
+          }
+        },
+        {
+          "index": 1,
+          "name": "zero",
+          "cos_vs_native": 0.9958131070262081,
+          "cos_vs_refs": [],
+          "raw_norm": 798.6281278258951,
+          "mask_id": "40e88a14e94d79c635aaf94629d6d6a2b01a47e306b40a921994b5a64fb9ba6a",
+          "resolved_spans": {
+            "span_pairs": [
+              {
+                "name": "tokyo_to_sakura",
+                "query_span": [
+                  1,
+                  2
+                ],
+                "key_span": [
+                  3,
+                  4
+                ]
+              }
+            ]
+          },
+          "attention_stats": {
+            "mean_all": {
+              "tokyo_to_sakura": 0.06078972094933658
+            },
+            "mean_full": {
+              "tokyo_to_sakura": 0.07259750380399055
+            },
+            "mean_sliding": {
+              "tokyo_to_sakura": 0.05842816437840579
+            }
+          }
+        },
+        {
+          "index": 2,
+          "name": "bos_only",
+          "cos_vs_native": 0.9752504433837225,
+          "cos_vs_refs": [],
+          "raw_norm": 699.4535042746168,
+          "mask_id": "09bfd530b50741e2245a557e0c81c90cc78e71ca36116e89115effc228af1e55",
+          "resolved_spans": {
+            "rules": [
+              {
+                "index": 0,
+                "key": [
+                  [
+                    1,
+                    12
+                  ]
+                ]
+              }
+            ],
+            "span_pairs": [
+              {
+                "name": "tokyo_to_sakura",
+                "query_span": [
+                  1,
+                  2
+                ],
+                "key_span": [
+                  3,
+                  4
+                ]
+              }
+            ]
+          },
+          "attention_stats": {
+            "mean_all": {
+              "tokyo_to_sakura": 0.060445293646856836
+            },
+            "mean_full": {
+              "tokyo_to_sakura": 0.07053093998911208
+            },
+            "mean_sliding": {
+              "tokyo_to_sakura": 0.05842816437840579
+            }
+          }
+        }
+      ]
+    },
+    "padded_isolation": {
+      "raw_norm": 327.8844299177163,
+      "dimension": 768,
+      "resolved_spans": {
+        "pool_span": [
+          3,
+          13
+        ],
+        "reset_span_positions": [
+          3,
+          13
+        ],
+        "rules": [
+          {
+            "index": 0,
+            "query": [
+              3,
+              13
+            ],
+            "key": [
+              [
+                0,
+                3
+              ],
+              [
+                13,
+                14
+              ]
+            ]
+          }
+        ]
+      },
+      "layer_probes": [
+        {
+          "layer": 0,
+          "raw_norm": 12.374104839651368,
+          "dimension": 512
+        },
+        {
+          "layer": 7,
+          "raw_norm": 24.128547116202142,
+          "dimension": 512
+        },
+        {
+          "layer": 8,
+          "raw_norm": 24.6175735398071,
+          "dimension": 512
+        },
+        {
+          "layer": 23,
+          "raw_norm": 33.67094563246503,
+          "dimension": 512
+        }
+      ],
+      "pad_gemm_rows": true
+    },
+    "partial": {
+      "items": [],
+      "partial": true,
+      "completed_count": 0,
+      "remaining_indices": [
+        0,
+        1
+      ]
+    },
+    "symmetric_job": {
+      "completed_count": 2,
+      "native_summary": {
+        "raw_norm": 1072.140162183264,
+        "cos_vs_refs": [
+          0.8556734998715616,
+          0.7400455585219315
+        ],
+        "layer_probes": [
+          {
+            "layer": 5,
+            "raw_norm": 18.7414898801361,
+            "dimension": 512
+          },
+          {
+            "layer": 23,
+            "raw_norm": 11.931083588414062,
+            "dimension": 512
+          }
+        ]
+      },
+      "state": "completed",
+      "next_offset": null
+    }
+  },
+  "https_session_replay": {
+    "items": 97,
+    "pages": 1,
+    "same_data": true,
+    "csv_equal_after_reconnect": true
+  },
+  "memo_examples_verified": 6,
+  "isolated_durable": {
+    "mcp_version": "0.5.0+local.eaa182bb1702",
+    "durable_matches_batch": true,
+    "replay": true,
+    "names": [
+      "zero",
+      "empty",
+      "bos_only",
+      "diagonal_bias"
+    ],
+    "digest": "14a7bc924b47167517c6ee93c27127fa35c0bfd7547df3ae7cf342e8a10eb2ee",
+    "norms": [
+      798.6281278258951,
+      798.6281278258951,
+      699.4535042746168,
+      889.9722666588785
+    ]
+  },
+  "codex_app": {
+    "initial_discovery": {
+      "engine_id": "1c1ef25b04ae6ebdf89501074fe2a66525ebdf3eb3cb669629df5b42048b2122",
+      "engine_version": "0.9.0-dev+local.eaa182bb1702",
+      "catalog_count": 14,
+      "catalog_checks": {
+        "async_limit": 96,
+        "granularity": false,
+        "head_scales": false,
+        "apply_mask_to_refs": false,
+        "compact_page": false
+      },
+      "list_models_max_async_sweep": 128
+    },
+    "initial_old_arguments_regression": {
+      "engine_id": "1c1ef25b04ae6ebdf89501074fe2a66525ebdf3eb3cb669629df5b42048b2122",
+      "engine_version": "0.9.0-dev+local.eaa182bb1702",
+      "catalog_count": 14,
+      "catalog_checks": {
+        "async_limit": 96,
+        "granularity": false,
+        "head_scales": false,
+        "apply_mask_to_refs": false,
+        "compact_page": false
+      },
+      "list_models_max_async_sweep": 128,
+      "old_call_matches_new_https_native_summary": true
+    },
+    "initial_rejection": "Parameters failed connector schema validation (masks[1].mask.head_scales)",
+    "last_check": {
+      "engine_id": "1c1ef25b04ae6ebdf89501074fe2a66525ebdf3eb3cb669629df5b42048b2122",
+      "engine_version": "0.9.0-dev+local.eaa182bb1702",
+      "catalog_count": 14,
+      "catalog_checks": {
+        "async_limit": 96,
+        "granularity": false,
+        "head_scales": false,
+        "apply_mask_to_refs": false,
+        "compact_page": false
+      },
+      "list_models_max_async_sweep": 128
+    },
+    "force_refetch_max_masks": 96,
+    "app_read_tool_summaries": 14,
+    "app_read_new_parameter_descriptions": false
+  }
+}

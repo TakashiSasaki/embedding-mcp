@@ -38,20 +38,41 @@ embedding-mcp.moukaeritai.work {
 		reverse_proxy 127.0.0.1:18765 {
 			flush_interval -1
 			header_up Host {upstream_hostport}
+			header_up X-Embedding-Caddy-Request-ID {http.request.uuid}
 		}
 	}
 	handle /mcp {
 		respond 403
+	}
+	@public_models {
+		method GET HEAD
+		path /models.json
+	}
+	handle @public_models {
+		reverse_proxy 127.0.0.1:18765 {
+			rewrite /models.json
+		}
+	}
+	@job_download {
+		method GET HEAD
+		path_regexp ^/jobs/[a-f0-9]{32}/results\.jsonl$
+	}
+	handle @job_download {
+		reverse_proxy 127.0.0.1:18765 {
+			flush_interval -1
+			header_up Host {upstream_hostport}
+			header_up X-Embedding-Caddy-Request-ID {http.request.uuid}
+		}
 	}
 	@landing {
 		method GET HEAD
 		path / /landing.css /landing.js /favicon.svg
 	}
 	handle @landing {
-		root * /data/cpu-embedding-experiments/main/service/web
+		root * @APP@/service/web
 		header {
 			Cache-Control no-cache
-			Content-Security-Policy "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			Content-Security-Policy "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 			Referrer-Policy no-referrer
 			X-Content-Type-Options nosniff
 		}

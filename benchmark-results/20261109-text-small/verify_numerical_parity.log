@@ -1,0 +1,5 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 4989.79it/s]
+Text: 'query: 日本語の埋め込みと自然言語処理の評価...' -> Tokens identical? True, Cosine Sim: 0.99933995, Max Abs Err: 0.00561890
+Text: 'query: Multilingual semantic s...' -> Tokens identical? True, Cosine Sim: 0.99955920, Max Abs Err: 0.00504330
+Text: 'passage: 京都の寺院と歴史的建造物を巡る散策コース。...' -> Tokens identical? True, Cosine Sim: 0.99928873, Max Abs Err: 0.00701249
+Saved numerical parity results to /data/cpu-embedding-experiments/main/benchmark-results/20261109-text-small/numerical_parity_result.json

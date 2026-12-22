@@ -1,0 +1,47 @@
+2026-11-09 21:49:50,041 [INFO] === Starting CPU Text Embedding Inference Benchmark ===
+2026-11-09 21:49:52,597 [INFO] Saved environment.json
+2026-11-09 21:49:54,825 [INFO] Generated deterministic text target=32 -> actual_tokens=32
+2026-11-09 21:49:54,831 [INFO] Generated deterministic text target=128 -> actual_tokens=128
+2026-11-09 21:49:54,903 [INFO] Generated deterministic text target=511 -> actual_tokens=511
+2026-11-09 21:49:54,903 [INFO] Measuring model load times (excluded from steady-state)...
+2026-11-09 21:49:55,150 [INFO] PyTorch ref-e5 model loaded in 0.2465 seconds
+2026-11-09 21:49:55,150 [INFO] Condition blocks randomized with seed 42 (total 24 conditions)
+2026-11-09 21:49:55,150 [INFO] Executing baseline condition at START (Order 0)...
+2026-11-09 21:49:55,950 [INFO] Executing 24 randomized conditions...
+2026-11-09 21:49:55,951 [INFO] [1/24] Backend: llamacpp, Threads: 1, Batch: 4, TargetLength: 32
+2026-11-09 21:49:59,028 [INFO] [2/24] Backend: pytorch, Threads: 1, Batch: 4, TargetLength: 511
+2026-11-09 21:50:13,688 [INFO] [3/24] Backend: llamacpp, Threads: 2, Batch: 1, TargetLength: 32
+2026-11-09 21:50:15,449 [INFO] [4/24] Backend: llamacpp, Threads: 2, Batch: 4, TargetLength: 511
+2026-11-09 21:50:33,074 [INFO] [5/24] Backend: llamacpp, Threads: 1, Batch: 1, TargetLength: 128
+2026-11-09 21:50:36,145 [INFO] [6/24] Backend: pytorch, Threads: 2, Batch: 4, TargetLength: 128
+2026-11-09 21:50:37,896 [INFO] [7/24] Backend: llamacpp, Threads: 1, Batch: 4, TargetLength: 511
+2026-11-09 21:51:10,618 [INFO] [8/24] Backend: pytorch, Threads: 2, Batch: 4, TargetLength: 511
+2026-11-09 21:51:21,530 [INFO] [9/24] Backend: llamacpp, Threads: 1, Batch: 1, TargetLength: 511
+2026-11-09 21:51:30,809 [INFO] [10/24] Backend: llamacpp, Threads: 1, Batch: 4, TargetLength: 128
+2026-11-09 21:51:38,281 [INFO] [11/24] Backend: pytorch, Threads: 1, Batch: 1, TargetLength: 128
+2026-11-09 21:51:39,019 [INFO] [12/24] Backend: llamacpp, Threads: 1, Batch: 1, TargetLength: 32
+2026-11-09 21:51:40,948 [INFO] [13/24] Backend: llamacpp, Threads: 2, Batch: 4, TargetLength: 32
+2026-11-09 21:51:43,324 [INFO] [14/24] Backend: pytorch, Threads: 2, Batch: 1, TargetLength: 32
+2026-11-09 21:51:43,728 [INFO] [15/24] Backend: pytorch, Threads: 2, Batch: 4, TargetLength: 32
+2026-11-09 21:51:44,310 [INFO] [16/24] Backend: pytorch, Threads: 1, Batch: 1, TargetLength: 511
+2026-11-09 21:51:47,699 [INFO] [17/24] Backend: llamacpp, Threads: 2, Batch: 4, TargetLength: 128
+2026-11-09 21:51:52,305 [INFO] [18/24] Backend: pytorch, Threads: 1, Batch: 4, TargetLength: 128
+2026-11-09 21:51:54,331 [INFO] [19/24] Backend: llamacpp, Threads: 2, Batch: 1, TargetLength: 128
+2026-11-09 21:51:56,562 [INFO] [20/24] Backend: pytorch, Threads: 2, Batch: 1, TargetLength: 128
+2026-11-09 21:51:57,407 [INFO] [21/24] Backend: pytorch, Threads: 2, Batch: 1, TargetLength: 511
+2026-11-09 21:52:00,073 [INFO] [22/24] Backend: pytorch, Threads: 1, Batch: 1, TargetLength: 32
+2026-11-09 21:52:00,498 [INFO] [23/24] Backend: pytorch, Threads: 1, Batch: 4, TargetLength: 32
+2026-11-09 21:52:01,113 [INFO] [24/24] Backend: llamacpp, Threads: 2, Batch: 1, TargetLength: 511
+2026-11-09 21:52:06,729 [INFO] Executing baseline condition at END (Order 25)...
+2026-11-09 21:52:07,507 [INFO] All benchmark runs completed in 137.47 seconds
+2026-11-09 21:52:07,510 [INFO] Saved raw_measurements.json (130 records)
+2026-11-09 21:52:07,512 [INFO] Saved raw_measurements.csv
+2026-11-09 21:52:07,513 [INFO] Saved aggregate_summary.json (Drift: -5.23%)
+2026-11-09 21:52:07,513 [INFO] Saved aggregate_summary.csv
+2026-11-09 21:52:07,513 [INFO] Generating SVG and PNG comparison charts...
+2026-11-09 21:52:07,514 [INFO] Saved benchmark_comparison.svg
+2026-11-09 21:52:07,568 [INFO] Saved benchmark_comparison.png
+2026-11-09 21:52:07,568 [INFO] Computing SHA256 manifest for deliverables...
+2026-11-09 21:52:07,569 [INFO] Saved SHA256SUMS (9 files)
+2026-11-09 21:52:07,573 [INFO] Saved deliverables.zip (10 files, 57223 bytes)
+2026-11-09 21:52:07,574 [INFO] === Benchmark Completed Successfully ===

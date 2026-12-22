@@ -1,0 +1,485 @@
+diff --git a/include/llama.h b/include/llama.h
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -1146,6 +1146,17 @@
+         double entropy, first, last, self;
+         bool observed;
+     };
++    enum llama_experiment_pooling {
++        LLAMA_POOL_MEAN, LLAMA_POOL_FIRST, LLAMA_POOL_LAST, LLAMA_POOL_MAX,
++    };
++    struct llama_attention_pair {
++        struct llama_attention_span query, key;
++    };
++    struct llama_layer_probe {
++        int32_t layer;
++        float * pooled;  // n_embd values, before the final model norm/projection
++        bool observed;
++    };
+     // Caller-owned, zero-initialized. A zero-length {0,0} span disables that option.
+     struct llama_embedding_options {
+         enum llama_mask_preset preset;
+@@ -1156,6 +1167,17 @@
+         size_t n_states;
+         struct llama_head_summary * stats;  // [layers, heads]
+         size_t n_stats;
++        uint64_t additive_rules;  // bit i selects bias[i] instead of allow/block
++        float bias[64];
++        const llama_pos * position_ids;  // RoPE only, never used for KV slots or visibility
++        size_t n_positions;
++        enum llama_experiment_pooling pooling;
++        const struct llama_attention_pair * pairs;
++        size_t n_pairs;
++        double * mass;  // [layers, heads, pairs]
++        bool mass_only;
++        struct llama_layer_probe * layer_probes;
++        size_t n_layer_probes;
+     };
+     LLAMA_API int32_t llama_process_embedding_experiment(
+             struct llama_context * ctx, struct llama_batch_ext * batch,
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1674,8 +1674,47 @@
+     return res;
+ }
+ 
++// GGML may reuse this block's storage immediately after the callback returns.
++// Reduce selected rows directly, retaining just one hidden-width vector per probe.
++static bool local_layer_eval(llama_attention_request & request, ggml_tensor * tensor, llama_layer_probe & probe) {
++    if (tensor->type != GGML_TYPE_F32 || tensor->nb[0] != sizeof(float) ||
++            tensor->ne[0] != int64_t(request.n_embd) || tensor->ne[1] != int64_t(request.n_tokens) ||
++            tensor->ne[2] != 1 || tensor->ne[3] != 1 || !ggml_backend_buffer_is_host(tensor->buffer)) {
++        request.error = "Unexpected layer output layout";
++        return false;
++    }
++    const auto & opt = *request.options;
++    int start = opt.pool.start, end = opt.pool.end ? opt.pool.end : int(request.n_tokens);
++    if (opt.pooling == LLAMA_POOL_FIRST) {
++        end = start + 1;
++    } else if (opt.pooling == LLAMA_POOL_LAST) {
++        start = end - 1;
++    }
++    std::vector<double> pooled(request.n_embd);
++    for (int t = start; t < end; ++t) {
++        const auto * row = reinterpret_cast<const float *>(static_cast<const char *>(tensor->data) + t * tensor->nb[1]);
++        for (size_t j = 0; j < pooled.size(); ++j) {
++            if (opt.pooling == LLAMA_POOL_MAX && t != start) {
++                pooled[j] = std::max(pooled[j], double(row[j]));
++            } else {
++                pooled[j] += row[j];
++            }
++        }
++    }
++    for (size_t j = 0; j < pooled.size(); ++j) {
++        probe.pooled[j] = float(opt.pooling == LLAMA_POOL_MEAN ? pooled[j] / (end - start) : pooled[j]);
++    }
++    probe.observed = true;
++    return true;
++}
++
+ static bool local_attention_eval(ggml_tensor * tensor, bool ask, void * user_data) {
+     auto & request = *static_cast<llama_attention_request *>(user_data);
++    for (const auto & output : request.layer_outputs) {
++        if (output.first == tensor) {
++            return ask || local_layer_eval(request, tensor, *output.second);
++        }
++    }
+     const auto it = std::find_if(request.captures.begin(), request.captures.end(),
+                                 [tensor](const auto & c) { return c.probabilities == tensor; });
+     if (ask || it == request.captures.end()) {
+@@ -1707,9 +1746,34 @@
+                 return false;
+             }
+         }
++        const auto & opt = *request.options;
+         for (size_t h = 0; h < heads; ++h) {
+-            auto & summary = request.options->stats[it->layer * heads + h];
++            const size_t index = it->layer * heads + h;
++            auto & summary = opt.stats[index];
+             summary = {};
++            for (size_t i = 0; i < opt.n_pairs; ++i) {
++                const auto & pair = opt.pairs[i];
++                double mass = 0;
++                for (int q = pair.query.start; q < pair.query.end; ++q) {
++                    const auto * row = reinterpret_cast<const float *>(static_cast<const char *>(tensor->data) +
++                            h * tensor->nb[2] + q * tensor->nb[1]);
++                    for (int k = pair.key.start; k < pair.key.end; ++k) {
++                        mass += row[keys[k]];
++                    }
++                }
++                mass /= pair.query.end - pair.query.start;
++                if (!std::isfinite(mass) || mass < 0 || mass > 1.00001) {
++                    request.error = "Invalid attention mass";
++                    return false;
++                }
++                // Softmax is float32. The sum over all real keys is one.
++                opt.mass[index * opt.n_pairs + i] = pair.key.start == 0 && size_t(pair.key.end) == n &&
++                        std::abs(mass - 1.0) < 1e-5 ? 1.0 : std::min(1.0, mass);
++            }
++            if (opt.mass_only) {
++                summary.observed = true;
++                continue;
++            }
+             for (size_t q = 0; q < n; ++q) {
+                 const auto * row = reinterpret_cast<const float *>(static_cast<const char *>(tensor->data) +
+                         h * tensor->nb[2] + q * tensor->nb[1]);
+@@ -1791,7 +1855,7 @@
+         res->reset();
+ 
+         ggml_backend_sched_reset(sched.get());
+-        if (attention && (attention->n_probes || attention->want_stats())) {
++        if (attention && (attention->n_probes || attention->want_stats() || attention->want_layers())) {
+             ggml_backend_sched_set_eval_callback(sched.get(), local_attention_eval, attention);
+         } else {
+             ggml_backend_sched_set_eval_callback(sched.get(), cparams.cb_eval, cparams.cb_eval_user_data);
+@@ -5108,6 +5172,7 @@
+         return -1;
+     }
+     request.n_tokens = batch.tokens.size();
++    request.n_embd = model.hparams.n_embd;
+     const int layers = model.hparams.n_layer();
+     const int heads = model.hparams.n_head();
+     if (layers < 1 || layers > 64 || heads < 1 || heads > 64) {
+@@ -5134,9 +5199,26 @@
+                 ((opt.pool.start || opt.pool.end) && !valid_ranges(&opt.pool, 1)) ||
+                 (opt.states && (!valid_ranges(&opt.state_span, 1) ||
+                     opt.n_states != size_t(opt.state_span.end - opt.state_span.start) * model.hparams.n_embd)) ||
+-                (opt.stats && opt.n_stats != size_t(layers * heads))) {
++                (opt.stats && opt.n_stats != size_t(layers * heads)) ||
++                (opt.n_pairs && (!opt.stats || !opt.pairs || !opt.mass || opt.n_pairs > 8)) ||
++                (opt.position_ids && (model.arch == LLM_ARCH_BERT || model.hparams.n_pos_per_embd() != 1 ||
++                                      opt.n_positions != request.n_tokens)) ||
++                (opt.n_layer_probes && (!opt.layer_probes || opt.n_layer_probes > size_t(layers)))) {
+             request.error = "Invalid embedding experiment options";
+             return -1;
++        }
++        for (size_t i = 0; i < opt.n_pairs; ++i) {
++            if (!valid_ranges(&opt.pairs[i].query, 1) || !valid_ranges(&opt.pairs[i].key, 1)) {
++                request.error = "Invalid attention span pair";
++                return -1;
++            }
++        }
++        for (size_t i = 0; i < opt.n_layer_probes; ++i) {
++            const auto & p = opt.layer_probes[i];
++            if (!p.pooled || p.layer < 0 || p.layer >= layers) {
++                request.error = "Invalid layer probe";
++                return -1;
++            }
+         }
+     }
+     for (size_t i = 0; i < request.n_rules; ++i) {
+diff --git a/src/llama-graph.cpp b/src/llama-graph.cpp
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -254,6 +254,11 @@
+ }
+ 
+ void llm_graph_input_pos::set_input(const llama_ubatch * ubatch) {
++    if (rope_positions) {
++        // Keep ubatch->pos intact for causal/local masks, cache placement and pooling.
++        ggml_backend_tensor_set(pos, rope_positions, 0, ubatch->n_tokens * sizeof(llama_pos));
++        return;
++    }
+     if (ubatch->pos && pos) {
+         const int64_t n_tokens = ubatch->n_tokens;
+ 
+@@ -1615,6 +1620,14 @@
+     }
+ 
+ void llm_graph_context::cb(ggml_tensor * cur, const char * name, int il) const {
++    if (attention && attention->want_layers() && std::strcmp(name, "l_out") == 0) {
++        for (size_t i = 0; i < attention->options->n_layer_probes; ++i) {
++            auto & probe = attention->options->layer_probes[i];
++            if (probe.layer == il) {
++                attention->layer_outputs.emplace_back(cur, &probe);
++            }
++        }
++    }
+     if (cb_func) {
+         cb_func(ubatch, cur, name, il);
+     }
+@@ -2839,6 +2852,9 @@
+ 
+ ggml_tensor * llm_graph_context::build_inp_pos() const {
+     auto inp = std::make_unique<llm_graph_input_pos>(hparams.n_pos_per_embd(), hparams.rope_section_order);
++    if (attention && attention->options) {
++        inp->rope_positions = attention->options->position_ids;
++    }
+ 
+     auto & cur = inp->pos;
+ 
+@@ -3067,7 +3083,15 @@
+                         for (size_t k = 0; k < rule.n_keys; ++k) {
+                             for (int key = rule.keys[k].start; key < rule.keys[k].end; ++key) {
+                                 auto & cell = row[keys[key]];
+-                                if (!rule.allow) {
++                                if (request.options && (request.options->additive_rules & (uint64_t{1} << rule_index))) {
++                                    // Finite biases add in rule order. A blocked edge stays closed.
++                                    if (std::isfinite(cell)) {
++                                        cell += request.options->bias[rule_index];
++                                        if (!std::isfinite(cell)) {
++                                            throw llama_attention_error{"Attention bias overflow"};
++                                        }
++                                    }
++                                } else if (!rule.allow) {
+                                     cell = -INFINITY;
+                                 } else if (cell == -INFINITY) {
+                                     cell = 0.0f;
+@@ -4366,9 +4390,19 @@
+         if (inp->ne[1] != n_tokens || inp->ne[2] != 1 || inp->ne[3] != 1 || inp->type != GGML_TYPE_F32) {
+             throw llama_attention_error{"Expected one complete sequence for span pooling"};
+         }
+-        auto * rows = ggml_view_2d(ctx0, inp, inp->ne[0], span.end - span.start, inp->nb[1], span.start * inp->nb[1]);
+-        auto * mean = ggml_mean(ctx0, ggml_cont(ctx0, ggml_transpose(ctx0, rows)));
+-        cur = ggml_reshape_2d(ctx0, mean, inp->ne[0], 1);
++        const auto mode = attention->options->pooling;
++        if (mode == LLAMA_POOL_FIRST || mode == LLAMA_POOL_LAST) {
++            const int i = mode == LLAMA_POOL_FIRST ? span.start : span.end - 1;
++            cur = ggml_cont(ctx0, ggml_view_2d(ctx0, inp, inp->ne[0], 1, inp->nb[1], i * inp->nb[1]));
++        } else {
++            const int count = span.end - span.start;
++            auto * rows = ggml_view_2d(ctx0, inp, inp->ne[0], count, inp->nb[1], span.start * inp->nb[1]);
++            auto * columns = ggml_cont(ctx0, ggml_transpose(ctx0, rows));
++            auto * pooled = mode == LLAMA_POOL_MAX
++                    ? ggml_pool_1d(ctx0, columns, GGML_OP_POOL_MAX, count, count, 0)
++                    : ggml_mean(ctx0, columns);
++            cur = ggml_reshape_2d(ctx0, pooled, inp->ne[0], 1);
++        }
+     } else switch (pooling_type) {
+         case LLAMA_POOLING_TYPE_NONE:
+             {
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -196,6 +196,7 @@
+     bool can_reuse(const llm_graph_params & params) override;
+ 
+     ggml_tensor * pos = nullptr; // I32 [n_batch]
++    const llama_pos * rope_positions = nullptr;
+ 
+     const uint32_t n_pos_per_embd = 1;
+     const llama_rope_section_order rope_section_order = LLAMA_ROPE_SECTION_ORDER_TYXZ;
+@@ -810,7 +811,10 @@
+     std::vector<capture> captures;
+     const llama_embedding_options * options = nullptr;
+     ggml_tensor * hidden = nullptr;
+-
++    size_t n_embd = 0;
++    std::vector<std::pair<ggml_tensor *, llama_layer_probe *>> layer_outputs{};
++
++    bool want_layers() const { return options && options->n_layer_probes; }
+     bool want_stats() const { return options && options->stats; }
+     bool want_states() const { return options && options->states; }
+     bool has_preset() const { return options && options->preset != LLAMA_MASK_NATIVE; }
+diff --git a/src/models/bert.cpp b/src/models/bert.cpp
+--- a/src/models/bert.cpp
++++ b/src/models/bert.cpp
+@@ -213,6 +213,9 @@
+ 
+         // output layer norm
+         cur = build_norm(cur, model.layers[il].layer_out_norm, model.layers[il].layer_out_norm_b, LLM_NORM, il);
++        if (attention && attention->want_layers()) {
++            cb(cur, "l_out", il);
++        }
+ 
+         // input for next layer
+         inpL = cur;
+diff --git a/tools/server/server-embedding-local.cpp b/tools/server/server-embedding-local.cpp
+--- a/tools/server/server-embedding-local.cpp
++++ b/tools/server/server-embedding-local.cpp
+@@ -198,6 +198,18 @@
+     const auto key = json::array({1, body.at("layout_namespace"), identities, token_ids, spans, media_positions}).dump();
+     result.layout = {{"layout_id", hash_sha256_hex(key.data(), key.size())},
+                      {"token_count", result.tokens.size()}, {"spans", std::move(spans)}};
++    if (body.value("include_piece_bytes", false)) {
++        // Private layout preflight. Preserve byte fallback pieces without going
++        // through the display escape syntax, which could also be literal text.
++        if (!media_positions.empty()) {
++            throw std::invalid_argument("Character spans require text only");
++        }
++        auto & pieces = result.layout["piece_bytes"] = json::array();
++        for (const auto id : token_ids) {
++            const auto bytes = common_token_to_piece(vocab, id, true);
++            pieces.push_back(base64::encode(bytes.data(), bytes.size()));
++        }
++    }
+     if (body.value("include_tokens", false)) {
+         if (!media_positions.empty()) {
+             throw std::invalid_argument("Token inspection is only available for text");
+@@ -238,14 +250,15 @@
+     }
+     const auto preset = body.value("preset", std::string("native"));
+     const bool stats = body.value("attention_stats", false);
+-    if (rules.empty() && probes.empty() && preset == "native" && !stats &&
++    if (rules.empty() && probes.empty() && preset == "native" && !stats && !body.contains("span_pairs") &&
++            !body.contains("position_ids") && !body.contains("pooling_override") && !body.contains("layer_probe_layers") &&
+             !body.contains("pool_span") && !body.contains("return_token_states_span")) {
+         return nullptr;
+     }
+     auto result = std::make_shared<server_embedding_attention>();
+     auto & opt = result->options;
+-    const auto read_span = [&](const char * name) -> llama_attention_span {
+-        const auto & s = body.at(name);
++    const int count = layout.at("token_count").get<int>();
++    const auto read_span = [&](const json & s, const char * name) -> llama_attention_span {
+         const int start = s.at("start").get<int>(), end = s.at("end").get<int>();
+         if (start < 0 || end <= start || end > layout.at("token_count").get<int>()) {
+             throw std::invalid_argument(std::string("Invalid half-open range for ") + name);
+@@ -253,15 +266,66 @@
+         return {start, end};
+     };
+     if (body.contains("pool_span")) {
+-        opt.pool = read_span("pool_span");
++        opt.pool = read_span(body.at("pool_span"), "pool_span");
++    } else if (body.contains("pooling_override")) {
++        opt.pool = {0, count};
++    }
++    const auto pooling = body.value("pooling_override", body.value("probe_pooling", std::string("mean")));
++    if      (pooling == "mean")  opt.pooling = LLAMA_POOL_MEAN;
++    else if (pooling == "first") opt.pooling = LLAMA_POOL_FIRST;
++    else if (pooling == "last")  opt.pooling = LLAMA_POOL_LAST;
++    else if (pooling == "max")   opt.pooling = LLAMA_POOL_MAX;
++    else throw std::invalid_argument("Invalid pooling method");
++    if (body.contains("position_ids")) {
++        const auto & ids = body.at("position_ids");
++        if (!ids.is_array() || ids.size() != size_t(count) || llama_model_rope_type(model) == LLAMA_ROPE_TYPE_NONE) {
++            throw std::invalid_argument("position_ids requires one position per token on a RoPE model");
++        }
++        for (const auto & pos : ids) {
++            if (!pos.is_number_integer() || pos.get<int64_t>() < 0 || pos.get<int64_t>() > INT32_MAX) {
++                throw std::invalid_argument("Invalid RoPE position");
++            }
++            result->positions.push_back(pos.get<llama_pos>());
++        }
++        opt.position_ids = result->positions.data();
++        opt.n_positions = result->positions.size();
++    }
++    if (body.contains("layer_probe_layers")) {
++        const auto & layers = body.at("layer_probe_layers");
++        const size_t width = llama_model_n_embd(model);
++        if (!layers.is_array() || layers.empty() || layers.size() > size_t(llama_model_n_layer(model))) {
++            throw std::invalid_argument("Invalid number of layer probes");
++        }
++        result->pooled.resize(layers.size() * width);
++        for (const auto & layer : layers) {
++            result->layers.push_back({layer.get<int>(), result->pooled.data() + result->layers.size() * width, false});
++        }
++        opt.layer_probes = result->layers.data();
++        opt.n_layer_probes = result->layers.size();
++        result->return_layer_vectors = body.value("return_layer_vectors", false);
+     }
+     if (body.contains("return_token_states_span")) {
+-        opt.state_span = read_span("return_token_states_span");
++        opt.state_span = read_span(body.at("return_token_states_span"), "return_token_states_span");
+         result->states.resize(size_t(opt.state_span.end - opt.state_span.start) * llama_model_n_embd(model));
+         opt.states = result->states.data();
+         opt.n_states = result->states.size();
+     }
+-    if (stats) {
++    if (body.contains("span_pairs")) {
++        const auto & pairs = body.at("span_pairs");
++        if (!pairs.is_array() || pairs.empty() || pairs.size() > 8) {
++            throw std::invalid_argument("Expected one to eight span pairs");
++        }
++        for (const auto & pair : pairs) {
++            result->pairs.push_back({read_span(pair.at("query_span"), "query_span"),
++                                     read_span(pair.at("key_span"), "key_span")});
++        }
++        opt.pairs = result->pairs.data();
++        opt.n_pairs = result->pairs.size();
++        result->mass.resize(llama_model_n_layer(model) * llama_model_n_head(model) * opt.n_pairs);
++        opt.mass = result->mass.data();
++        opt.mass_only = !stats;
++    }
++    if (stats || opt.n_pairs) {
+         result->stats.resize(llama_model_n_layer(model) * llama_model_n_head(model));
+         opt.stats = result->stats.data();
+         opt.n_stats = result->stats.size();
+@@ -293,8 +357,15 @@
+             throw std::invalid_argument("A layout_id is required for raw token ranges");
+         }
+         const std::string action = r.at("action");
+-        if (action != "allow" && action != "block") {
+-            throw std::invalid_argument("Attention action must be allow or block");
++        if (action == "bias") {
++            const float bias = r.at("bias").get<float>();
++            if (!std::isfinite(bias)) {
++                throw std::invalid_argument("Expected a finite attention bias");
++            }
++            opt.additive_rules |= uint64_t{1} << result->rules.size();
++            opt.bias[result->rules.size()] = bias;
++        } else if (action != "allow" && action != "block") {
++            throw std::invalid_argument("Attention action must be allow, block or bias");
+         }
+         auto & selection = result->selections.emplace_back(
+                 server_embedding_attention::selection{select_tokens(q, layout), select_tokens(k, layout)});
+@@ -334,6 +405,25 @@
+             {"dimension", llama_model_n_embd(model)}, {"encoding", "f32_base64"},
+             {"data", base64::encode(reinterpret_cast<const char *>(opt.states), opt.n_states * sizeof(float))},
+         };
++    }
++    if (opt.n_layer_probes) {
++        const size_t width = llama_model_n_embd(model);
++        auto & rows = out["layer_probes"] = json::array();
++        for (const auto & probe : attention.layers) {
++            double squared = 0;
++            for (size_t j = 0; j < width; ++j) {
++                squared += double(probe.pooled[j]) * probe.pooled[j];
++            }
++            if (!probe.observed || !std::isfinite(squared)) {
++                throw std::runtime_error("Invalid layer probe");
++            }
++            json row = {{"layer", probe.layer}, {"raw_norm", std::sqrt(squared)}, {"dimension", width}};
++            if (attention.return_layer_vectors) {
++                row["encoding"] = "f32_base64";
++                row["vector"] = base64::encode(reinterpret_cast<const char *>(probe.pooled), width * sizeof(float));
++            }
++            rows.push_back(std::move(row));
++        }
+     }
+     if (opt.stats) {
+         auto & rows = out["attention_stats"] = json::array();
+@@ -343,10 +433,19 @@
+             if (!s.observed) {
+                 throw std::runtime_error("Missing attention summary");
+             }
+-            rows.push_back({{"layer", i / heads}, {"head", i % heads}, {"mean_entropy", s.entropy},
+-                            {"mean_first", s.first}, {"mean_last", s.last}, {"mean_self", s.self},
+-                            {"mean_bos", first_is_bos ? json(s.first) : json(nullptr)},
+-                            {"mean_eos", last_is_eos ? json(s.last) : json(nullptr)}});
+-        }
+-    }
+-}
++            json row = {{"layer", i / heads}, {"head", i % heads}};
++            if (!opt.mass_only) {
++                row["mean_entropy"] = s.entropy;
++                row["mean_first"] = s.first;
++                row["mean_last"] = s.last;
++                row["mean_self"] = s.self;
++                row["mean_bos"] = first_is_bos ? json(s.first) : json(nullptr);
++                row["mean_eos"] = last_is_eos ? json(s.last) : json(nullptr);
++            }
++            for (size_t j = 0; j < opt.n_pairs; ++j) {
++                row["span_mass"].push_back(opt.mass[i * opt.n_pairs + j]);
++            }
++            rows.push_back(std::move(row));
++        }
++    }
++}
+diff --git a/tools/server/server-embedding-local.h b/tools/server/server-embedding-local.h
+--- a/tools/server/server-embedding-local.h
++++ b/tools/server/server-embedding-local.h
+@@ -14,6 +14,12 @@
+     llama_embedding_options options{};
+     std::vector<float> states;
+     std::vector<llama_head_summary> stats;
++    std::vector<llama_pos> positions;
++    std::vector<llama_attention_pair> pairs;
++    std::vector<double> mass;
++    std::vector<llama_layer_probe> layers;
++    std::vector<float> pooled;
++    bool return_layer_vectors = false;
+ };
+ 
+ struct server_embedding_input {

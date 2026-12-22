@@ -1,0 +1,148 @@
+#!/bin/bash
+# Run a second, isolated server on the production port, with no host network or /data.
+set -euo pipefail
+app=$(realpath -e "${1:?Pass the staged release app directory}")
+cd /
+[[ $(findmnt -n -o TARGET -T "$app") == / ]]
+sudo -n unshare --mount --net --propagation private /bin/bash -eu -c '
+    [[ ! /proc/self/ns/mnt -ef /proc/1/ns/mnt && ! /proc/self/ns/net -ef /proc/1/ns/net ]]
+    if mountpoint -q /data; then
+        [[ $(findmnt -n -o PROPAGATION -M /data) == private ]]
+        umount /data
+    fi
+    ip link set lo up
+    exec /usr/sbin/runuser -u "$1" -- /usr/bin/python3 - "$2"
+' -- "$(id -un)" "$app" <<'PY'
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.request import Request, urlopen
+
+app = Path(sys.argv[1])
+home = Path.home()
+assert not os.path.ismount("/data") and not Path("/data/cpu-embedding-experiments").exists()
+host = "embedding-mcp.moukaeritai.work"
+caddy = home / ".local/bin/caddy"
+url = "http://127.0.0.1:18080"
+headers = {"Host": host, "Content-Type": "application/json", "Accept": "application/json, text/event-stream"}
+
+def get(path):
+    return urlopen(Request(url + path, headers=headers), timeout=5).read()
+
+def rpc(method, params):
+    payload = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    with urlopen(Request(url + "/mcp", data=payload, headers=headers), timeout=300) as response:
+        return json.load(response)["result"]
+
+def call(name, **arguments):
+    result = rpc("tools/call", {"name": name, "arguments": arguments})
+    assert not result.get("isError"), result.get("content")
+    return result["structuredContent"]
+
+@contextmanager
+def run(cmd, ready, env):
+    with tempfile.TemporaryFile() as log:
+        proc = subprocess.Popen(cmd, cwd=app, env=env, stdout=log, stderr=log)
+        try:
+            for _ in range(300):
+                if proc.poll() is not None:
+                    raise RuntimeError(f"{cmd[0]} exited with {proc.returncode}")
+                try:
+                    urlopen(ready, timeout=1).close()
+                    break
+                except OSError:
+                    time.sleep(0.1)
+            else:
+                raise TimeoutError(ready)
+            yield
+        except BaseException:
+            log.seek(0)
+            print(log.read().decode(errors="replace")[-1500:], file=sys.stderr)
+            raise
+        finally:
+            proc.terminate()
+            proc.wait(timeout=15)
+
+with tempfile.TemporaryDirectory(prefix="emb-root-") as directory:
+    tmp = Path(directory)
+    env = {"HOME": str(home), "PATH": os.defpath, "LANG": "C.UTF-8",
+           "XDG_DATA_HOME": str(tmp / "data"), "XDG_CONFIG_HOME": str(tmp / "config")}
+    # Validate the whole imported configuration, then serve only this site's routes over isolated HTTP.
+    raw = subprocess.check_output([caddy, "adapt", "--validate", "--config", home / "caddy/Caddyfile",
+                                   "--adapter", "caddyfile"], env=env)
+    servers = json.loads(raw)["apps"]["http"]["servers"]
+    routes = [route for server in servers.values() for route in server["routes"]
+              if any(host in m.get("host", []) for m in route.get("match", []))]
+    assert len(routes) == 1
+    local = {"listen": ["127.0.0.1:18080"], "automatic_https": {"disable": True}, "routes": routes}
+    config = tmp / "local.json"
+    config.write_text(json.dumps({"admin": {"disabled": True}, "apps": {"http": {"servers": {"local": local}}}}))
+    command = [app / ".venv/bin/python", app / "service/main.py", "--assets", app / ".assets",
+               "--state-dir", tmp / "state", "--runtime-dir", tmp / "run"]
+    with run([caddy, "run", "--config", config], Request(url, headers=headers), env):
+        for path in ("/", "/landing.css", "/landing.js", "/favicon.svg"):
+            assert get(path)
+        for start in range(2):
+            with run(command, "http://127.0.0.1:18765/healthz", env):
+                init = rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
+                                          "clientInfo": {"name": "detached", "version": "1"}})
+                headers["MCP-Protocol-Version"] = init["protocolVersion"]
+                notice = b'{"jsonrpc":"2.0","method":"notifications/initialized"}'
+                urlopen(Request(url + "/mcp", data=notice, headers=headers), timeout=5).close()
+                tools = rpc("tools/list", {})["tools"]
+                assert len(tools) == 17
+                assert {"inspect_input", "embed", "compare_texts", "embed_mask_sweep", "start_mask_sweep_job",
+                        "get_mask_sweep_job", "inspect_sequence_set", "embed_sequence_set"} <= {t["name"] for t in tools}
+                assert call("runtime_status")["pid"] is None
+                models = json.loads(get("/models.json"))["models"]
+                assert {m["id"] for m in models} == {"e5", "minilm", "qwen3", "embeddinggemma2"}
+                dims = {}
+                for m in models:
+                    args = {"model": m["id"], "input": "query: root filesystem verification"}
+                    layout = call("inspect_input", **args, include_tokens=True)
+                    assert len(layout["token_ids"]) == len(layout["tokens"]) == layout["token_count"]
+                    result = call("embed", **args)
+                    assert result["raw_norm"] > 0 and result["layout_id"] == layout["layout_id"]
+                    vector = result["embedding"]
+                    assert len(vector) == m["dimension"] and abs(sum(v*v for v in vector)-1) < 1e-4
+                    dims[m["id"]] = len(vector)
+                summary = call("embed_mask_sweep", model="embeddinggemma2", input="the river bank",
+                               masks=[{"name": "default", "mask": {}}], return_vectors=False,
+                               pool_span={"match_text": "bank"}, layer_probe_layers=[5, 23])
+                row = summary["items"][0]
+                assert row["cos_vs_native"] > 0.99999 and len(row["layer_probes"]) == 2
+                capabilities = call("list_models")["models"]
+                seq_args = {"model": "embeddinggemma2", "sequences": [["red", "car"], ["red", "toyota"]],
+                            "attention": {"scope": "same_parent", "open_layers_0based": [5, 11]}}
+                inspected = call("inspect_sequence_set", **seq_args)
+                packed = call("embed_sequence_set", **seq_args)
+                assert inspected["layout_id"] == packed["layout_id"] and packed["inference_count"] == 1
+                assert packed["pooling"]["unit_sequence_mean"]["dimension"] == 768
+                assert all(m["text_experiments"]["max_async_sweep"] == 128 for m in capabilities)
+                group = call("compare_texts", model="embeddinggemma2", output_dims=[768, 128],
+                             queries=[{"text": "東京の桜", "task": "search_query"}],
+                             documents=[{"text": "上野", "title": "東京", "task": "document"}, "flowers"])
+                assert [r["dimension"] for r in group["results"]] == [768, 128]
+                assert group["documents"][0]["resolved_spans"]["title"]
+                scope = {"layers": [23], "heads": [1]}
+                compare = call("embed_mask_sweep", model="embeddinggemma2", input="the river bank",
+                               masks=[{"name": "zero", "mask": {"head_scales": [{**scope, "scale": 0}]}},
+                                      {"name": "empty", "mask": {"allow_empty_row": True, "rules": [
+                                          {**scope, "action": "block", "query": {"kind": "all"}, "key": {"kind": "all"}}
+                                      ]}}],
+                               span_pairs=[{"name": "probe", "query_span": [1, 2], "key_span": [0, 1]}],
+                               span_pairs_granularity="summary", pad_gemm_rows=True, return_vectors=False)
+                zero, empty = compare["items"]
+                assert zero["raw_norm"] == empty["raw_norm"] and zero["cos_vs_native"] == empty["cos_vs_native"]
+                assert set(zero["attention_stats"]) == {"mean_all", "mean_sliding", "mean_full"}
+                worker = call("runtime_status")["pid"]
+                assert worker and Path(f"/proc/{worker}/exe").resolve().is_relative_to(app)
+                print(json.dumps({"data_mounted": False, "start": start + 1, "server": init["serverInfo"],
+                                  "tools": len(tools), "dimensions": dims}), flush=True)
+            assert not Path(f"/proc/{worker}").exists()
+PY

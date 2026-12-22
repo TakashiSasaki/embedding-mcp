@@ -98,40 +98,25 @@
     </section>
 
     <dl class="frame metrics">
-      <div><dt>対応モデル</dt><dd>04</dd></div>
+      <div><dt>利用可能モデル</dt><dd id="model-count">—</dd></div>
       <div><dt>同期バッチの上限</dt><dd>16 <small>件</small></dd></div>
       <div><dt>非同期ジョブの上限</dt><dd>1,000 <small>件</small></dd></div>
     </dl>
 
     <section class="frame content-section" id="models" aria-labelledby="models-title">
       <p class="eyebrow section-label"><span>01</span> MODEL CATALOG</p>
-      <h2 id="models-title">対応モデル</h2>
-      <div class="model-grid">
+      <h2 id="models-title">利用可能なモデル</h2>
+      <p class="model-status" id="model-status" role="status"></p>
+      <noscript><p class="model-status">モデル一覧の表示には JavaScript が必要です。</p></noscript>
+      <div class="model-grid" id="model-list"></div>
+      <template id="model-card">
         <article class="model">
-          <div class="model-top"><code>e5</code><span>テキスト</span></div>
-          <h3>Multilingual E5 Small</h3>
-          <p>検索クエリと文書を比較する多言語モデル。</p>
-          <div class="model-dimension"><strong>384</strong> 次元</div>
+          <div class="model-top"><code></code><span></span></div>
+          <h3></h3>
+          <p></p>
+          <div class="model-dimension"><strong></strong> 次元</div>
         </article>
-        <article class="model">
-          <div class="model-top"><code>minilm</code><span>テキスト</span></div>
-          <h3>Multilingual MiniLM</h3>
-          <p>短い文の類似度を調べる多言語モデル。</p>
-          <div class="model-dimension"><strong>384</strong> 次元</div>
-        </article>
-        <article class="model">
-          <div class="model-top"><code>qwen3</code><span>テキスト</span></div>
-          <h3>Qwen3 Embedding 0.6B</h3>
-          <p>タスクの指示を添えてクエリを埋め込めます。</p>
-          <div class="model-dimension"><strong>1,024</strong> 次元</div>
-        </article>
-        <article class="model model-media">
-          <div class="model-top"><code>gemma2</code><span>マルチモーダル</span></div>
-          <h3>EmbeddingGemma 2</h3>
-          <p>テキスト・画像・音声・動画を順序付きで組み合わせられます。</p>
-          <div class="model-dimension"><strong>768</strong> 次元</div>
-        </article>
-      </div>
+      </template>
     </section>
 
     <section class="frame content-section" id="experiments" aria-labelledby="experiments-title">

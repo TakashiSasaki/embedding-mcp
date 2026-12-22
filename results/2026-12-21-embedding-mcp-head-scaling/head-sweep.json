@@ -1,0 +1,4318 @@
+{
+  "mcp_version": "0.5.0+local.eaa182bb1702",
+  "engine_version": "0.9.0-dev+local.eaa182bb1702",
+  "engine_id": "1c1ef25b04ae6ebdf89501074fe2a66525ebdf3eb3cb669629df5b42048b2122",
+  "model_sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+  "threads": 4,
+  "input": "東京の桜は春に満開になる。",
+  "reference_texts": [
+    "春の東京",
+    "桜が満開になる季節"
+  ],
+  "request_sha256": "32148e17a289608d0d195ea6a92d7654ea9aefac413da6035c89684c608fb91f",
+  "elapsed_including_poll_sec": 12.101001739501953,
+  "result_pages": 1,
+  "last_page_bytes": 63719,
+  "state": "completed",
+  "completed_count": 97,
+  "remaining_indices": [],
+  "native_summary": {
+    "raw_norm": 868.7805376991824,
+    "cos_vs_refs": [
+      0.8983890670781564,
+      0.8801381287700993
+    ],
+    "layer_probes": [
+      {
+        "layer": 5,
+        "raw_norm": 20.856919306080787,
+        "dimension": 512
+      },
+      {
+        "layer": 11,
+        "raw_norm": 45.469813142908954,
+        "dimension": 512
+      },
+      {
+        "layer": 17,
+        "raw_norm": 52.601400515735406,
+        "dimension": 512
+      },
+      {
+        "layer": 23,
+        "raw_norm": 23.3242992401183,
+        "dimension": 512
+      }
+    ]
+  },
+  "items": [
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05992817919563439
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0722573236325843
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057462350308244405
+        }
+      },
+      "cos_vs_native": 0.9985410823070339,
+      "cos_vs_refs": [
+        0.8961815916338339,
+        0.8770784329552025
+      ],
+      "index": 0,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.337116405680984
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.80039316025781
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.59566317811381
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.156458444843285
+        }
+      ],
+      "mask_id": "1a4c65c3678a14ed3fa055a4ee109247e0b886ef50b18844a686c2ee9522d605",
+      "name": "L0H0",
+      "raw_norm": 850.3563608853507
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06063777847729653
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07091906202913378
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05858152176692908
+        }
+      },
+      "cos_vs_native": 0.9992253857632699,
+      "cos_vs_refs": [
+        0.8968166966199963,
+        0.8752749650293193
+      ],
+      "index": 1,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.04775639411067
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.559420837708124
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.61881258571614
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.785378835235168
+        }
+      ],
+      "mask_id": "ad7b3a4b68bd05134b909927cc11907c7451b6070c0a5d61202a810495d15063",
+      "name": "L0H1",
+      "raw_norm": 869.1380422097774
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.059954282221718426
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06996753420389723
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057951631825282665
+        }
+      },
+      "cos_vs_native": 0.9996665058090051,
+      "cos_vs_refs": [
+        0.8988926880738564,
+        0.8821488338606241
+      ],
+      "index": 2,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.838713468472417
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.51068315696675
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.512382719002225
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.078996526943975
+        }
+      ],
+      "mask_id": "150edd3ff937ca5e1eb514d694c96be0bca80561060c419db4d2e5fdb168f222",
+      "name": "L0H2",
+      "raw_norm": 871.2941510244624
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.0570318870925545
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06537239747740387
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05536378501558463
+        }
+      },
+      "cos_vs_native": 0.9952313162188998,
+      "cos_vs_refs": [
+        0.8896714272394192,
+        0.8715987913041967
+      ],
+      "index": 3,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.26935447201076
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.72045497672545
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.625885956353805
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.055012308479046
+        }
+      ],
+      "mask_id": "f79fe01ddd853a9a850bb1e08d1fc3439d843f7eec65416df5d823e0bebe8561",
+      "name": "L0H3",
+      "raw_norm": 824.368241795765
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060971725780943675
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07371998190137674
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058422074556857065
+        }
+      },
+      "cos_vs_native": 0.9996495041929881,
+      "cos_vs_refs": [
+        0.9003753168834236,
+        0.8823572480683838
+      ],
+      "index": 4,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.798338904130112
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.35591259054509
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.4370678793899
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.013270258829177
+        }
+      ],
+      "mask_id": "1af1ed324533fa0e531f61695e863ad5071cb72c12fe2cb99258f6769a31ce0d",
+      "name": "L1H0",
+      "raw_norm": 868.0660592967258
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060270871788720815
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07109579630196095
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05810588688607279
+        }
+      },
+      "cos_vs_native": 0.9997862477651446,
+      "cos_vs_refs": [
+        0.8997601814986776,
+        0.8820594594513885
+      ],
+      "index": 5,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.727374192797704
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.420127427021306
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.49523800877461
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.608691379088746
+        }
+      ],
+      "mask_id": "ddee6327576c01d08db229d9d9caaaf6d4f22887a3c468c1d5fa7f91a30cb80b",
+      "name": "L1H1",
+      "raw_norm": 866.4946982985836
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06140001827220513
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07651076937327161
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058377868051991834
+        }
+      },
+      "cos_vs_native": 0.9983787260221465,
+      "cos_vs_refs": [
+        0.8902321364106692,
+        0.8718967136285363
+      ],
+      "index": 6,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.009784235168336
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.76559934854288
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.50523980783778
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.43431068706169
+        }
+      ],
+      "mask_id": "e35f7e9f2cd1a2515cc6769bc5cc803fbe16d39eb8fcfe64d1b091e210064400",
+      "name": "L1H2",
+      "raw_norm": 858.3903580519482
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05961814344321548
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06941308965724602
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05765915420040937
+        }
+      },
+      "cos_vs_native": 0.9977822518933217,
+      "cos_vs_refs": [
+        0.9016119552028089,
+        0.8817230774874041
+      ],
+      "index": 7,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.418563249200208
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.40192762961121
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.1621508727863
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.860490853604784
+        }
+      ],
+      "mask_id": "6f4d35628a4eced5c1a1f2fd601a5af2572c92946b721b7dbc5913b6384de600",
+      "name": "L1H3",
+      "raw_norm": 901.0177880848479
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06217084397270437
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07120515296628582
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.060363982173988084
+        }
+      },
+      "cos_vs_native": 0.9979516670736628,
+      "cos_vs_refs": [
+        0.9032461467877977,
+        0.8822905752272577
+      ],
+      "index": 8,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.066502676284788
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.455318554286784
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 51.87908316392809
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.426858985907874
+        }
+      ],
+      "mask_id": "9c3665fdb4379fc9fbcccfc931f7adbdd4bf5089d400d3d3445fa543faea1a58",
+      "name": "L2H0",
+      "raw_norm": 898.7023909216393
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06032073453741112
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06962046133594413
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05846078917770452
+        }
+      },
+      "cos_vs_native": 0.9995539486854577,
+      "cos_vs_refs": [
+        0.8988484636570734,
+        0.8826241127320181
+      ],
+      "index": 9,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.75911323123991
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.154216478151945
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.41915671848235
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.433469116059484
+        }
+      ],
+      "mask_id": "59239f05ca4c02a8aa2a26e7de8434c695bef7af77ebd21188606a08de139e03",
+      "name": "L2H1",
+      "raw_norm": 864.959422811476
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.0575041245349787
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06898751165499561
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05520744711097532
+        }
+      },
+      "cos_vs_native": 0.999669855068297,
+      "cos_vs_refs": [
+        0.8979947733001866,
+        0.880152757271271
+      ],
+      "index": 10,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.785156541181987
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.376523904175656
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.313669911505386
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.553497381016875
+        }
+      ],
+      "mask_id": "d251f2d20dd202a71d304fc2d77747cbd63886161544d1ed00c8dccc252b91c0",
+      "name": "L2H2",
+      "raw_norm": 873.8940620308945
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06418471783707232
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07823410251330642
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.0613748409018255
+        }
+      },
+      "cos_vs_native": 0.9993561639589986,
+      "cos_vs_refs": [
+        0.894612808875981,
+        0.8780584339067209
+      ],
+      "index": 11,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.975349270778395
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.75404709489726
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.06734457576717
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.52748228939059
+        }
+      ],
+      "mask_id": "22ca66883a25aae7084224ac520d593e11a4f8fd2ffb1b18c8cf3650149e7a78",
+      "name": "L2H3",
+      "raw_norm": 862.5667793072869
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.059478367305976665
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07131648091308307
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05711074458455538
+        }
+      },
+      "cos_vs_native": 0.9997940695374936,
+      "cos_vs_refs": [
+        0.8982995728669639,
+        0.8812988113256861
+      ],
+      "index": 12,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.7257740786989
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.51018931470072
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.5286182199758
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.492565638406766
+        }
+      ],
+      "mask_id": "20afcc7cd525d4d214a3739b4cdb26928fa26f7c7433076a2319e14797c74073",
+      "name": "L3H0",
+      "raw_norm": 869.7407531670502
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05880917042014314
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07138106984893966
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05629479053438384
+        }
+      },
+      "cos_vs_native": 0.9994618952158267,
+      "cos_vs_refs": [
+        0.8972609852367799,
+        0.8754529951158228
+      ],
+      "index": 13,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.072686344713354
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.504354644505995
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.65469454710116
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.725035438086167
+        }
+      ],
+      "mask_id": "fb954e8bf353c8dd59e090edd50116b089f9ed93407a731367e79e64cbf028c0",
+      "name": "L3H1",
+      "raw_norm": 873.1277679953187
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.0614446928578419
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07261660817857774
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.059210309793694724
+        }
+      },
+      "cos_vs_native": 0.999151760381058,
+      "cos_vs_refs": [
+        0.8950988036289392,
+        0.8795003720046142
+      ],
+      "index": 14,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.533588061869054
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.99438420547268
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.8913556673751
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.92947403219058
+        }
+      ],
+      "mask_id": "9905a1b7b11ef368bcb30973d48d2ca53297b0de68582c88c6fc718808c12001",
+      "name": "L3H2",
+      "raw_norm": 857.5463637681457
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.062258806741360306
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07347605474751617
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.060015357140129136
+        }
+      },
+      "cos_vs_native": 0.9994194984868531,
+      "cos_vs_refs": [
+        0.8957833374681577,
+        0.8786211665234718
+      ],
+      "index": 15,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.191382796886945
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.600150516980435
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.9525269840418
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.407586198821285
+        }
+      ],
+      "mask_id": "d348199fc68840a5d85fd3729b0ac255dc243ce3ae36e48e423b1af6e3ea82f2",
+      "name": "L3H3",
+      "raw_norm": 855.6571315624367
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060466818391170296
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.072576817987283
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05804481847194776
+        }
+      },
+      "cos_vs_native": 0.9997006406115971,
+      "cos_vs_refs": [
+        0.9007080923076413,
+        0.8815916695078954
+      ],
+      "index": 16,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.825305892362106
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.32982587546563
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.321497881944524
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.547206360487532
+        }
+      ],
+      "mask_id": "279128f0337191e187bac22bbe4fa1f0386950a2d57fd8401655f09705264a85",
+      "name": "L4H0",
+      "raw_norm": 872.2911376817194
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06252207106608394
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07638335261617613
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.059749814756065514
+        }
+      },
+      "cos_vs_native": 0.9991843822063301,
+      "cos_vs_refs": [
+        0.8949086555505434,
+        0.8765078714211029
+      ],
+      "index": 17,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.197867003986136
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.608478862981094
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.01935037344573
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.430070461029374
+        }
+      ],
+      "mask_id": "ca07e0e88abdd59e0d387cb2f5aea07e08893bd06059c3ac2bfb1b7aed66430d",
+      "name": "L4H1",
+      "raw_norm": 855.5570013342775
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05997532184146973
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0701430277495092
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057941780659861844
+        }
+      },
+      "cos_vs_native": 0.9993307783417762,
+      "cos_vs_refs": [
+        0.8955440989908577,
+        0.8784214702545974
+      ],
+      "index": 18,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.287777744130192
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.784480671123326
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.95161842740046
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.719729058050028
+        }
+      ],
+      "mask_id": "920394eda78ff8c66b0c460efd990134eefff1872d01c1e35822eb97062dd810",
+      "name": "L4H2",
+      "raw_norm": 866.3548093165632
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05920772189040813
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07186651382653508
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.056675963503182734
+        }
+      },
+      "cos_vs_native": 0.9980088244764447,
+      "cos_vs_refs": [
+        0.8970161540393619,
+        0.8793396505682544
+      ],
+      "index": 19,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.43660139596433
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.45338259758487
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.08697702822051
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.242423961734566
+        }
+      ],
+      "mask_id": "c3712e29bbe1fd28c6b163042cc0c3dfbca56609767d5b5f5c1f5df358a4453b",
+      "name": "L4H3",
+      "raw_norm": 844.0999439069301
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.058728340768152254
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07208710282066022
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.056056588357650664
+        }
+      },
+      "cos_vs_native": 0.999005863834085,
+      "cos_vs_refs": [
+        0.9005717989429176,
+        0.8825674571710543
+      ],
+      "index": 20,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 22.628341889020877
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.050055898634454
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.19986583012791
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.653337073804195
+        }
+      ],
+      "mask_id": "d0e77bcbecc64ca1a185ef1a9ccf56df6aaf4ca0068e2f49899ed691a5a88812",
+      "name": "L5H0",
+      "raw_norm": 881.5850858061085
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06095131360469871
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07388747807635809
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05836408071036683
+        }
+      },
+      "cos_vs_native": 0.99789580394875,
+      "cos_vs_refs": [
+        0.9003126575082236,
+        0.8813889989732843
+      ],
+      "index": 21,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 19.90733266780806
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.83750901313014
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.15674106633809
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.31719713059942
+        }
+      ],
+      "mask_id": "1200eb03addc6aa75a1b2d67ab2ddc6a765034b591a912383233f0122e686bc4",
+      "name": "L5H1",
+      "raw_norm": 836.8920001100608
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06020240710555654
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07128877660761646
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057985133205144555
+        }
+      },
+      "cos_vs_native": 0.9995046655476592,
+      "cos_vs_refs": [
+        0.9000794763056921,
+        0.8831931189250093
+      ],
+      "index": 22,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 21.59155831394852
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 44.812980216202064
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.152693936903304
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.586096970504983
+        }
+      ],
+      "mask_id": "f9e1c4d5baf24a422510861a03cbc2c2acc6641f128d22d71ff081db66012c3a",
+      "name": "L5H2",
+      "raw_norm": 877.1305804026568
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06560033729123053
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07517750320403138
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.06368490410867036
+        }
+      },
+      "cos_vs_native": 0.9955419538558082,
+      "cos_vs_refs": [
+        0.889447489857667,
+        0.8692996381688632
+      ],
+      "index": 23,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 19.017389937921944
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.63701777607653
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.61963536670284
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 21.757291082830715
+        }
+      ],
+      "mask_id": "3fd376959308902142c58335fc00f42a33a3d3565915bf4f50e11d5dbbf8b198",
+      "name": "L5H3",
+      "raw_norm": 875.4732897933787
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06407367154527426
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07604063480175682
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.06168027889397774
+        }
+      },
+      "cos_vs_native": 0.9975574059993769,
+      "cos_vs_refs": [
+        0.8945473268560705,
+        0.8751038353404456
+      ],
+      "index": 24,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.52617977954341
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.760302810127406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.753393328090688
+        }
+      ],
+      "mask_id": "a9482a81682ab58e15b0c7f4f18d8db5b562e456ce1aa079d0c5bcd3d5269a45",
+      "name": "L6H0",
+      "raw_norm": 853.4671107129157
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06111993142503147
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0708108765011275
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05918174240981226
+        }
+      },
+      "cos_vs_native": 0.9972151430059347,
+      "cos_vs_refs": [
+        0.9009057263918147,
+        0.887122404601189
+      ],
+      "index": 25,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.09403729417125
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.539426728796684
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.783264164114286
+        }
+      ],
+      "mask_id": "ad94951448796ccda782eb5a1ac37908d4bf2ab5b14cca90bdc95480596a2b20",
+      "name": "L6H1",
+      "raw_norm": 868.6956439653898
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05835512650181629
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07202230232178408
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05562169133782273
+        }
+      },
+      "cos_vs_native": 0.9992483225051251,
+      "cos_vs_refs": [
+        0.8962635044780094,
+        0.8805345483333228
+      ],
+      "index": 26,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.18820959674879
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.530356384402786
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.48851645972417
+        }
+      ],
+      "mask_id": "49c537527c26464353d5bc0f8acb0c9afd7b9118ae0f7254ac74ba413f97b50c",
+      "name": "L6H2",
+      "raw_norm": 874.3505293174488
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05955440054359432
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07074088059925998
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057317104532461194
+        }
+      },
+      "cos_vs_native": 0.9987409451195414,
+      "cos_vs_refs": [
+        0.8974967686588855,
+        0.8773414023280409
+      ],
+      "index": 27,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.00353012409778
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.3882841202761
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.38569393106731
+        }
+      ],
+      "mask_id": "b88ac5e291138b0d4efecff6205acdcf52ef8964473c20fa4f0745e05a5aba2b",
+      "name": "L6H3",
+      "raw_norm": 878.121967168168
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061618100595526894
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07468969964247663
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05900378078613695
+        }
+      },
+      "cos_vs_native": 0.9960385957560671,
+      "cos_vs_refs": [
+        0.8976397988982199,
+        0.8862075300904338
+      ],
+      "index": 28,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.52224260644843
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.557318715901815
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 21.43197129741889
+        }
+      ],
+      "mask_id": "dda4b31fdb50058f9db72dec5026f9b6632d10b6163eb6b0284c9b68772b7c77",
+      "name": "L7H0",
+      "raw_norm": 865.2027694163133
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05901209626787388
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0711485397969227
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05658480756206412
+        }
+      },
+      "cos_vs_native": 0.9991982761902124,
+      "cos_vs_refs": [
+        0.8969054087615136,
+        0.872621476070745
+      ],
+      "index": 29,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.09029149555402
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.12263860947056
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.758586012471465
+        }
+      ],
+      "mask_id": "8bdc9e9c6355c83c144ebbda8de8dc114905b32706961bb5e813923bea7ef57d",
+      "name": "L7H1",
+      "raw_norm": 866.2832859896045
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061299890545815895
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07178846106035053
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05920217644290897
+        }
+      },
+      "cos_vs_native": 0.9994232152966515,
+      "cos_vs_refs": [
+        0.9002005904970442,
+        0.8828368685975854
+      ],
+      "index": 30,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.27792820103436
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.635958563468876
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.536849942824336
+        }
+      ],
+      "mask_id": "6dc0b7ce8ea59439004b8bdc0953f215d12839b4d543a1070ce8d0a37a216362",
+      "name": "L7H2",
+      "raw_norm": 862.4901528168364
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05952333654267609
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07265113065477635
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05689777772025604
+        }
+      },
+      "cos_vs_native": 0.9990848713027869,
+      "cos_vs_refs": [
+        0.899405146704363,
+        0.882397044237249
+      ],
+      "index": 31,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.75221939981958
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.5760835298882
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.442498852633516
+        }
+      ],
+      "mask_id": "298bd540de86958b8db9d985d64a7688a53b234a27605c8e743529f34798dd50",
+      "name": "L7H3",
+      "raw_norm": 877.3778219974115
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060788945142526384
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07146504744741833
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05865372468154799
+        }
+      },
+      "cos_vs_native": 0.9993787104408264,
+      "cos_vs_refs": [
+        0.8990829781249335,
+        0.8844802964548287
+      ],
+      "index": 32,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.366777196820635
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.59963687102484
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.701517158332983
+        }
+      ],
+      "mask_id": "ecf53b38e1a93f39ff63da31dd92f72238bf270d0f01f6ce730c1025632a55de",
+      "name": "L8H0",
+      "raw_norm": 867.2166196238011
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.059803541214518884
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07125097066455055
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05751405532451255
+        }
+      },
+      "cos_vs_native": 0.9979880494061716,
+      "cos_vs_refs": [
+        0.8960200655174522,
+        0.8768122630442009
+      ],
+      "index": 33,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.44078631854418
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.05190319600753
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 21.126645217071058
+        }
+      ],
+      "mask_id": "a5723f50d02acf387a35d303e2fdbbed96db059287f176c046abe155e3186dcf",
+      "name": "L8H1",
+      "raw_norm": 874.1064166020748
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06054922783394353
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07045550583097793
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05856797223453665
+        }
+      },
+      "cos_vs_native": 0.9953072730350805,
+      "cos_vs_refs": [
+        0.8996203322868672,
+        0.885611510747762
+      ],
+      "index": 34,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 44.68231050325816
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 51.455490830495094
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 25.28008190044623
+        }
+      ],
+      "mask_id": "ccdda887e9f78d74cdc9a15701947cfe7546eb0aa3cc58366b7e27f7a1ae1323",
+      "name": "L8H2",
+      "raw_norm": 880.2895472902798
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06391988818870258
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.08142630064503464
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.06041860569743616
+        }
+      },
+      "cos_vs_native": 0.9959858294964619,
+      "cos_vs_refs": [
+        0.8891313945657119,
+        0.8703875575280732
+      ],
+      "index": 35,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.6618421074195
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.04288789831664
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.713539373663473
+        }
+      ],
+      "mask_id": "10936d2bfbefcbbc4e982ef63799d2dcee77c3dc4ff71ec378056f28e19d79a9",
+      "name": "L8H3",
+      "raw_norm": 843.6789298742221
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060510966054595716
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.071684940610794
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05827617114335606
+        }
+      },
+      "cos_vs_native": 0.9993039480257897,
+      "cos_vs_refs": [
+        0.9004767368942274,
+        0.8810219500006211
+      ],
+      "index": 36,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.70327334508979
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.63538011970165
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.635493548909846
+        }
+      ],
+      "mask_id": "03c67f8876a0170fb4392dbd1aad3c44f0d21bf32a91e643160b9a4d09545ea0",
+      "name": "L9H0",
+      "raw_norm": 859.6319988750604
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06264412486859945
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07588486265922256
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05999597731047483
+        }
+      },
+      "cos_vs_native": 0.9989525863527711,
+      "cos_vs_refs": [
+        0.8962259469515823,
+        0.8811385680139342
+      ],
+      "index": 37,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.44368429746117
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.02009855025648
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.23196377350417
+        }
+      ],
+      "mask_id": "e010b72301f32c0a4159b3773e1510f59cc3a08ce227f50fcbe0723a81b794d0",
+      "name": "L9H1",
+      "raw_norm": 880.6542221880284
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061256442500062715
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07626385752882925
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05825495949430941
+        }
+      },
+      "cos_vs_native": 0.9993979299671261,
+      "cos_vs_refs": [
+        0.8976670740752577,
+        0.8831570496051867
+      ],
+      "index": 38,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.244504162959586
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.42128747918227
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.80642685873138
+        }
+      ],
+      "mask_id": "2a33e5eb6e1dd4f0681c1bc0b3ce0826fddf2d479a2aa26c9d5b5ab3d8633c4f",
+      "name": "L9H2",
+      "raw_norm": 876.6193714858988
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06024010978816804
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06814977617614204
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058658176510573236
+        }
+      },
+      "cos_vs_native": 0.9992600237359618,
+      "cos_vs_refs": [
+        0.8980542399221191,
+        0.8804550330515047
+      ],
+      "index": 39,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.22551278645209
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.4602192437978
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.611926523196328
+        }
+      ],
+      "mask_id": "f7955454475c70dfe3c959eb9cd2ff97d14b93fe885371c94ac9599604ca74e5",
+      "name": "L9H3",
+      "raw_norm": 868.9022664639124
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061722965423774756
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07304452325843158
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05945865385684339
+        }
+      },
+      "cos_vs_native": 0.9982819117272937,
+      "cos_vs_refs": [
+        0.8951297087587592,
+        0.8787806312854782
+      ],
+      "index": 40,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 44.809039042176764
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.15326434411437
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.007611091696752
+        }
+      ],
+      "mask_id": "5efe3862ae710fdbd2d3d9227ea5746c3904ee4e67933b27006549b4df5ace98",
+      "name": "L10H0",
+      "raw_norm": 882.1292787202184
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.059945263766647106
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07187306261585036
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057559703996806454
+        }
+      },
+      "cos_vs_native": 0.9979854075025196,
+      "cos_vs_refs": [
+        0.8978590131676645,
+        0.8790408564840697
+      ],
+      "index": 41,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 44.984402290156275
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.2610665537188
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.435315014153026
+        }
+      ],
+      "mask_id": "47b058b582b682d1097fea33d597b8e8f96100bc32a3b1cb7330cb38a2de33ad",
+      "name": "L10H1",
+      "raw_norm": 873.1808855084033
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05983207330633222
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06746798339736415
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05830489128812584
+        }
+      },
+      "cos_vs_native": 0.9991606154613812,
+      "cos_vs_refs": [
+        0.8976086971066932,
+        0.8799062065721285
+      ],
+      "index": 42,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 46.03581441380538
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.941906218812
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.521481571663546
+        }
+      ],
+      "mask_id": "97638f6825d487ac18b6cc9bc060df23d2429bc6d79971323e4c76dcdce496d6",
+      "name": "L10H2",
+      "raw_norm": 866.8481297927805
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06259370440641183
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07745275992965617
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05962189330176297
+        }
+      },
+      "cos_vs_native": 0.9992457103294146,
+      "cos_vs_refs": [
+        0.8985315872884712,
+        0.8804933410563747
+      ],
+      "index": 43,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.46922505967704
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.44897571904133
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.171089202002076
+        }
+      ],
+      "mask_id": "3a05abc205da0098a9173f946178661bd552e172cf806756601f45492d8039cb",
+      "name": "L10H3",
+      "raw_norm": 858.9993015169791
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06101283613681371
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07324713846719533
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05856597567073738
+        }
+      },
+      "cos_vs_native": 0.999255271764218,
+      "cos_vs_refs": [
+        0.8982337570888653,
+        0.8795359777256894
+      ],
+      "index": 44,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 44.72755428354318
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.12474920109425
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.138256923365468
+        }
+      ],
+      "mask_id": "ccc0e2778b5b0686e94041b6295868cc796dc4aa891297f502e8cf5b7a78e552",
+      "name": "L11H0",
+      "raw_norm": 889.4260627104625
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061881831943820576
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07285323128962773
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.059687552074659145
+        }
+      },
+      "cos_vs_native": 0.999012705777761,
+      "cos_vs_refs": [
+        0.8989330290110588,
+        0.8792315929723479
+      ],
+      "index": 45,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.10167955572801
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.31993609978568
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.07815538728981
+        }
+      ],
+      "mask_id": "3b4759cea70803e51c2a789c04d2c923a1974601aaf6db0e97d525084679e97d",
+      "name": "L11H1",
+      "raw_norm": 865.9124922648145
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061107186328882644
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07275471984212345
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05877767962623448
+        }
+      },
+      "cos_vs_native": 0.9985569475094568,
+      "cos_vs_refs": [
+        0.9034677948759261,
+        0.8871757864838714
+      ],
+      "index": 46,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.12910912747415
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.813138627019775
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.000763364189684
+        }
+      ],
+      "mask_id": "ccd2d37efaba401f0390dba3ebcf13e0f8b814c48a39eb922463781d36d837a4",
+      "name": "L11H2",
+      "raw_norm": 852.1328040758318
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060024879858116
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07176807291943987
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057676241245851224
+        }
+      },
+      "cos_vs_native": 0.99844450799269,
+      "cos_vs_refs": [
+        0.8895774597642662,
+        0.872157151854189
+      ],
+      "index": 47,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 44.38585173611208
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.969792886960086
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.022104475091176
+        }
+      ],
+      "mask_id": "a7b7208660cea4a53c39a10a6ae8e3599caba3d5564f4192b4f1a1e2fe5b4a35",
+      "name": "L11H3",
+      "raw_norm": 868.4258872820598
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05884116035939391
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06788083587343863
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05703322525658496
+        }
+      },
+      "cos_vs_native": 0.9983568648870909,
+      "cos_vs_refs": [
+        0.8980783250018739,
+        0.8803363363273383
+      ],
+      "index": 48,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.59232682942844
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 21.461607543701703
+        }
+      ],
+      "mask_id": "ad3940a70b612586b94fa6d70b45738fd8d4b2e131ac264e616b6f56fdb2f10d",
+      "name": "L12H0",
+      "raw_norm": 898.4823930803065
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06164767674160313
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07385486668135854
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05920623875365205
+        }
+      },
+      "cos_vs_native": 0.9995753825759915,
+      "cos_vs_refs": [
+        0.8981044315116936,
+        0.8821200254759406
+      ],
+      "index": 49,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.11891504449625
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.942827009720247
+        }
+      ],
+      "mask_id": "5147ee935c3fdf9a2cc73807121616ba6b76b5587b5b7358e51df95202e9a192",
+      "name": "L12H1",
+      "raw_norm": 872.2713322936847
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060379998515832124
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07094063299336995
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05826787162032456
+        }
+      },
+      "cos_vs_native": 0.9989150513810837,
+      "cos_vs_refs": [
+        0.9002226498520234,
+        0.8815942250204756
+      ],
+      "index": 50,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.945366782373924
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.654268340017204
+        }
+      ],
+      "mask_id": "4e0c46d3b43a175d934508bf257fce0dafd0a3694a4d33f46d7db1d10fae0ec3",
+      "name": "L12H2",
+      "raw_norm": 854.2313369290446
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06300345426843619
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0786333252217446
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05987748007777451
+        }
+      },
+      "cos_vs_native": 0.9981325679314068,
+      "cos_vs_refs": [
+        0.8950262980374727,
+        0.874341067511894
+      ],
+      "index": 51,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 51.67740680171878
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.29949673661872
+        }
+      ],
+      "mask_id": "03c801037ae636d8cd80a8f58af65ade4a2ac535234eef17174b00f8f8002788",
+      "name": "L12H3",
+      "raw_norm": 868.5191974085277
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06157381918666246
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07493015590080176
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.0589025518438346
+        }
+      },
+      "cos_vs_native": 0.9987651970021011,
+      "cos_vs_refs": [
+        0.8983579975904404,
+        0.8759212303116755
+      ],
+      "index": 52,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.76656466164232
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.76248204183922
+        }
+      ],
+      "mask_id": "e0271170923025a663bb8521fcbb5eb88a034eacdc33ecfcd20eb14c9d37dac8",
+      "name": "L13H0",
+      "raw_norm": 870.8057956324249
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06034009173518203
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07129980728495866
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.0581481486252267
+        }
+      },
+      "cos_vs_native": 0.9986400746365326,
+      "cos_vs_refs": [
+        0.8956154753914864,
+        0.8755495119443264
+      ],
+      "index": 53,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.657974952417774
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.359197695196425
+        }
+      ],
+      "mask_id": "2e5b712979d150935b8951f1778f788b6b6ae643ee21324ed97a754ed6afc6c2",
+      "name": "L13H1",
+      "raw_norm": 874.6844987060862
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05989125180978035
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07107765237378771
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.057653971696978876
+        }
+      },
+      "cos_vs_native": 0.999026008404324,
+      "cos_vs_refs": [
+        0.9025341548895858,
+        0.8803397989387896
+      ],
+      "index": 54,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.611895846805844
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.12713138014511
+        }
+      ],
+      "mask_id": "c2baa5ac36d1439f5aa75ab613fc874abb64f85d01b5d705047f3604011afd83",
+      "name": "L13H2",
+      "raw_norm": 868.1358794585384
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061308818075192985
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07279734676194494
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.0590111123378426
+        }
+      },
+      "cos_vs_native": 0.9975193540709418,
+      "cos_vs_refs": [
+        0.8961096241870745,
+        0.8899858645933948
+      ],
+      "index": 55,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.48729816199903
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.087492991167046
+        }
+      ],
+      "mask_id": "0a2ea4196c3e9e826b100a7d3192d22b77770ad15b3418083e95dc6ba5931379",
+      "name": "L13H3",
+      "raw_norm": 868.2689920264994
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.05865297710447873
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06813955058714782
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05675566240794492
+        }
+      },
+      "cos_vs_native": 0.981963425026485,
+      "cos_vs_refs": [
+        0.9073063702617145,
+        0.8671240851667056
+      ],
+      "index": 56,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.9647334199235
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.06055962230805
+        }
+      ],
+      "mask_id": "aa7497f78eda7e168ce4e2f0705bc54065b5086dad9ac32f71511d8b4e58d05c",
+      "name": "L14H0",
+      "raw_norm": 919.1142754296677
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060737275125927415
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07196197800294613
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058492334550523675
+        }
+      },
+      "cos_vs_native": 0.9992769835090421,
+      "cos_vs_refs": [
+        0.8964049017811606,
+        0.8777335998637057
+      ],
+      "index": 57,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.25298216462488
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.323379383352126
+        }
+      ],
+      "mask_id": "26d17518bb7876f35cefd073feba519191ffaf909dfdc45a588209cb1370af48",
+      "name": "L14H1",
+      "raw_norm": 869.8343137810155
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.0617582329208628
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.074221166632924
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05926564617845056
+        }
+      },
+      "cos_vs_native": 0.9973591876616063,
+      "cos_vs_refs": [
+        0.8942688791637999,
+        0.8742116504417594
+      ],
+      "index": 58,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 50.71281372380133
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.23344086476779
+        }
+      ],
+      "mask_id": "86b6ab443c115ee8c62b4c3085dedba2dafcb4284aa859d7423774aa5d813a23",
+      "name": "L14H2",
+      "raw_norm": 910.7946921697064
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061272554901783106
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07162762856569316
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.0592015401690011
+        }
+      },
+      "cos_vs_native": 0.9916794157738101,
+      "cos_vs_refs": [
+        0.8991925096412043,
+        0.8878357224857918
+      ],
+      "index": 59,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 54.565921739757535
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.464881127463297
+        }
+      ],
+      "mask_id": "6bf4f8ad0e789c8e5025be5d244ee2ca8448ca606fb74466dadea24d8b447181",
+      "name": "L14H3",
+      "raw_norm": 857.0050125255801
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06087550971222955
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07318238727202697
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058414134200270064
+        }
+      },
+      "cos_vs_native": 0.999456631294444,
+      "cos_vs_refs": [
+        0.8969924228004363,
+        0.8788400122884436
+      ],
+      "index": 60,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.441816855664435
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.28138958278167
+        }
+      ],
+      "mask_id": "7fcad199fb633d8f1cd2dac5a66d1e8828595f32988710ba700d1715ec5768c7",
+      "name": "L15H0",
+      "raw_norm": 875.9011022747744
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.059981134274846415
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.06991012539583608
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05799533605064848
+        }
+      },
+      "cos_vs_native": 0.9990743409548979,
+      "cos_vs_refs": [
+        0.896945386180822,
+        0.8762948517716511
+      ],
+      "index": 61,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 51.998722023153334
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.554481851729257
+        }
+      ],
+      "mask_id": "4691fbb709fe8655fcba6017679dec4a331f842cfd176ceaa449d47b6524ab79",
+      "name": "L15H1",
+      "raw_norm": 871.2547480328443
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061058953798286776
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07267980377946515
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058734783802051105
+        }
+      },
+      "cos_vs_native": 0.9990232618326229,
+      "cos_vs_refs": [
+        0.8971590732366678,
+        0.8786999797166052
+      ],
+      "index": 62,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.633856817149706
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.976526324698703
+        }
+      ],
+      "mask_id": "05217fc20e9bd61015a892f43912ca52e63de7d2f4b6301f88fb82a66d109222",
+      "name": "L15H2",
+      "raw_norm": 872.3629362250477
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06164954804236963
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07518488891219022
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058942479868405506
+        }
+      },
+      "cos_vs_native": 0.9988909717691902,
+      "cos_vs_refs": [
+        0.8994523832411965,
+        0.8860270353671411
+      ],
+      "index": 63,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.027831184364025
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.090840454249204
+        }
+      ],
+      "mask_id": "d539baac8432f7075de0324baef5c04ebe7c18c071bca0a813b02e27979f12a6",
+      "name": "L15H3",
+      "raw_norm": 872.475514014674
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06093691122901316
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07223063745004765
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05867816598480626
+        }
+      },
+      "cos_vs_native": 0.9991859714989909,
+      "cos_vs_refs": [
+        0.8922982088638036,
+        0.8768675439497687
+      ],
+      "index": 64,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 48.40782922163016
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.05049397528968
+        }
+      ],
+      "mask_id": "c5d6c844241619fc2efe0974fed274e88feb50f5614fcacfbc7e9f07b14333b6",
+      "name": "L16H0",
+      "raw_norm": 935.2152823191717
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060555837181758644
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0723899447129952
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05818901567551134
+        }
+      },
+      "cos_vs_native": 0.999494773197088,
+      "cos_vs_refs": [
+        0.8997011790239344,
+        0.8832475855299208
+      ],
+      "index": 65,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.32595949549642
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.83116911747137
+        }
+      ],
+      "mask_id": "cea11a448e76ab8892e6ec106a4f857aa408a7042a4ad970e903099094010469",
+      "name": "L16H1",
+      "raw_norm": 889.3977857610226
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061326965059428286
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0735078671368683
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058890784643940285
+        }
+      },
+      "cos_vs_native": 0.9993595669249185,
+      "cos_vs_refs": [
+        0.9007149609420415,
+        0.881354146055509
+      ],
+      "index": 66,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.58591974638134
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 21.97462373244029
+        }
+      ],
+      "mask_id": "4d51d87ba1f352f17d25c46d1b274a19f06541cb4d586f60f9b07e5ac7781683",
+      "name": "L16H2",
+      "raw_norm": 877.6649078606415
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06046241351597977
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07152316666451952
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05825026288627182
+        }
+      },
+      "cos_vs_native": 0.9992997739565507,
+      "cos_vs_refs": [
+        0.8948848026845035,
+        0.8764181545696128
+      ],
+      "index": 67,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.03809622484147
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 24.54402697060762
+        }
+      ],
+      "mask_id": "c9434e0ba9e09666f4db60467a869b0c7fa15c94051107f9af387cc04d92f84b",
+      "name": "L16H3",
+      "raw_norm": 864.3973364778111
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.061376826187419166
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07302988171795732
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05904621508131154
+        }
+      },
+      "cos_vs_native": 0.99790771890714,
+      "cos_vs_refs": [
+        0.9016151370106491,
+        0.883821816709373
+      ],
+      "index": 68,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 53.151551601581936
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.389597051236994
+        }
+      ],
+      "mask_id": "4fdcec15b2be4d4888fa67e9ea1f046cc12a3abe61db6f71a9886c114cb017d4",
+      "name": "L17H0",
+      "raw_norm": 873.8396393107782
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06023943364324369
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0712928426473809
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05802875184241625
+        }
+      },
+      "cos_vs_native": 0.9986549184305242,
+      "cos_vs_refs": [
+        0.8940447509679227,
+        0.8757973215783142
+      ],
+      "index": 69,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 51.89867707687358
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.92201237186866
+        }
+      ],
+      "mask_id": "56a8e672a86d7798a1d951aebb53463c1e6ff384f64edc82608f622cdf654793",
+      "name": "L17H1",
+      "raw_norm": 879.0468484872881
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06104949967634991
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07342043789321906
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05857531203297608
+        }
+      },
+      "cos_vs_native": 0.9992199867313335,
+      "cos_vs_refs": [
+        0.8972965257767198,
+        0.8777386198006162
+      ],
+      "index": 70,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.3250914053344
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.274245327345234
+        }
+      ],
+      "mask_id": "a5bd03715623d062b9bf71dbf8cc0a4a8508d9d27b3561b64653750be707ed1b",
+      "name": "L17H2",
+      "raw_norm": 886.0700322317158
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06051146541757335
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07221399517948157
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058170959465191706
+        }
+      },
+      "cos_vs_native": 0.9990516286381566,
+      "cos_vs_refs": [
+        0.8981432179404888,
+        0.8811883501123549
+      ],
+      "index": 71,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.47202458242609
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.326801541407608
+        }
+      ],
+      "mask_id": "0f4a28544f2307bc3b8e0fe145f45a5c5a33342a1dffb4e512f3fdc991974f9c",
+      "name": "L17H3",
+      "raw_norm": 846.7768246438371
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06034235005583518
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07130411432808614
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05814999720138499
+        }
+      },
+      "cos_vs_native": 0.9989896513637025,
+      "cos_vs_refs": [
+        0.8997207183918171,
+        0.8808244473835132
+      ],
+      "index": 72,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.41822887439863
+        }
+      ],
+      "mask_id": "6d5af349a780217c79fa7f01668eaa8de647cc37090aebb86447932637c75149",
+      "name": "L18H0",
+      "raw_norm": 868.2382365707656
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06075448059229579
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0724327460884524
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058418827493064464
+        }
+      },
+      "cos_vs_native": 0.9987056284569555,
+      "cos_vs_refs": [
+        0.8952191455111328,
+        0.8767842740833419
+      ],
+      "index": 73,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.41978086256606
+        }
+      ],
+      "mask_id": "33d684e0754024deb67e4edd02d5850d398288ca6d99b164f7421373aef44008",
+      "name": "L18H1",
+      "raw_norm": 871.7550688062296
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06064363844754602
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07285993152981973
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058200379831091276
+        }
+      },
+      "cos_vs_native": 0.9984949814807207,
+      "cos_vs_refs": [
+        0.8944133312285248,
+        0.8768801676219592
+      ],
+      "index": 74,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.08144761663029
+        }
+      ],
+      "mask_id": "265f84d128407cfbd1d86a6d5452039a54b026523b003dd722034e385a5376f1",
+      "name": "L18H2",
+      "raw_norm": 878.9195234899817
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06106160924026627
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0721160668435914
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058850717719601243
+        }
+      },
+      "cos_vs_native": 0.9959356482330984,
+      "cos_vs_refs": [
+        0.9039146444617976,
+        0.8876487313235075
+      ],
+      "index": 75,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.044323320372026
+        }
+      ],
+      "mask_id": "e500f8e343cfc1b38de3b1f7ce5498cf288a6aaecaa61a9a08ec2bdc70dbd095",
+      "name": "L18H3",
+      "raw_norm": 879.0658800689374
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06036145992528619
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07317559819421149
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05779863227150113
+        }
+      },
+      "cos_vs_native": 0.9975690531833091,
+      "cos_vs_refs": [
+        0.8981138305598769,
+        0.877012502648644
+      ],
+      "index": 76,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.966383388230554
+        }
+      ],
+      "mask_id": "6269bd6ca7b20a32ca540fa7c28241a39948d690f9e5a2a9923f20e365b5751d",
+      "name": "L19H0",
+      "raw_norm": 872.5851489808417
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06076028250607779
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07242375998976058
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842758700934123
+        }
+      },
+      "cos_vs_native": 0.9994199017103762,
+      "cos_vs_refs": [
+        0.8980236674133848,
+        0.8800631195606667
+      ],
+      "index": 77,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.231102681606597
+        }
+      ],
+      "mask_id": "e7d1dee545a209a2f568fc7cbaf15060242cced4ddbff4be7eb4fcb05df85f64",
+      "name": "L19H1",
+      "raw_norm": 879.136063168144
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06076331689660389
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07249627963392413
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058416724349139845
+        }
+      },
+      "cos_vs_native": 0.9993691856218561,
+      "cos_vs_refs": [
+        0.8974088428645515,
+        0.8781238068565468
+      ],
+      "index": 78,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.36408481207461
+        }
+      ],
+      "mask_id": "799b2023632ed0602bf887cecd6913eca45af0c7c5984b1ee9149c32e507eac7",
+      "name": "L19H2",
+      "raw_norm": 875.7300314339958
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060992480148392016
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07310853167655296
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05856926984275983
+        }
+      },
+      "cos_vs_native": 0.9994137201872637,
+      "cos_vs_refs": [
+        0.8982942299227609,
+        0.8797098374625256
+      ],
+      "index": 79,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.28230988629704
+        }
+      ],
+      "mask_id": "4972f25ff335afc336c1a09217c80ae70f4116465a4b5ab5509567656fa043bb",
+      "name": "L19H3",
+      "raw_norm": 870.1952107371618
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06078481845032657
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07307909606242902
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05832596292790608
+        }
+      },
+      "cos_vs_native": 0.9996048145909411,
+      "cos_vs_refs": [
+        0.8984537886058616,
+        0.8795402857933949
+      ],
+      "index": 80,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.241298965822676
+        }
+      ],
+      "mask_id": "e587f8eeaa493a2e7009cce7d39ed539ff5186e2267b050c47f91ed8aef9b593",
+      "name": "L20H0",
+      "raw_norm": 876.5981344629301
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06054146983877873
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07210634045986808
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05822849571456086
+        }
+      },
+      "cos_vs_native": 0.9996292448171572,
+      "cos_vs_refs": [
+        0.8989824263616804,
+        0.8792973615248368
+      ],
+      "index": 81,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.282706758940307
+        }
+      ],
+      "mask_id": "a6b455da29c1fa7eaf8e010ff832e04f1e07a903cd716a3c3efabde9ea43355b",
+      "name": "L20H1",
+      "raw_norm": 871.3383209939342
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06096346332777758
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07269473690757877
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05861720861181734
+        }
+      },
+      "cos_vs_native": 0.999704275331438,
+      "cos_vs_refs": [
+        0.8974808334912361,
+        0.8798963659170834
+      ],
+      "index": 82,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.356203787099428
+        }
+      ],
+      "mask_id": "5b7d7c28cc863ba7ca222e858d19b93f7bc75edc2fe3ee0675962b981e65eb57",
+      "name": "L20H2",
+      "raw_norm": 867.1954009522548
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060659365155868006
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07205771855296916
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05837969447644777
+        }
+      },
+      "cos_vs_native": 0.9996019205647853,
+      "cos_vs_refs": [
+        0.89728097355536,
+        0.8803013278862519
+      ],
+      "index": 83,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.32477827682414
+        }
+      ],
+      "mask_id": "edf27a97ba88cb9aef208b7c5823501d39ad5dabbc02468197eb8be31d4975a6",
+      "name": "L20H3",
+      "raw_norm": 865.2354003751024
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06130194227903655
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07526365984449512
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05850959876594484
+        }
+      },
+      "cos_vs_native": 0.9993011803634277,
+      "cos_vs_refs": [
+        0.895921714371422,
+        0.8810537850547573
+      ],
+      "index": 84,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.52112508521841
+        }
+      ],
+      "mask_id": "434a7e4ea264211245ea66de95c47dc16724fb1d16b9a0042a700e9d75b1536f",
+      "name": "L21H0",
+      "raw_norm": 863.3924465800931
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06072257291851857
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.0721835886615736
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.058430369769907564
+        }
+      },
+      "cos_vs_native": 0.9996622252557553,
+      "cos_vs_refs": [
+        0.8988570787102975,
+        0.8800296811845149
+      ],
+      "index": 85,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.468914108262975
+        }
+      ],
+      "mask_id": "c2fce10dd29b8614a8ef6e943ec8b55b633e0ffa805cb1dfe77e40f1680aac37",
+      "name": "L21H1",
+      "raw_norm": 864.4477287289468
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06085273323792887
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07315401560845203
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05839247676382424
+        }
+      },
+      "cos_vs_native": 0.9991264075649287,
+      "cos_vs_refs": [
+        0.8986004528543443,
+        0.8823081582108578
+      ],
+      "index": 86,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.00005212477665
+        }
+      ],
+      "mask_id": "c56262253b5ae01c4ae0049d773dce656b668c37efe32d0bd270f8cfab6a89a3",
+      "name": "L21H2",
+      "raw_norm": 898.7481342622041
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060497078522276336
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.070692708624847
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.0584579525017622
+        }
+      },
+      "cos_vs_native": 0.9929228402532375,
+      "cos_vs_refs": [
+        0.8967134858952055,
+        0.8704118934915602
+      ],
+      "index": 87,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.707839308034934
+        }
+      ],
+      "mask_id": "f17841fa8346317f0250de5c066486747200e16cdaca6762bb8f0b3c66d3212e",
+      "name": "L21H3",
+      "raw_norm": 879.3820303840043
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060727977832709445
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07222704510422773
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9989724732634958,
+      "cos_vs_refs": [
+        0.9027338742810216,
+        0.8824685828728492
+      ],
+      "index": 88,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.265033000321615
+        }
+      ],
+      "mask_id": "6ae36fa0d0493ae29ef87fa0f10ad58a4984c353ee503e38ce98477544bde934",
+      "name": "L22H0",
+      "raw_norm": 865.6505894599475
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060740929580534196
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07230475559117622
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9988324718787027,
+      "cos_vs_refs": [
+        0.8941341242234394,
+        0.882932437012812
+      ],
+      "index": 89,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.28390515871334
+        }
+      ],
+      "mask_id": "97e2a3f2571334e35f853b1a14c1f3a306128a7505b0cdb4f7a4930e3eb6d660",
+      "name": "L22H1",
+      "raw_norm": 871.3558826758781
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06080982313965603
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07271811694590724
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9991327908543856,
+      "cos_vs_refs": [
+        0.8953462258934508,
+        0.8745968922468648
+      ],
+      "index": 90,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.265753850387785
+        }
+      ],
+      "mask_id": "c8d658bab93a7540cab41de2d1557e2b54346c60a72483d315511c0739f2bcb0",
+      "name": "L22H2",
+      "raw_norm": 880.9541967425083
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060723957798218674
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07220292489728308
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.99915458941533,
+      "cos_vs_refs": [
+        0.8965208310913553,
+        0.874026229946476
+      ],
+      "index": 91,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 23.19985608132944
+        }
+      ],
+      "mask_id": "46a13fe2b7b2aafc168f26e58a7a25092901d076b79d1f054d67bcd20816d17b",
+      "name": "L22H3",
+      "raw_norm": 876.398013883684
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06078972094933658
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07259750380399055
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9882584518018653,
+      "cos_vs_refs": [
+        0.8801571944507032,
+        0.8732934298287222
+      ],
+      "index": 92,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 19.336675818589875
+        }
+      ],
+      "mask_id": "cfa8e0f07d4367d4c7b27f4b0655dbce2a5bc451db2a9acd9154a1e0590954fc",
+      "name": "L23H0",
+      "raw_norm": 952.7785943716192
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06078972094933658
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07259750380399055
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9958131070262081,
+      "cos_vs_refs": [
+        0.9005881281761738,
+        0.883938236652852
+      ],
+      "index": 93,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 28.181721716843338
+        }
+      ],
+      "mask_id": "40e88a14e94d79c635aaf94629d6d6a2b01a47e306b40a921994b5a64fb9ba6a",
+      "name": "L23H1",
+      "raw_norm": 798.6281278258951
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06078972094933658
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07259750380399055
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9939223988827026,
+      "cos_vs_refs": [
+        0.88912498913771,
+        0.864205738154578
+      ],
+      "index": 94,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.945584460135922
+        }
+      ],
+      "mask_id": "148e227883fd83b69269698dc426f90af17f0d8bc13c82ae6c5a5095dc5796d8",
+      "name": "L23H2",
+      "raw_norm": 895.1532024782045
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.06078972094933658
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07259750380399055
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9872494442383016,
+      "cos_vs_refs": [
+        0.8968917658215404,
+        0.8830770651286795
+      ],
+      "index": 95,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 22.098954320139402
+        }
+      ],
+      "mask_id": "8cfc394d46e67705423897646ee88d249efb7b134bfdcee1a85f00c39daf7c96",
+      "name": "L23H3",
+      "raw_norm": 900.417710307166
+    },
+    {
+      "attention_stats": {
+        "mean_all": {
+          "tokyo_to_sakura": 0.060445293646856836
+        },
+        "mean_full": {
+          "tokyo_to_sakura": 0.07053093998911208
+        },
+        "mean_sliding": {
+          "tokyo_to_sakura": 0.05842816437840579
+        }
+      },
+      "cos_vs_native": 0.9752504433837225,
+      "cos_vs_refs": [
+        0.8728139309993748,
+        0.887463569546423
+      ],
+      "index": 96,
+      "layer_probes": [
+        {
+          "dimension": 512,
+          "layer": 5,
+          "raw_norm": 20.856919306080787
+        },
+        {
+          "dimension": 512,
+          "layer": 11,
+          "raw_norm": 45.469813142908954
+        },
+        {
+          "dimension": 512,
+          "layer": 17,
+          "raw_norm": 52.601400515735406
+        },
+        {
+          "dimension": 512,
+          "layer": 23,
+          "raw_norm": 29.503431055221846
+        }
+      ],
+      "mask_id": "09bfd530b50741e2245a557e0c81c90cc78e71ca36116e89115effc228af1e55",
+      "name": "L23H1_bos_only",
+      "raw_norm": 699.4535042746168
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "512": {
+    "target_tokens": 512,
+    "actual_total_tokens": 512,
+    "special_tokens_count": 2,
+    "prefix_tokens_count": 7,
+    "body_tokens_count": 503,
+    "prefix_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      236743,
+      1
+    ],
+    "first_10_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      23253,
+      237496,
+      237669
+    ],
+    "last_10_token_ids": [
+      8906,
+      3550,
+      20340,
+      236764,
+      15468,
+      52322,
+      36787,
+      1131,
+      235500,
+      1
+    ],
+    "input_shape": [
+      1,
+      512
+    ],
+    "expected_output_shape": [
+      1,
+      768
+    ],
+    "full_text_sample": "title: none | text: 人工知能（Artificial Intelligence）と深層学習（Deep Learning）の発展により、テキストの意味的類似度を捉える埋め込み表現は検索エンジンや情報検索システムの中核技術となっています。 Dense retrieval models encode queries and documents into dense continuous... [truncated in metadata view]",
+    "full_text_char_length": 2227,
+    "full_token_ids_length": 512
+  },
+  "2048": {
+    "target_tokens": 2048,
+    "actual_total_tokens": 2048,
+    "special_tokens_count": 2,
+    "prefix_tokens_count": 7,
+    "body_tokens_count": 2039,
+    "prefix_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      236743,
+      1
+    ],
+    "first_10_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      23253,
+      237496,
+      237669
+    ],
+    "last_10_token_ids": [
+      143710,
+      236924,
+      79428,
+      51139,
+      4681,
+      41193,
+      27490,
+      532,
+      9413,
+      1
+    ],
+    "input_shape": [
+      1,
+      2048
+    ],
+    "expected_output_shape": [
+      1,
+      768
+    ],
+    "full_text_sample": "title: none | text: 人工知能（Artificial Intelligence）と深層学習（Deep Learning）の発展により、テキストの意味的類似度を捉える埋め込み表現は検索エンジンや情報検索システムの中核技術となっています。 Dense retrieval models encode queries and documents into dense continuous... [truncated in metadata view]",
+    "full_text_char_length": 9007,
+    "full_token_ids_length": 2048
+  },
+  "4096": {
+    "target_tokens": 4096,
+    "actual_total_tokens": 4096,
+    "special_tokens_count": 2,
+    "prefix_tokens_count": 7,
+    "body_tokens_count": 4087,
+    "prefix_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      236743,
+      1
+    ],
+    "first_10_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      23253,
+      237496,
+      237669
+    ],
+    "last_10_token_ids": [
+      2744,
+      17047,
+      236761,
+      147224,
+      236743,
+      236778,
+      13217,
+      47641,
+      236743,
+      1
+    ],
+    "input_shape": [
+      1,
+      4096
+    ],
+    "expected_output_shape": [
+      1,
+      768
+    ],
+    "full_text_sample": "title: none | text: 人工知能（Artificial Intelligence）と深層学習（Deep Learning）の発展により、テキストの意味的類似度を捉える埋め込み表現は検索エンジンや情報検索システムの中核技術となっています。 Dense retrieval models encode queries and documents into dense continuous... [truncated in metadata view]",
+    "full_text_char_length": 18198,
+    "full_token_ids_length": 4096
+  },
+  "8192": {
+    "target_tokens": 8192,
+    "actual_total_tokens": 8192,
+    "special_tokens_count": 2,
+    "prefix_tokens_count": 7,
+    "body_tokens_count": 8183,
+    "prefix_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      236743,
+      1
+    ],
+    "first_10_token_ids": [
+      2,
+      3250,
+      236787,
+      7293,
+      1109,
+      1816,
+      236787,
+      23253,
+      237496,
+      237669
+    ],
+    "last_10_token_ids": [
+      61118,
+      236761,
+      138,
+      19990,
+      110368,
+      110368,
+      110368,
+      110368,
+      110368,
+      1
+    ],
+    "input_shape": [
+      1,
+      8192
+    ],
+    "expected_output_shape": [
+      1,
+      768
+    ],
+    "full_text_sample": "title: none | text: 人工知能（Artificial Intelligence）と深層学習（Deep Learning）の発展により、テキストの意味的類似度を捉える埋め込み表現は検索エンジンや情報検索システムの中核技術となっています。 Dense retrieval models encode queries and documents into dense continuous... [truncated in metadata view]",
+    "full_text_char_length": 36335,
+    "full_token_ids_length": 8192
+  }
+}

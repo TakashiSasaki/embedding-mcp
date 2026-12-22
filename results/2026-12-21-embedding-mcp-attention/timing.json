@@ -1,0 +1,126 @@
+{
+  "threads": 4,
+  "input": "query: red apple and 青い空",
+  "masks": 32,
+  "sweeps": {
+    "minilm": {
+      "tokens": 12,
+      "seconds": 0.552,
+      "layers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "heads": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "presets": [
+        "self_only",
+        "causal"
+      ],
+      "peak_worker_mib": 381.0234375,
+      "native_repeated_identically": true
+    },
+    "e5": {
+      "tokens": 12,
+      "seconds": 0.5158,
+      "layers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "heads": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "presets": [
+        "self_only",
+        "causal"
+      ],
+      "peak_worker_mib": 381.26953125,
+      "native_repeated_identically": true
+    },
+    "qwen3": {
+      "tokens": 11,
+      "seconds": 2.561,
+      "layers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "heads": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "presets": [
+        "self_only",
+        "causal"
+      ],
+      "peak_worker_mib": 1231.50390625,
+      "native_repeated_identically": true
+    },
+    "gemma2": {
+      "tokens": 10,
+      "seconds": 2.8433,
+      "layers": [
+        5,
+        11,
+        17,
+        23
+      ],
+      "heads": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "presets": [
+        "self_only",
+        "causal"
+      ],
+      "peak_worker_mib": 560.94921875,
+      "native_repeated_identically": true
+    }
+  },
+  "long_input": [
+    {
+      "repetitions": 126,
+      "tokens": 128,
+      "plain_seconds": 0.6271,
+      "plain_peak_worker_mib": 565.765625,
+      "stats_seconds": 0.5791,
+      "stats_peak_worker_mib": 565.81640625,
+      "max_abs_error": 0.0
+    },
+    {
+      "repetitions": 510,
+      "tokens": 512,
+      "plain_seconds": 2.3365,
+      "plain_peak_worker_mib": 605.95703125,
+      "stats_seconds": 2.8105,
+      "stats_peak_worker_mib": 605.95703125,
+      "max_abs_error": 0.0
+    },
+    {
+      "repetitions": 1022,
+      "tokens": 1024,
+      "plain_seconds": 5.6464,
+      "plain_peak_worker_mib": 664.59375,
+      "stats_seconds": 7.1477,
+      "stats_peak_worker_mib": 664.59375,
+      "max_abs_error": 0.0
+    }
+  ],
+  "engine_id": "4e9f97e59742c491237f0e4d889ac1c8b121279babcfe2a77e197d2dbcd24ecd",
+  "engine_version": "0.9.0-dev+local.5bde2394257c"
+}

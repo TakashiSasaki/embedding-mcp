@@ -1,0 +1,17 @@
+{
+  "service": "0.4.0+local.bb072c0d428f",
+  "engine_id": "4eb8d6461ea41aadbca77c19c0422a8cde4c4e7037139e469c3dbeaa1b2673d2",
+  "tokens": 1024,
+  "sync_timeout_sec": 2,
+  "sync_elapsed_sec": 1.970006335992366,
+  "sync_partial": true,
+  "sync_completed": 0,
+  "async_seconds_including_poll": 193.68955692299642,
+  "async_completed": 20,
+  "async_short_budget_partial": true,
+  "three_client_sessions": true,
+  "replayed_page_matched": true,
+  "summary_matches_https": true,
+  "ttl_after_finish_sec": 10,
+  "job_not_found_after_ttl": true
+}

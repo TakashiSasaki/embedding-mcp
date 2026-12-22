@@ -1,0 +1,616 @@
+{
+  "engine": {
+    "version": "0.9.0-dev+local.5bde2394257c",
+    "artifact_id": "4e9f97e59742c491237f0e4d889ac1c8b121279babcfe2a77e197d2dbcd24ecd",
+    "upstream_commit": "cd959bae99ff4bed22bef2604f45241c09bbb8c8"
+  },
+  "native": {
+    "e5": {
+      "dimension": 384,
+      "tokens": 17,
+      "stock_max_abs_error": 0.0,
+      "native_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 16,
+        "allowed": true,
+        "probability": 0.7940188050270081
+      },
+      "edited_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 16,
+        "allowed": false,
+        "probability": 0.0
+      },
+      "edited_vector_max_delta": 0.00017380714416503906,
+      "edge_probes": {
+        "tokens": 3,
+        "presets": 8,
+        "summary_max_abs_error": 0
+      }
+    },
+    "minilm": {
+      "dimension": 384,
+      "tokens": 17,
+      "stock_max_abs_error": 0.0,
+      "native_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 16,
+        "allowed": true,
+        "probability": 0.011179057881236076
+      },
+      "edited_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 16,
+        "allowed": false,
+        "probability": 0.0
+      },
+      "edited_vector_max_delta": 0.0001909397542476654,
+      "edge_probes": {
+        "tokens": 3,
+        "presets": 8,
+        "summary_max_abs_error": 5.551115123125783e-17
+      }
+    },
+    "qwen3": {
+      "dimension": 1024,
+      "tokens": 13,
+      "stock_max_abs_error": 0.0,
+      "native_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 12,
+        "allowed": false,
+        "probability": 0.0
+      },
+      "edited_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 12,
+        "allowed": true,
+        "probability": 0.034087326377630234
+      },
+      "edited_vector_max_delta": 0.002926349639892578,
+      "edge_probes": {
+        "tokens": 2,
+        "presets": 8,
+        "summary_max_abs_error": 0
+      }
+    },
+    "gemma2": {
+      "dimension": 768,
+      "tokens": 13,
+      "stock_max_abs_error": 1.4901161193847656e-08,
+      "native_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 12,
+        "allowed": true,
+        "probability": 0.935488760471344
+      },
+      "edited_target": {
+        "layer": 0,
+        "head": 0,
+        "query": 0,
+        "key": 12,
+        "allowed": false,
+        "probability": 0.0
+      },
+      "edited_vector_max_delta": 0.002603008411824703,
+      "edge_probes": {
+        "tokens": 3,
+        "presets": 8,
+        "summary_max_abs_error": 5.551115123125783e-17
+      }
+    },
+    "gemma2_mixed": {
+      "tokens": 307,
+      "modality_targets": {
+        "image": 13,
+        "audio": 96,
+        "video": 125
+      },
+      "text_query": 299,
+      "stock_max_abs_error": 0.0,
+      "edited_vector_max_delta": 0.0013452880084514618,
+      "native": [
+        {
+          "layer": 0,
+          "head": 0,
+          "query": 299,
+          "key": 13,
+          "allowed": true,
+          "probability": 5.313924339134246e-05
+        },
+        {
+          "layer": 0,
+          "head": 1,
+          "query": 299,
+          "key": 13,
+          "allowed": true,
+          "probability": 1.8887444639403839e-06
+        },
+        {
+          "layer": 5,
+          "head": 0,
+          "query": 299,
+          "key": 13,
+          "allowed": true,
+          "probability": 0.005751852877438068
+        },
+        {
+          "layer": 0,
+          "head": 0,
+          "query": 299,
+          "key": 96,
+          "allowed": true,
+          "probability": 0.0008532727952115238
+        },
+        {
+          "layer": 0,
+          "head": 1,
+          "query": 299,
+          "key": 96,
+          "allowed": true,
+          "probability": 0.00010714175732573494
+        },
+        {
+          "layer": 5,
+          "head": 0,
+          "query": 299,
+          "key": 96,
+          "allowed": true,
+          "probability": 0.0010445991065353155
+        },
+        {
+          "layer": 0,
+          "head": 0,
+          "query": 299,
+          "key": 125,
+          "allowed": true,
+          "probability": 0.0009643486700952053
+        },
+        {
+          "layer": 0,
+          "head": 1,
+          "query": 299,
+          "key": 125,
+          "allowed": true,
+          "probability": 1.0722755177994259e-05
+        },
+        {
+          "layer": 5,
+          "head": 0,
+          "query": 299,
+          "key": 125,
+          "allowed": true,
+          "probability": 0.00224638101644814
+        }
+      ],
+      "edited": [
+        {
+          "layer": 0,
+          "head": 0,
+          "query": 299,
+          "key": 13,
+          "allowed": false,
+          "probability": 0.0
+        },
+        {
+          "layer": 0,
+          "head": 1,
+          "query": 299,
+          "key": 13,
+          "allowed": true,
+          "probability": 1.8887444639403839e-06
+        },
+        {
+          "layer": 5,
+          "head": 0,
+          "query": 299,
+          "key": 13,
+          "allowed": false,
+          "probability": 0.0
+        },
+        {
+          "layer": 0,
+          "head": 0,
+          "query": 299,
+          "key": 96,
+          "allowed": false,
+          "probability": 0.0
+        },
+        {
+          "layer": 0,
+          "head": 1,
+          "query": 299,
+          "key": 96,
+          "allowed": true,
+          "probability": 0.00010714175732573494
+        },
+        {
+          "layer": 5,
+          "head": 0,
+          "query": 299,
+          "key": 96,
+          "allowed": false,
+          "probability": 0.0
+        },
+        {
+          "layer": 0,
+          "head": 0,
+          "query": 299,
+          "key": 125,
+          "allowed": false,
+          "probability": 0.0
+        },
+        {
+          "layer": 0,
+          "head": 1,
+          "query": 299,
+          "key": 125,
+          "allowed": true,
+          "probability": 1.0722755177994259e-05
+        },
+        {
+          "layer": 5,
+          "head": 0,
+          "query": 299,
+          "key": 125,
+          "allowed": false,
+          "probability": 0.0
+        }
+      ],
+      "all_layers": [
+        {
+          "layer": 0,
+          "head": 0,
+          "query": 299,
+          "key": 13,
+          "allowed": false,
+          "probability": 0.0
+        },
+        {
+          "layer": 0,
+          "head": 1,
+          "query": 299,
+          "key": 13,
+          "allowed": false,
+          "probability": 0.0
+        },
+        {
+          "layer": 5,
+          "head": 0,
+          "query": 299,
+          "key": 13,
+          "allowed": false,
+          "probability": 0.0
+        }
+      ]
+    }
+  },
+  "experiments": {
+    "legacy_version": "0.1.0+local.6a9045a9e9b2",
+    "models": {
+      "minilm": {
+        "legacy_vectors_identical": true,
+        "legacy_ids_identical": true,
+        "tokens": [
+          "<s>",
+          " que",
+          "ry",
+          ":",
+          " red",
+          " apple",
+          " and",
+          " ",
+          "青",
+          "い",
+          "空",
+          "</s>"
+        ],
+        "token_ids": [
+          0,
+          41,
+          1294,
+          12,
+          4842,
+          108787,
+          136,
+          6,
+          8924,
+          2111,
+          5841,
+          2
+        ],
+        "presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ],
+        "self_only_max_abs_error": 0.0,
+        "sweep_seconds_with_observations": 0.4484,
+        "stat_rows_per_mask": 144,
+        "hidden_width": 384,
+        "native_pooling_max_abs_error": 1.4901161193847656e-08,
+        "native_raw_norm": 4.512088511795152,
+        "selected_pooling_max_abs_error": 1.3342551313799689e-08,
+        "selected_raw_norm_abs_error": 1.2054007569872738e-08
+      },
+      "e5": {
+        "legacy_vectors_identical": true,
+        "legacy_ids_identical": true,
+        "tokens": [
+          "<s>",
+          " que",
+          "ry",
+          ":",
+          " red",
+          " apple",
+          " and",
+          " ",
+          "青",
+          "い",
+          "空",
+          "</s>"
+        ],
+        "token_ids": [
+          0,
+          41,
+          1294,
+          12,
+          4842,
+          108787,
+          136,
+          6,
+          8924,
+          2111,
+          5841,
+          2
+        ],
+        "presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ],
+        "self_only_max_abs_error": 0.0,
+        "sweep_seconds_with_observations": 0.1737,
+        "stat_rows_per_mask": 144,
+        "hidden_width": 384,
+        "native_pooling_max_abs_error": 1.4901161193847656e-08,
+        "native_raw_norm": 4.777333874020103,
+        "selected_pooling_max_abs_error": 1.3496821923975055e-08,
+        "selected_raw_norm_abs_error": 5.623643772878495e-09
+      },
+      "qwen3": {
+        "legacy_vectors_identical": true,
+        "legacy_ids_identical": true,
+        "tokens": [
+          "query",
+          ":",
+          " red",
+          " apple",
+          " and",
+          "<0x20><0xE9>",
+          "<0x9D>",
+          "<0x92>",
+          "い",
+          "空",
+          "<|endoftext|>"
+        ],
+        "token_ids": [
+          1631,
+          25,
+          2518,
+          23268,
+          323,
+          18137,
+          251,
+          240,
+          16586,
+          34794,
+          151643
+        ],
+        "presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ],
+        "self_only_max_abs_error": 0.0,
+        "sweep_seconds_with_observations": 0.7467,
+        "stat_rows_per_mask": 448,
+        "hidden_width": 1024,
+        "native_pooling_max_abs_error": 0.0,
+        "native_raw_norm": 100.02828954344989,
+        "selected_pooling_max_abs_error": 6.854746700812875e-09,
+        "selected_raw_norm_abs_error": 3.4177531915702275e-08
+      },
+      "gemma2": {
+        "legacy_vectors_identical": true,
+        "legacy_ids_identical": true,
+        "tokens": [
+          "<bos>",
+          "query",
+          ":",
+          " red",
+          " apple",
+          " and",
+          " 青",
+          "い",
+          "空",
+          "<eos>"
+        ],
+        "token_ids": [
+          2,
+          3278,
+          236787,
+          2604,
+          17810,
+          532,
+          88595,
+          236985,
+          237903,
+          1
+        ],
+        "presets": [
+          "native",
+          "causal",
+          "reverse_causal",
+          "self_only",
+          "hollow",
+          "drop_bos",
+          "drop_eos",
+          "window"
+        ],
+        "self_only_max_abs_error": 0.0,
+        "sweep_seconds_with_observations": 0.4611,
+        "stat_rows_per_mask": 96,
+        "hidden_width": 512,
+        "native_pooling_max_abs_error": 2.9802322387695312e-08,
+        "native_raw_norm": 1145.9648279406897,
+        "selected_pooling_max_abs_error": 7.203558582968839e-09,
+        "selected_raw_norm_abs_error": 1.271693031412724e-05
+      }
+    },
+    "idle_limit_seconds": 1200.0,
+    "minilm_32_masks_seconds": 1.0608,
+    "scope": {
+      "layers": [
+        5,
+        11,
+        17,
+        23
+      ],
+      "heads": [
+        1,
+        3
+      ],
+      "override_head": [
+        5,
+        3
+      ],
+      "raw_range_override": [
+        5,
+        1
+      ]
+    },
+    "gemma2_leak": {
+      "texts": [
+        "red apples. The cat sleeps near the window.",
+        "blue apples. The cat sleeps near the window."
+      ],
+      "token_ids": [
+        [
+          2,
+          1192,
+          36157,
+          236761,
+          669,
+          5866,
+          83180,
+          3541,
+          506,
+          4771,
+          236761,
+          1
+        ],
+        [
+          2,
+          9503,
+          36157,
+          236761,
+          669,
+          5866,
+          83180,
+          3541,
+          506,
+          4771,
+          236761,
+          1
+        ]
+      ],
+      "a": {
+        "start": 0,
+        "end": 2
+      },
+      "b": {
+        "start": 2,
+        "end": 12
+      },
+      "layers": "all",
+      "heads": "all",
+      "tolerance": 1e-05,
+      "native_max_abs": {
+        "states": 4.747581481933594,
+        "pooled": 0.019413180649280548,
+        "raw_norm": 12.99658480736207
+      },
+      "blocked_max_abs": {
+        "states": 0.0,
+        "pooled": 0.0,
+        "raw_norm": 0.0
+      },
+      "reopened_layer_23_max_abs": {
+        "states": 2.9435536861419678,
+        "pooled": 0.017061911523342133,
+        "raw_norm": 1.7978472477202558
+      },
+      "changed_a_states_max_abs": 16.97305202484131,
+      "changed_b_text": "red apples. The dog sleeps near the window.",
+      "reverse_path_a_reads_b_max_abs": {
+        "states": 2.4198684692382812,
+        "pooled": 0.0309257369954139,
+        "raw_norm": 53.66878773496751
+      }
+    },
+    "worker_reaped_on_sigterm": true
+  },
+  "service": {
+    "mcp_version": "0.2.0+local.5bde2394257c",
+    "items": 1000,
+    "done_at_crash_lower_bound": 5,
+    "replayed_page_sha256": "e84ba6572be9ffcc33220d3192c9039d03b74b9b5063a5b831c1a4921b3fa6a7",
+    "result_sha256": "68957c51bfce14c800b480a176e041c5c0e24f8315bdccc6a13d60247622cf20",
+    "default_ttl_seconds": 86400,
+    "verified_short_ttl_seconds": 2,
+    "canceled_job": true,
+    "idle_seconds_in_test": 2,
+    "gemma2_media_tokens": 294
+  },
+  "memory_pressure": {
+    "idle_limit_seconds": 1200,
+    "min_available_mib": 3072,
+    "injected_available_mib": [
+      8192,
+      2048,
+      8192
+    ],
+    "unload_reason": "memory_pressure",
+    "job_resumed": true
+  }
+}

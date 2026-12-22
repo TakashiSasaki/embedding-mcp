@@ -14,7 +14,7 @@ MODELS = {
     'e5': (ASSETS / 'multilingual-e5-small-f16.gguf', 'mean', 384),
     'minilm': (ASSETS / 'paraphrase-multilingual-MiniLM-L12-118M-v2-F16.gguf', 'mean', 384),
     'labse': (ASSETS / 'labse.Q8_0.gguf', 'cls', 768),
-    'gemma2': (ASSETS / 'embeddinggemma-2-Q8_0.gguf', 'mean', 768),
+    'embeddinggemma2': (ASSETS / 'embeddinggemma-2-Q8_0.gguf', 'mean', 768),
     'qwen3': (ASSETS / 'Qwen3-Embedding-0.6B-Q8_0.gguf', 'last', 1024),
 }
 LANG = ('ja', 'en')
@@ -23,7 +23,7 @@ LANG = ('ja', 'en')
 def inputs(model):
     prefixes = {
         'e5': ('query: ', 'passage: '),
-        'gemma2': ('task: search result | query: ', 'title: none | text: '),
+        'embeddinggemma2': ('task: search result | query: ', 'title: none | text: '),
         'qwen3': ('Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:', ''),
     }.get(model, ('', ''))
     return {

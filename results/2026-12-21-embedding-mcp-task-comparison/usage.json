@@ -1,0 +1,1078 @@
+{
+  "service_version": "0.6.0+local.3ef0b35015f0",
+  "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+  "engine_id": "1e4c9a07c5d33d56a3d290c2c0b41b26d625dc7033919e5d74c2c24dbc0abf77",
+  "threads": 4,
+  "search": {
+    "request": {
+      "model": "embeddinggemma2",
+      "queries": [
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "search_query"
+        }
+      ],
+      "documents": [
+        {
+          "text": "東京の桜は春に満開になる。",
+          "task": "document",
+          "title": "東京の桜"
+        },
+        {
+          "text": "北海道では冬に雪が積もる。",
+          "task": "document"
+        }
+      ],
+      "output_dims": [
+        768,
+        512,
+        256,
+        128
+      ]
+    },
+    "response": {
+      "model": "embeddinggemma2",
+      "mode": "asymmetric",
+      "full_dimension": 768,
+      "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+      "inference_count": 3,
+      "queries": [
+        {
+          "raw_norm": 1012.0802213070983,
+          "token_count": 17,
+          "formatted_text": "task: search result | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              8
+            ],
+            "title": null,
+            "body": [
+              8,
+              16
+            ]
+          }
+        }
+      ],
+      "documents": [
+        {
+          "raw_norm": 1222.7519270217067,
+          "token_count": 20,
+          "formatted_text": "title: 東京の桜 | text: 東京の桜は春に満開になる。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              9
+            ],
+            "title": [
+              3,
+              6
+            ],
+            "body": [
+              9,
+              19
+            ]
+          }
+        },
+        {
+          "raw_norm": 1173.3442336239689,
+          "token_count": 18,
+          "formatted_text": "title: none | text: 北海道では冬に雪が積もる。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              7
+            ],
+            "title": null,
+            "body": [
+              7,
+              17
+            ]
+          }
+        }
+      ],
+      "results": [
+        {
+          "dimension": 768,
+          "similarity_matrix": [
+            [
+              0.7705028407511256,
+              0.6208364969598599
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.14966634379126575
+          ]
+        },
+        {
+          "dimension": 512,
+          "similarity_matrix": [
+            [
+              0.7702542291457571,
+              0.6126470961562354
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.15760713298952178
+          ]
+        },
+        {
+          "dimension": 256,
+          "similarity_matrix": [
+            [
+              0.7821519445813759,
+              0.6122396176069143
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.16991232697446168
+          ]
+        },
+        {
+          "dimension": 128,
+          "similarity_matrix": [
+            [
+              0.8454237309769724,
+              0.728336325121198
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.11708740585577448
+          ]
+        }
+      ]
+    },
+    "mcp_text_bytes": 1289
+  },
+  "cluster": {
+    "request": {
+      "model": "embeddinggemma2",
+      "texts": [
+        {
+          "text": "上野で花見をする。",
+          "task": "clustering"
+        },
+        {
+          "text": "桜の名所を巡る。",
+          "task": "clustering"
+        },
+        {
+          "text": "普通預金の利率を調べる。",
+          "task": "clustering"
+        },
+        {
+          "text": "口座を開設する。",
+          "task": "clustering"
+        }
+      ],
+      "labels": [
+        "花",
+        "花",
+        "金融",
+        "金融"
+      ],
+      "output_dims": [
+        768,
+        128
+      ]
+    },
+    "response": {
+      "model": "embeddinggemma2",
+      "mode": "symmetric",
+      "full_dimension": 768,
+      "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+      "inference_count": 4,
+      "texts": [
+        {
+          "raw_norm": 1561.6222604744294,
+          "token_count": 15,
+          "formatted_text": "task: clustering | query: 上野で花見をする。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              7
+            ],
+            "title": null,
+            "body": [
+              7,
+              14
+            ]
+          }
+        },
+        {
+          "raw_norm": 1469.5167312191084,
+          "token_count": 16,
+          "formatted_text": "task: clustering | query: 桜の名所を巡る。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              8
+            ],
+            "title": null,
+            "body": [
+              8,
+              15
+            ]
+          }
+        },
+        {
+          "raw_norm": 1483.163222707134,
+          "token_count": 16,
+          "formatted_text": "task: clustering | query: 普通預金の利率を調べる。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              7
+            ],
+            "title": null,
+            "body": [
+              7,
+              15
+            ]
+          }
+        },
+        {
+          "raw_norm": 1612.7892838874827,
+          "token_count": 14,
+          "formatted_text": "task: clustering | query: 口座を開設する。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              7
+            ],
+            "title": null,
+            "body": [
+              7,
+              13
+            ]
+          }
+        }
+      ],
+      "results": [
+        {
+          "dimension": 768,
+          "similarity_matrix": [
+            [
+              1.0,
+              0.9460208649194018,
+              0.8652267969473079,
+              0.8827706486223852
+            ],
+            [
+              0.9460208649194018,
+              1.0,
+              0.8490120939850307,
+              0.8664641411117546
+            ],
+            [
+              0.8652267969473079,
+              0.8490120939850307,
+              1.0,
+              0.9169180454267387
+            ],
+            [
+              0.8827706486223852,
+              0.8664641411117546,
+              0.9169180454267387,
+              1.0
+            ]
+          ],
+          "cluster_stats": {
+            "within_mean": 0.9314694551730702,
+            "between_mean": 0.8658684201666196,
+            "within_pairs": 2,
+            "between_pairs": 4,
+            "separation": 0.06560103500645065
+          }
+        },
+        {
+          "dimension": 128,
+          "similarity_matrix": [
+            [
+              1.0,
+              0.9715239346012604,
+              0.9141787964836109,
+              0.9209425917535967
+            ],
+            [
+              0.9715239346012604,
+              1.0,
+              0.9054731985244664,
+              0.9134724669818353
+            ],
+            [
+              0.9141787964836109,
+              0.9054731985244664,
+              1.0,
+              0.9587743581918372
+            ],
+            [
+              0.9209425917535967,
+              0.9134724669818353,
+              0.9587743581918372,
+              1.0
+            ]
+          ],
+          "cluster_stats": {
+            "within_mean": 0.9651491463965488,
+            "between_mean": 0.9135167634358773,
+            "within_pairs": 2,
+            "between_pairs": 4,
+            "separation": 0.05163238296067152
+          }
+        }
+      ]
+    },
+    "mcp_text_bytes": 1781
+  },
+  "ablation": {
+    "request": {
+      "model": "embeddinggemma2",
+      "texts": [
+        {
+          "text": "東京の桜は春に満開になる。",
+          "task": "document",
+          "title": "東京の桜"
+        },
+        {
+          "input": {
+            "text": "東京の桜は春に満開になる。",
+            "task": "document",
+            "title": "東京の桜"
+          },
+          "mask": {
+            "rules": [
+              {
+                "action": "block",
+                "query": "body",
+                "key": "prefix"
+              }
+            ]
+          }
+        }
+      ],
+      "pool_span": "body",
+      "span_pairs": [
+        {
+          "name": "body_to_title",
+          "query_span": "body",
+          "key_span": "title"
+        }
+      ],
+      "span_pairs_granularity": "summary"
+    },
+    "response": {
+      "model": "embeddinggemma2",
+      "mode": "symmetric",
+      "full_dimension": 768,
+      "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+      "inference_count": 2,
+      "texts": [
+        {
+          "raw_norm": 936.0555123921916,
+          "token_count": 20,
+          "formatted_text": "title: 東京の桜 | text: 東京の桜は春に満開になる。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              9
+            ],
+            "title": [
+              3,
+              6
+            ],
+            "body": [
+              9,
+              19
+            ],
+            "pool_span": [
+              9,
+              19
+            ],
+            "span_pairs": [
+              {
+                "name": "body_to_title",
+                "query_span": [
+                  9,
+                  19
+                ],
+                "key_span": [
+                  3,
+                  6
+                ]
+              }
+            ]
+          },
+          "attention_stats": {
+            "mean_all": {
+              "body_to_title": 0.08062867308431983
+            },
+            "mean_full": {
+              "body_to_title": 0.11190070972240847
+            },
+            "mean_sliding": {
+              "body_to_title": 0.07437426575670211
+            }
+          },
+          "pooling": "mean"
+        },
+        {
+          "raw_norm": 536.8321989580022,
+          "token_count": 20,
+          "formatted_text": "title: 東京の桜 | text: 東京の桜は春に満開になる。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              9
+            ],
+            "title": [
+              3,
+              6
+            ],
+            "body": [
+              9,
+              19
+            ],
+            "pool_span": [
+              9,
+              19
+            ],
+            "rules": [
+              {
+                "index": 0,
+                "query": [
+                  9,
+                  19
+                ],
+                "key": [
+                  1,
+                  9
+                ]
+              }
+            ],
+            "span_pairs": [
+              {
+                "name": "body_to_title",
+                "query_span": [
+                  9,
+                  19
+                ],
+                "key_span": [
+                  3,
+                  6
+                ]
+              }
+            ]
+          },
+          "attention_stats": {
+            "mean_all": {
+              "body_to_title": 0.0
+            },
+            "mean_full": {
+              "body_to_title": 0.0
+            },
+            "mean_sliding": {
+              "body_to_title": 0.0
+            }
+          },
+          "pooling": "mean",
+          "mask_id": "319f250d4207a262db179d0c6624e2922c0bfd51c04f18f48166c0c003339525"
+        }
+      ],
+      "results": [
+        {
+          "dimension": 768,
+          "similarity_matrix": [
+            [
+              1.0,
+              0.7407089027596686
+            ],
+            [
+              0.7407089027596686,
+              1.0
+            ]
+          ]
+        }
+      ]
+    },
+    "mcp_text_bytes": 1289
+  },
+  "prefixes": {
+    "request": {
+      "model": "embeddinggemma2",
+      "queries": [
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "none"
+        },
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "search_query"
+        },
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "question_answering"
+        },
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "fact_checking"
+        },
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "code_retrieval"
+        },
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "classification"
+        },
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "clustering"
+        },
+        {
+          "text": "東京の桜はいつ咲く？",
+          "task": "sentence_similarity"
+        }
+      ],
+      "documents": [
+        {
+          "text": "東京の桜は春に満開になる。",
+          "task": "document",
+          "title": "東京の桜"
+        },
+        {
+          "text": "北海道では冬に雪が積もる。",
+          "task": "document"
+        }
+      ],
+      "output_dims": [
+        768,
+        512,
+        256,
+        128
+      ]
+    },
+    "response": {
+      "model": "embeddinggemma2",
+      "mode": "asymmetric",
+      "full_dimension": 768,
+      "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+      "inference_count": 10,
+      "queries": [
+        {
+          "raw_norm": 1127.2722468181923,
+          "token_count": 10,
+          "formatted_text": "東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": null,
+            "title": null,
+            "body": [
+              1,
+              9
+            ]
+          }
+        },
+        {
+          "raw_norm": 1012.0802213070983,
+          "token_count": 17,
+          "formatted_text": "task: search result | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              8
+            ],
+            "title": null,
+            "body": [
+              8,
+              16
+            ]
+          }
+        },
+        {
+          "raw_norm": 907.5442629655358,
+          "token_count": 17,
+          "formatted_text": "task: question answering | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              8
+            ],
+            "title": null,
+            "body": [
+              8,
+              16
+            ]
+          }
+        },
+        {
+          "raw_norm": 1106.515853278371,
+          "token_count": 17,
+          "formatted_text": "task: fact checking | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              8
+            ],
+            "title": null,
+            "body": [
+              8,
+              16
+            ]
+          }
+        },
+        {
+          "raw_norm": 1118.2138845278341,
+          "token_count": 17,
+          "formatted_text": "task: code retrieval | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              8
+            ],
+            "title": null,
+            "body": [
+              8,
+              16
+            ]
+          }
+        },
+        {
+          "raw_norm": 1557.335412593652,
+          "token_count": 16,
+          "formatted_text": "task: classification | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              7
+            ],
+            "title": null,
+            "body": [
+              7,
+              15
+            ]
+          }
+        },
+        {
+          "raw_norm": 1616.7691755863782,
+          "token_count": 16,
+          "formatted_text": "task: clustering | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              7
+            ],
+            "title": null,
+            "body": [
+              7,
+              15
+            ]
+          }
+        },
+        {
+          "raw_norm": 1415.40312214388,
+          "token_count": 17,
+          "formatted_text": "task: sentence similarity | query: 東京の桜はいつ咲く？",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              8
+            ],
+            "title": null,
+            "body": [
+              8,
+              16
+            ]
+          }
+        }
+      ],
+      "documents": [
+        {
+          "raw_norm": 1222.7519270217067,
+          "token_count": 20,
+          "formatted_text": "title: 東京の桜 | text: 東京の桜は春に満開になる。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              9
+            ],
+            "title": [
+              3,
+              6
+            ],
+            "body": [
+              9,
+              19
+            ]
+          }
+        },
+        {
+          "raw_norm": 1173.3442336239689,
+          "token_count": 18,
+          "formatted_text": "title: none | text: 北海道では冬に雪が積もる。",
+          "resolved_spans": {
+            "prefix": [
+              1,
+              7
+            ],
+            "title": null,
+            "body": [
+              7,
+              17
+            ]
+          }
+        }
+      ],
+      "results": [
+        {
+          "dimension": 768,
+          "similarity_matrix": [
+            [
+              0.6931617354385192,
+              0.5603134955495598
+            ],
+            [
+              0.7705028407511256,
+              0.6208364969598599
+            ],
+            [
+              0.7447897381439951,
+              0.6107655799367672
+            ],
+            [
+              0.8031404988913631,
+              0.657824232440275
+            ],
+            [
+              0.8028649142209635,
+              0.671503158887566
+            ],
+            [
+              0.7874975618618876,
+              0.7063384227208606
+            ],
+            [
+              0.8071982036947855,
+              0.740618215170165
+            ],
+            [
+              0.8372015320805615,
+              0.705151444644094
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.13284823988895944,
+            0.14966634379126575,
+            0.1340241582072279,
+            0.14531626645108808,
+            0.13136175533339756,
+            0.08115913914102701,
+            0.06657998852462044,
+            0.1320500874364675
+          ]
+        },
+        {
+          "dimension": 512,
+          "similarity_matrix": [
+            [
+              0.689652737019151,
+              0.5521365672941051
+            ],
+            [
+              0.7702542291457571,
+              0.6126470961562354
+            ],
+            [
+              0.7446884057720913,
+              0.602975974842739
+            ],
+            [
+              0.8017872479376488,
+              0.6495566325986689
+            ],
+            [
+              0.8032193694582854,
+              0.6650854102018667
+            ],
+            [
+              0.7823862292071887,
+              0.7002681743926368
+            ],
+            [
+              0.8148384921286401,
+              0.7387920388665975
+            ],
+            [
+              0.8423975542515,
+              0.7029560690974632
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.13751616972504588,
+            0.15760713298952178,
+            0.14171243092935226,
+            0.15223061533897986,
+            0.1381339592564187,
+            0.08211805481455192,
+            0.07604645326204262,
+            0.13944148515403676
+          ]
+        },
+        {
+          "dimension": 256,
+          "similarity_matrix": [
+            [
+              0.7045141366188026,
+              0.5625270430033343
+            ],
+            [
+              0.7821519445813759,
+              0.6122396176069143
+            ],
+            [
+              0.756409400584877,
+              0.6043423983383739
+            ],
+            [
+              0.8131488324002598,
+              0.6488562963870325
+            ],
+            [
+              0.8115059363455368,
+              0.6640163666350305
+            ],
+            [
+              0.7843610637139165,
+              0.7077784415965058
+            ],
+            [
+              0.8206756462608268,
+              0.7446146736387049
+            ],
+            [
+              0.8531300822851796,
+              0.7088614941943815
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.14198709361546824,
+            0.16991232697446168,
+            0.15206700224650316,
+            0.16429253601322735,
+            0.1474895697105063,
+            0.07658262211741063,
+            0.07606097262212186,
+            0.14426858809079812
+          ]
+        },
+        {
+          "dimension": 128,
+          "similarity_matrix": [
+            [
+              0.7465030413724876,
+              0.646356230909507
+            ],
+            [
+              0.8454237309769724,
+              0.728336325121198
+            ],
+            [
+              0.8155403000043921,
+              0.714240664880975
+            ],
+            [
+              0.8633809410279096,
+              0.7502916776147418
+            ],
+            [
+              0.8703232943970582,
+              0.7658654423952423
+            ],
+            [
+              0.8524627597426754,
+              0.793112713143163
+            ],
+            [
+              0.887957961932454,
+              0.8288322618734677
+            ],
+            [
+              0.9076380175152431,
+              0.8222106574026099
+            ]
+          ],
+          "rankings": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "top1_margin": [
+            0.10014681046298057,
+            0.11708740585577448,
+            0.10129963512341711,
+            0.11308926341316783,
+            0.1044578520018159,
+            0.059350046599512374,
+            0.05912570005898632,
+            0.08542736011263319
+          ]
+        }
+      ]
+    },
+    "mcp_text_bytes": 4417
+  }
+}

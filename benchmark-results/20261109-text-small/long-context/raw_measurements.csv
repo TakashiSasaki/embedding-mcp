@@ -1,0 +1,11 @@
+execution_order,target_tokens,actual_tokens,repetition,backend,dtype,threads,batch_size,dimension,vector_l2_norm,tokenization_time_ms,forward_time_ms,forward_time_seconds,throughput_tokens_per_sec,peak_rss_mib,host_load_1m,mem_available_mib,exit_code,budget_notes
+1,512,512,1,llamacpp,q8_0,2,1,768,1.0,3.41,4230.41,4.23,121.03,33.99,0.57421875,16537,0,Standard 3 reps
+2,512,512,2,llamacpp,q8_0,2,1,768,1.0,3.35,4227.58,4.228,121.11,33.99,0.6884765625,16537,0,Standard 3 reps
+3,512,512,3,llamacpp,q8_0,2,1,768,1.0,3.43,4232.15,4.232,120.98,33.99,0.7939453125,16537,0,Standard 3 reps
+4,2048,2048,1,llamacpp,q8_0,2,1,768,1.0,9.63,22655.0,22.655,90.4,33.99,1.4326171875,16309,0,Standard 3 reps
+5,2048,2048,2,llamacpp,q8_0,2,1,768,1.0,9.9,22661.83,22.662,90.37,33.99,1.5947265625,16306,0,Standard 3 reps
+6,2048,2048,3,llamacpp,q8_0,2,1,768,1.0,9.66,22670.68,22.671,90.34,33.99,1.734375,16319,0,Standard 3 reps
+7,4096,4096,1,llamacpp,q8_0,2,1,768,1.0,18.66,55012.41,55.012,74.46,33.99,2.0986328125,16074,0,Standard 3 reps
+8,4096,4096,2,llamacpp,q8_0,2,1,768,1.0,18.95,55219.07,55.219,74.18,33.99,2.03759765625,16074,0,Standard 3 reps
+9,4096,4096,3,llamacpp,q8_0,2,1,768,1.0,18.65,55308.99,55.309,74.06,33.99,2.0546875,16074,0,Standard 3 reps
+10,8192,8192,1,llamacpp,q8_0,2,1,768,1.0,38.35,153403.79,153.404,53.4,33.99,2.42724609375,15503,0,Single measured repetition to maintain <10min total budget on 2 CPU threads

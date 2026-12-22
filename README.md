@@ -4,7 +4,11 @@ llama.cpp を CPU で動かす埋め込み MCP サーバーと、再現可能な
 
 ## MCP サーバー
 
-同期バッチは同じモデルで最大16入力を処理します。さらに多い入力には、途中から再開できる永続ジョブを使えます。フロントは常駐し、CPU ワーカーは必要になったときに起動します。アイドルが5分続くとワーカーを終了し、次の入力処理でモデルをロードします。
+[成分列の集合](service/README.md#順序のある列を集合として扱う) を `embeddinggemma2` にまとめて渡すと、親ごとに注意を開く層を指定し、集合・列・成分の表現を1回の推論で取得できます。4モデル共通の `embed_set` は独立平均に対応し、分割を明示すれば最大256入力を扱います。
+
+[タスク別の類似度比較](service/README.md#タスク別の類似度比較) では `compare_texts` に最大32入力を渡し、検索順位やクラスタ分離度を複数の出力次元で比較できます。プレフィクス・タイトル・本文は名前で指定できます。
+
+同期バッチは同じモデルで最大16入力を処理します。[テキストの摂動実験](service/README.md#テキストの観測と摂動) では1入力に同期で最大32条件、非同期で最大128条件のマスクを適用できます。ヘッド出力のゼロ化や増幅、アテンションへの加算バイアス、RoPE の位置、プーリングを変えて、層別ノルムやスパン間の重みを比較できます。ヘッド別・層別・全体の集計を選べます。多数の独立入力には途中から再開できる永続ジョブを使えます。フロントは常駐し、CPU ワーカーは必要になったときに起動します。アイドル時間が既定の5分に達するとワーカーを終了し、次の入力処理でモデルをロードします。
 
 | 知りたいこと | 参照先 |
 |---|---|
@@ -12,6 +16,7 @@ llama.cpp を CPU で動かす埋め込み MCP サーバーと、再現可能な
 | Python と llama.cpp の分担、モデルの寿命、ジョブの復旧、通信の境界 | [MCP サーバー設計](service/DESIGN.md) |
 | 別のエージェントが作業を引き継ぐときの入口 | [AGENTS.md](AGENTS.md) |
 | 実機で確認した埋め込み、再起動後の復旧、アイドル解放 | [初回の検証記録](results/2026-11-09-embedding-mcp.json) |
+| テキストの介入実験、同期上限、長文の非同期掃引 | [4 モデルの実測と再現手順](results/2026-12-21-embedding-mcp-mechanisms/README.md) |
 
 ## すぐに再実験
 
@@ -34,7 +39,7 @@ python3 experiments/run.py text e5
 | LASER2・Model2Vec | `python3 experiments/fetch.py nonbert` | `uv run --locked python experiments/run.py nonbert laser2` または末尾を `potion` に変更 |
 | MiniLM で日英の語集合を比較し、要素間アテンションを開く層を動かす | `python3 experiments/fetch.py minilm` と [CPU ワーカーの準備](service/README.md#準備)、`g++` | `python3 experiments/set_context.py` |
 
-- テキスト実験のモデルIDは `e5`、`minilm`、`labse`、`gemma2`、`qwen3` です。例えば `text minilm qwen3` で2本に絞れます。取得側は `fetch.py runtime minilm qwen3` を指定します。
+- テキスト実験のモデルIDは `e5`、`minilm`、`labse`、`embeddinggemma2`、`qwen3` です。例えば `text minilm qwen3` で2本に絞れます。取得側は `fetch.py runtime minilm qwen3` を指定します。
 - マルチモーダル実験は `ffmpeg` と `ffprobe` を使います。画像・WAV・MP4はスクリプトで生成します。MP4の生成には `libx264` を含むFFmpegが必要です。
 - Transformersと非BERTの実験には `uv` が必要です。`uv sync --locked --python /usr/bin/python3` で、Python 3.12とCPU版PyTorchを含む依存関係を準備できます。MiniLMのマスク変更は `reference minilm`、LaBSEのトークン化とDense＋Tanhの切り分けは `reference labse` で実行します。
 - 全アセットを取得する場合は `python3 experiments/fetch.py all` を使います。ダウンロードは約8.0 GBで、展開後のランタイムとPython環境にも空き容量が要ります。

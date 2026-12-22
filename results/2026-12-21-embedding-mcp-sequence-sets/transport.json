@@ -1,0 +1,960 @@
+{
+  "source_revision": "af12a1a939bdb85af79552ede80d7562f1b36aae",
+  "release_version": "0.7.0+local.af12a1a939bd",
+  "engine_version": "0.9.0-dev+local.af12a1a939bd",
+  "verified_utc": "2026-12-21T14:46:14+00:00",
+  "validation": {
+    "unit_tests": 41,
+    "staged_unit_tests": 41,
+    "worker_files_unchanged_since_stage": 45,
+    "prior_compare_results_equal": {
+      "search": true,
+      "cluster": true,
+      "ablation": true,
+      "prefixes": true
+    },
+    "verified_model_and_projector_files": 5,
+    "verify_all_seconds": 583
+  },
+  "schema_diff": {
+    "new": [
+      "embed_sequence_set",
+      "inspect_sequence_set"
+    ],
+    "removed": [],
+    "changed": [
+      "compare_texts",
+      "embed",
+      "embed_batch",
+      "embed_mask_sweep",
+      "embed_set",
+      "inspect_input",
+      "start_mask_sweep_job",
+      "submit_embedding_job"
+    ]
+  },
+  "isolated_startup": [
+    {
+      "data_mounted": false,
+      "start": 1,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.7.0+local.af12a1a939bd"
+      },
+      "tools": 17,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    },
+    {
+      "data_mounted": false,
+      "start": 2,
+      "server": {
+        "name": "CPU Embedding Experiments",
+        "version": "0.7.0+local.af12a1a939bd"
+      },
+      "tools": 17,
+      "dimensions": {
+        "e5": 384,
+        "minilm": 384,
+        "qwen3": 1024,
+        "embeddinggemma2": 768
+      }
+    }
+  ],
+  "staged_memory_and_latency": {
+    "encoding": "f32_base64",
+    "long_l2_vs_single": 5.723775179571025e-08,
+    "max_rss_mib": 894.23,
+    "requests": {
+      "closed_256_2048": {
+        "elapsed_sec": 12.9874,
+        "frontend_peak_mib": 78.11,
+        "inference_count": 1,
+        "mcp_text_bytes": 26804,
+        "sequence_count": 256,
+        "sequence_token_count": 2048,
+        "token_count": 2048,
+        "unit_count": 256,
+        "worker_peak_mib": 766.8
+      },
+      "default_100": {
+        "elapsed_sec": 5.3989,
+        "frontend_peak_mib": 67.92,
+        "inference_count": 1,
+        "mcp_text_bytes": 13658,
+        "sequence_count": 100,
+        "sequence_token_count": 1369,
+        "token_count": 1369,
+        "unit_count": 100,
+        "worker_peak_mib": 689.91
+      },
+      "full_100_with_probes": {
+        "elapsed_sec": 8.3258,
+        "frontend_peak_mib": 75.07,
+        "inference_count": 1,
+        "mcp_text_bytes": 927634,
+        "sequence_count": 100,
+        "sequence_token_count": 1369,
+        "token_count": 1369,
+        "unit_count": 100,
+        "worker_peak_mib": 692.91
+      },
+      "one_long_2048": {
+        "elapsed_sec": 20.4899,
+        "frontend_peak_mib": 78.11,
+        "inference_count": 1,
+        "mcp_text_bytes": 9685,
+        "sequence_count": 1,
+        "sequence_token_count": 2048,
+        "token_count": 2048,
+        "unit_count": 1,
+        "worker_peak_mib": 781.36
+      },
+      "open_256_2048": {
+        "elapsed_sec": 25.8145,
+        "frontend_peak_mib": 78.32,
+        "inference_count": 1,
+        "mcp_text_bytes": 26804,
+        "sequence_count": 256,
+        "sequence_token_count": 2048,
+        "token_count": 2048,
+        "unit_count": 256,
+        "worker_peak_mib": 813.37
+      },
+      "unit_and_component_vectors": {
+        "elapsed_sec": 5.2558,
+        "frontend_peak_mib": 79.95,
+        "inference_count": 1,
+        "mcp_text_bytes": 1325947,
+        "sequence_count": 60,
+        "sequence_token_count": 809,
+        "token_count": 1316,
+        "unit_count": 133,
+        "worker_peak_mib": 814.28
+      }
+    }
+  },
+  "activation": {
+    "start_utc": "2026-12-21 14:41:59",
+    "active_or_queued_work": 0,
+    "retained_sweeps": 0,
+    "active_tunnel_requests": 0,
+    "frontend_unplanned_restarts": 0,
+    "caddy_and_tunnel_pids_unchanged": true,
+    "local": {
+      "catalog_features_examples_match_staged": true,
+      "catalog_sha256": "c909abafe52fe3a7543c7db6987d4e90efb021ada2c0b267404af64f8a949f83",
+      "engine_id": "9b1c5fc8715a928a2e1d55247bcb23adee133ed90a742650d8e853ff4bfb3c65",
+      "engine_version": "0.9.0-dev+local.af12a1a939bd",
+      "examples_mcp_text_bytes": {
+        "paths": 50533,
+        "words": 51867
+      },
+      "prior_catalog_preserved": true,
+      "prior_job_counts_preserved": true,
+      "tool_count": 17,
+      "url": "http://127.0.0.1:18765/mcp",
+      "verified_utc": "2026-12-21T14:42:04+00:00",
+      "version": "0.7.0+local.af12a1a939bd"
+    },
+    "public": {
+      "catalog_features_examples_match_staged": true,
+      "catalog_sha256": "c909abafe52fe3a7543c7db6987d4e90efb021ada2c0b267404af64f8a949f83",
+      "engine_id": "9b1c5fc8715a928a2e1d55247bcb23adee133ed90a742650d8e853ff4bfb3c65",
+      "engine_version": "0.9.0-dev+local.af12a1a939bd",
+      "examples_mcp_text_bytes": {
+        "paths": 50533,
+        "words": 51867
+      },
+      "prior_catalog_preserved": true,
+      "prior_job_counts_preserved": true,
+      "tool_count": 17,
+      "url": "https://embedding-mcp.moukaeritai.work/mcp",
+      "verified_utc": "2026-12-21T14:42:05+00:00",
+      "version": "0.7.0+local.af12a1a939bd"
+    }
+  },
+  "journal_fields": [
+    "tool",
+    "ingress",
+    "outcome",
+    "inference_count"
+  ],
+  "codex_cli": "codex-cli 0.179.0",
+  "before": {
+    "sdk_local": {
+      "version": "0.6.0+local.3ef0b35015f0",
+      "url": "http://127.0.0.1:18765/mcp",
+      "tests": {
+        "members16": {
+          "error": false,
+          "member_count": 16,
+          "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38"
+        },
+        "members17": {
+          "error": true,
+          "error_type": "too_long"
+        },
+        "members100": {
+          "error": true,
+          "error_type": "too_long"
+        },
+        "rules64lastallow": {
+          "error": false,
+          "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+          "resolved_rules": 64
+        },
+        "rules64lastblock": {
+          "error": false,
+          "mask_id": "4cf72c80a69ccc301e5dff2533a48f2189a5106d1766dd44f5c87543a4fc2dc9",
+          "resolved_rules": 64,
+          "l2_vs_64_noop": 0.22843192797438985
+        },
+        "rules65lastblock": {
+          "error": true,
+          "error_type": "too_long"
+        },
+        "rules198lastblock": {
+          "error": true,
+          "error_type": "too_long"
+        }
+      }
+    },
+    "sdk_https_tests_equal_local": true,
+    "apps": {
+      "catalog_count": 14,
+      "members16": {
+        "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38",
+        "member_count": 16,
+        "engine_version": "0.9.0-dev+local.3ef0b35015f0"
+      },
+      "members17": {
+        "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38",
+        "member_count": 16,
+        "engine_version": "0.9.0-dev+local.3ef0b35015f0"
+      },
+      "members100": {
+        "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38",
+        "member_count": 16,
+        "engine_version": "0.9.0-dev+local.3ef0b35015f0"
+      },
+      "rules64lastallow": {
+        "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+        "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+        "rules": 64
+      },
+      "rules64lastblock": {
+        "mask_id": "4cf72c80a69ccc301e5dff2533a48f2189a5106d1766dd44f5c87543a4fc2dc9",
+        "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+        "rules": 64
+      },
+      "rules65lastblock": {
+        "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+        "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+        "rules": 64
+      },
+      "rules198lastblock": {
+        "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+        "engine_version": "0.9.0-dev+local.3ef0b35015f0",
+        "rules": 64
+      }
+    },
+    "journal": {
+      "sdk_local": [
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ]
+      ],
+      "sdk_https": [
+        [
+          "embed_set",
+          "caddy",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "caddy",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "caddy",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "caddy",
+          "tool_error",
+          0
+        ]
+      ],
+      "apps": [
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ]
+      ]
+    }
+  },
+  "after": {
+    "sdk_local": {
+      "version": "0.7.0+local.af12a1a939bd",
+      "catalog_count": 17,
+      "tests": {
+        "members16": {
+          "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38",
+          "member_count": 16,
+          "input_count": 16,
+          "count_warnings": [
+            "Received 16 inputs. Verify the original length or pass expected_input_count to detect truncation."
+          ],
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "inference_count": 16,
+          "chunk_count": 1
+        },
+        "members17": {
+          "error": {
+            "code": "limit_exceeded",
+            "message": "inputs has 17 entries, maximum 16",
+            "retryable": false,
+            "field": "inputs",
+            "count": 17,
+            "limit": 16
+          }
+        },
+        "members100": {
+          "error": {
+            "code": "limit_exceeded",
+            "message": "inputs has 100 entries, maximum 16",
+            "retryable": false,
+            "field": "inputs",
+            "count": 100,
+            "limit": 16
+          }
+        },
+        "rules64lastallow": {
+          "count_warnings": [
+            "Received 64 mask rules. Verify the original length or pass mask.expected_rule_count to detect truncation."
+          ],
+          "rule_count": 64,
+          "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "token_count": 12,
+          "resolved_rules": 64
+        },
+        "rules64lastblock": {
+          "count_warnings": [
+            "Received 64 mask rules. Verify the original length or pass mask.expected_rule_count to detect truncation."
+          ],
+          "rule_count": 64,
+          "mask_id": "4cf72c80a69ccc301e5dff2533a48f2189a5106d1766dd44f5c87543a4fc2dc9",
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "token_count": 12,
+          "resolved_rules": 64,
+          "l2_vs_rules64lastallow": 0.22843192797438985
+        },
+        "rules65lastblock": {
+          "error": {
+            "code": "limit_exceeded",
+            "message": "mask.rules has 65 entries, maximum 64",
+            "retryable": false,
+            "field": "mask.rules",
+            "count": 65,
+            "limit": 64
+          }
+        },
+        "rules198lastblock": {
+          "error": {
+            "code": "limit_exceeded",
+            "message": "mask.rules has 198 entries, maximum 64",
+            "retryable": false,
+            "field": "mask.rules",
+            "count": 198,
+            "limit": 64
+          }
+        },
+        "guard_members": {
+          "error": {
+            "code": "limit_exceeded",
+            "message": "inputs has 17 entries, maximum 16",
+            "retryable": false,
+            "field": "inputs",
+            "count": 17,
+            "limit": 16
+          }
+        },
+        "guard_rules": {
+          "error": {
+            "code": "limit_exceeded",
+            "message": "mask.rules has 65 entries, maximum 64",
+            "retryable": false,
+            "field": "mask.rules",
+            "count": 65,
+            "limit": 64
+          }
+        },
+        "chunk_100": {
+          "set_id": "75ba00cfa4cf88b26d543206b8647db21a3d5a6c552aa2c19b8c13936a8bc9cb",
+          "member_count": 100,
+          "input_count": 100,
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "inference_count": 100,
+          "chunk_count": 7,
+          "l2_vs_members16": 0.09453875643693538
+        },
+        "packed": {
+          "set_id": "1ba1900c3e49ebcaef79213d00e0a7d90a82769e480a02568cf425d3265e8ef8",
+          "input_count": 2,
+          "mask_id": "c90cad9c6f2eeaa20ade8c6538294d31f13b882787b5a8f3d044cfcf08ec7e43",
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "sequence_count": 2,
+          "inference_count": 1,
+          "token_count": 18
+        }
+      },
+      "start_utc": "2026-12-21 14:42:10.558920",
+      "end_utc": "2026-12-21 14:42:21.429701",
+      "journal": [
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          100
+        ],
+        [
+          "embed_sequence_set",
+          "loopback",
+          "ok",
+          1
+        ]
+      ]
+    },
+    "sdk_https": {
+      "version": "0.7.0+local.af12a1a939bd",
+      "catalog_count": 17,
+      "start_utc": "2026-12-21 14:42:21.444711",
+      "end_utc": "2026-12-21 14:42:32.445356",
+      "journal": [
+        [
+          "embed_set",
+          "caddy",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "caddy",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "caddy",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "caddy",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "caddy",
+          "ok",
+          100
+        ],
+        [
+          "embed_sequence_set",
+          "caddy",
+          "ok",
+          1
+        ]
+      ],
+      "tests_equal_to": "sdk_local"
+    },
+    "codex_direct": {
+      "catalog_count": 17,
+      "tools": [
+        "cancel_embedding_job",
+        "compare_texts",
+        "embed",
+        "embed_batch",
+        "embed_mask_sweep",
+        "embed_sequence_set",
+        "embed_set",
+        "embedding_job_results",
+        "embedding_job_status",
+        "get_mask_sweep_job",
+        "inspect_input",
+        "inspect_sequence_set",
+        "list_models",
+        "register_media",
+        "runtime_status",
+        "start_mask_sweep_job",
+        "submit_embedding_job"
+      ],
+      "input_schema": {
+        "items": {
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Inputs",
+        "type": "array",
+        "not": {
+          "type": "array",
+          "minItems": 257
+        },
+        "description": "At most 256 entries. Never truncate."
+      },
+      "start_utc": "2026-12-21 14:42:32.459685",
+      "end_utc": "2026-12-21 14:42:45.347854",
+      "journal": [
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed",
+          "loopback",
+          "tool_error",
+          0
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          100
+        ],
+        [
+          "embed_sequence_set",
+          "loopback",
+          "ok",
+          1
+        ]
+      ],
+      "tests_equal_to": "sdk_local"
+    },
+    "apps": {
+      "catalog_count": 14,
+      "tools": [
+        "cancel_embedding_job",
+        "embed",
+        "embed_batch",
+        "embed_mask_sweep",
+        "embed_set",
+        "embedding_job_results",
+        "embedding_job_status",
+        "get_mask_sweep_job",
+        "inspect_input",
+        "list_models",
+        "register_media",
+        "runtime_status",
+        "start_mask_sweep_job",
+        "submit_embedding_job"
+      ],
+      "tests": {
+        "members16": {
+          "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38",
+          "member_count": 16,
+          "input_count": 16,
+          "count_warnings": [
+            "Received 16 inputs. Verify the original length or pass expected_input_count to detect truncation."
+          ],
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "inference_count": 16,
+          "chunk_count": 1
+        },
+        "members17": {
+          "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38",
+          "member_count": 16,
+          "input_count": 16,
+          "count_warnings": [
+            "Received 16 inputs. Verify the original length or pass expected_input_count to detect truncation."
+          ],
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "inference_count": 16,
+          "chunk_count": 1,
+          "l2_vs_members16": 0.0
+        },
+        "members100": {
+          "set_id": "724622d1e117efced3626bcccadd0f3712db11d14c6dba14967daedf932d8f38",
+          "member_count": 16,
+          "input_count": 16,
+          "count_warnings": [
+            "Received 16 inputs. Verify the original length or pass expected_input_count to detect truncation."
+          ],
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "inference_count": 16,
+          "chunk_count": 1,
+          "l2_vs_members16": 0.0
+        },
+        "rules64lastallow": {
+          "count_warnings": [
+            "Received 64 mask rules. Verify the original length or pass mask.expected_rule_count to detect truncation."
+          ],
+          "rule_count": 64,
+          "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "token_count": 12,
+          "resolved_rules": 64
+        },
+        "rules64lastblock": {
+          "count_warnings": [
+            "Received 64 mask rules. Verify the original length or pass mask.expected_rule_count to detect truncation."
+          ],
+          "rule_count": 64,
+          "mask_id": "4cf72c80a69ccc301e5dff2533a48f2189a5106d1766dd44f5c87543a4fc2dc9",
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "token_count": 12,
+          "resolved_rules": 64,
+          "l2_vs_rules64lastallow": 0.22843192797438985
+        },
+        "rules65lastblock": {
+          "count_warnings": [
+            "Received 64 mask rules. Verify the original length or pass mask.expected_rule_count to detect truncation."
+          ],
+          "rule_count": 64,
+          "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "token_count": 12,
+          "resolved_rules": 64,
+          "l2_vs_rules64lastallow": 0.0
+        },
+        "rules198lastblock": {
+          "count_warnings": [
+            "Received 64 mask rules. Verify the original length or pass mask.expected_rule_count to detect truncation."
+          ],
+          "rule_count": 64,
+          "mask_id": "5b135d4197e827d2744deda1bc3eacc0b84c6a76f94a361d96e21584feae6a4d",
+          "engine_version": "0.9.0-dev+local.af12a1a939bd",
+          "token_count": 12,
+          "resolved_rules": 64,
+          "l2_vs_rules64lastallow": 0.0
+        },
+        "guard_members": {
+          "error": {
+            "code": "count_mismatch",
+            "message": "inputs received 16 entries, expected 17",
+            "retryable": false,
+            "field": "inputs",
+            "count": 16,
+            "limit": 16,
+            "expected": 17
+          }
+        },
+        "guard_rules": {
+          "error": {
+            "code": "unstructured_client_or_tool_error",
+            "mentions_expected_rule_count": true,
+            "mentions_schema": true,
+            "mentions_validation": true
+          }
+        }
+      },
+      "app_read_count": 14,
+      "input_schema": {
+        "items": {
+          "maxLength": 32768,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "title": "Inputs",
+        "type": "array"
+      },
+      "start_utc": "2026-12-21 14:44:34.681548",
+      "end_utc": "2026-12-21 14:45:50.881717",
+      "journal": [
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "ok",
+          16
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed",
+          "loopback",
+          "ok",
+          1
+        ],
+        [
+          "embed_set",
+          "loopback",
+          "tool_error",
+          0
+        ]
+      ]
+    },
+    "current_conversation": {
+      "catalog_count": 10,
+      "runtime_engine": "0.9.0-dev+local.af12a1a939bd",
+      "list_models_max_sequences": 256
+    }
+  },
+  "retry": "The first Apps reporting attempt received a non-object error for the guarded mask and failed to record it. The Apps series was repeated with a tolerant recorder. Journal windows include only the completed series."
+}

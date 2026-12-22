@@ -1,0 +1,20 @@
+{
+  "service": "0.4.0+local.bb072c0d428f",
+  "engine_id": "4eb8d6461ea41aadbca77c19c0422a8cde4c4e7037139e469c3dbeaa1b2673d2",
+  "sync_timeout_sec": 240.0,
+  "model": "embeddinggemma2",
+  "input_unit": " red",
+  "full_context": {
+    "tokens": 2048,
+    "state_bytes": 4194304,
+    "state_sha256": "777b1aa0ca2db71bd87afa53aa987fdd0d40ebc46df7e395601c8f516207c600",
+    "probe_norms": [
+      47.988622804437746,
+      48.58405331820604,
+      46.403879503349415,
+      52.92741205476346
+    ],
+    "seconds": 16.490329982014373,
+    "worker_peak_mib": 872.87109375
+  }
+}

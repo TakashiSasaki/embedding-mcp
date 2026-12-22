@@ -18,6 +18,7 @@ from contracts import Failure, MAX_MEDIA_BYTES, MEDIA_KINDS, canonical, digest, 
 
 MAX_UNFINISHED_JOBS = 8
 MAX_RETAINED_JOBS = 128
+PAGE_BYTES = 4 * 1024 * 1024
 MAX_STORED_MEDIA_BYTES = 512 * 1024 * 1024
 ACTIVE = ("queued", "running", "canceling")
 TERMINAL = ("completed", "canceled", "failed")
@@ -160,10 +161,29 @@ class Storage:
             SELECT idx, result FROM items WHERE job_id=? AND idx>=? AND idx<?
             ORDER BY idx LIMIT ?
         """, (job_id, index, status["done"], limit))
-        items = [{"index": row["idx"], **render_embedding(json.loads(row["result"]), status["encoding"])} for row in rows]
+        items, used = [], 0
+        for row in rows:
+            # Bound the number of large packed items materialized at once. A
+            # single item always advances the cursor, even when it exceeds 4 MiB.
+            size = len(row["result"].encode()) * (4 if status["encoding"] == "float" else 1)
+            if items and used + size > PAGE_BYTES:
+                break
+            items.append({"index": row["idx"], **render_embedding(json.loads(row["result"]), status["encoding"])})
+            used += size
         end = index + len(items)
         more = end < status["done"] or status["state"] in ACTIVE
         return {**status, "items": items, "next_cursor": f"{prefix}{end}" if more else None}
+
+    def iter_results(self, job_id, encoding=None):
+        """Yield completed items in index order for streaming export."""
+        status = self.status(job_id)
+        chosen = encoding or status["encoding"]
+        rows = self.db.execute(
+            "SELECT idx, result FROM items WHERE job_id=? AND idx<? ORDER BY idx",
+            (job_id, status["done"]),
+        )
+        for row in rows:
+            yield {"index": row["idx"], **render_embedding(json.loads(row["result"]), chosen)}
 
     def register_media(self, mime, data):
         sha = sha256(data).hexdigest()

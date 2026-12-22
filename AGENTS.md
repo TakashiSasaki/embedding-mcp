@@ -14,6 +14,6 @@
 
 ## 稼働中のサービスを扱う場合
 
-- まず `systemctl --user status embedding-mcp.service` と `curl --fail http://127.0.0.1:18765/health` でフロントを確認します。MCP の接続テストは [SDK の例](service/README.md#準備) を使い、ロードやジョブの状況は `runtime_status` で確認します。ログは `journalctl --user -u embedding-mcp.service` と、外部経路の場合は `~/caddy/logs/embedding-mcp-access.log` を使います。
+- まず `systemctl --user status embedding-mcp.service` と `curl --fail http://127.0.0.1:18765/healthz` でフロントを確認します。MCP の接続テストは [SDK の例](service/README.md#準備) を使い、ロードやジョブの状況は `runtime_status` で確認します。ログは `journalctl --user -u embedding-mcp.service` と、外部経路の場合は `~/caddy/logs/embedding-mcp-access.log` を使います。
 - 変更の反映に再起動が必要なら、先に `runtime_status` で実行中の処理とキューを確認します。反映後はヘルス、`tools/list`、対象ツールの応答を確認し、利用者が通る経路でも検証します。Caddy を変更する場合は設定を検証してから reload します。
 - 2026年11月9日時点で Caddy 経由の Gemini 接続と MiniLM バッチが確認済みです。SSE の修正後はホスト上の SDK で公開 HTTPS 経路を再検証しました。同日の確認では専用 ChatGPT トンネルのユーザーユニットは inactive でした。外部クライアントからの検証とホスト上の疎通結果を分けて報告します。

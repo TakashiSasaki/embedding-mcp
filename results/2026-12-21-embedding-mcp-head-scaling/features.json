@@ -1,0 +1,195 @@
+{
+  "e5": {
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": null,
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": false,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": false,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span"
+    ]
+  },
+  "minilm": {
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": null,
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": false,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": false,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span"
+    ]
+  },
+  "qwen3": {
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": null,
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": false,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": true,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span"
+    ]
+  },
+  "embeddinggemma2": {
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": [
+      5,
+      11,
+      17,
+      23
+    ],
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": true,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": true,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span"
+    ]
+  }
+}

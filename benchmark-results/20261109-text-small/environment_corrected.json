@@ -1,0 +1,209 @@
+{
+  "schema_version": 2,
+  "timestamp_utc": "2026-11-09T22:28:43.238301+00:00",
+  "benchmark_scope": "small_text_only_and_long_context_embedding_inference_corrected",
+  "repository": "https://github.com/TakashiSasaki/embedding-mcp.git",
+  "source_commit": "114a43c09159dffe8e8dd21b01e70acaaae225f0",
+  "hardware": {
+    "cpu": {
+      "model_name": "Neoverse-N1",
+      "architecture": "aarch64",
+      "vendor_id": "ARM",
+      "cpu_model_number": "1",
+      "stepping": "r3p1",
+      "total_logical_cpus": 4,
+      "threads_per_core": 1,
+      "cores_per_socket": 4,
+      "sockets": 1,
+      "online_cpus": "0-3",
+      "flags": "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp",
+      "raw_lscpu_evidence": "Architecture:                            aarch64\nCPU op-mode(s):                          32-bit, 64-bit\nByte Order:                              Little Endian\nCPU(s):                                  4\nOn-line CPU(s) list:                     0-3\nVendor ID:                               ARM\nModel name:                              Neoverse-N1\nModel:                                   1\nThread(s) per core:                      1\nCore(s) per socket:                      4\nSocket(s):                               1\nStepping:                                r3p1\nBogoMIPS:                                50.00\nFlags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-3\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; CSV2, BHB\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected"
+    },
+    "memory": {
+      "mem_total_mib": 23974.9,
+      "raw_meminfo_snippet": "MemTotal:       24550252 kB\nMemFree:         1472776 kB\nMemAvailable:   17166760 kB\nBuffers:          358388 kB\nCached:         12964088 kB\nSwapCached:       121760 kB\nActive:          7439216 kB\nInactive:       12040988 kB\nActive(anon):    4445852 kB\nInactive(anon):  1770656 kB\nActive(file):    2993364 kB\nInactive(file): 10270332 kB\nUnevictable:       16248 kB\nMlocked:           12248 kB\nSwapTota"
+    },
+    "cgroup": {
+      "cgroup_v2_process_entry": "0::/user.slice/user-1001.slice/user@1001.service/app.slice/app-tunnel\\x2dclient.slice/tunnel-client@agy.service",
+      "ancestor_controller_hierarchy": [
+        {
+          "path": "/sys/fs/cgroup",
+          "cpu.max": "<not_present>",
+          "memory.max": "<not_present>",
+          "memory.high": "<not_present>",
+          "memory.current": "<not_present>",
+          "cpuset.cpus": "<not_present>",
+          "cgroup.controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+          "cgroup.subtree_control": "cpuset cpu io memory hugetlb pids rdma misc dmem"
+        },
+        {
+          "path": "/sys/fs/cgroup/user.slice",
+          "cpu.max": "max 100000",
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "13681909760",
+          "cpuset.cpus": "",
+          "cgroup.controllers": "cpuset cpu io memory hugetlb pids rdma misc dmem",
+          "cgroup.subtree_control": "cpu memory pids"
+        },
+        {
+          "path": "/sys/fs/cgroup/user.slice/user-1001.slice",
+          "cpu.max": "max 100000",
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "13671735296",
+          "cpuset.cpus": "<not_present>",
+          "cgroup.controllers": "cpu memory pids",
+          "cgroup.subtree_control": "cpu memory pids"
+        },
+        {
+          "path": "/sys/fs/cgroup/user.slice/user-1001.slice/user@1001.service",
+          "cpu.max": "max 100000",
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "13662257152",
+          "cpuset.cpus": "<not_present>",
+          "cgroup.controllers": "cpu memory pids",
+          "cgroup.subtree_control": "cpu memory pids"
+        },
+        {
+          "path": "/sys/fs/cgroup/user.slice/user-1001.slice/user@1001.service/app.slice",
+          "cpu.max": "max 100000",
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "13596798976",
+          "cpuset.cpus": "<not_present>",
+          "cgroup.controllers": "cpu memory pids",
+          "cgroup.subtree_control": "memory pids"
+        },
+        {
+          "path": "/sys/fs/cgroup/user.slice/user-1001.slice/user@1001.service/app.slice/app-tunnel\\x2dclient.slice",
+          "cpu.max": "<not_present>",
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "3307999232",
+          "cpuset.cpus": "<not_present>",
+          "cgroup.controllers": "memory pids",
+          "cgroup.subtree_control": "memory pids"
+        },
+        {
+          "path": "/sys/fs/cgroup/user.slice/user-1001.slice/user@1001.service/app.slice/app-tunnel\\x2dclient.slice/tunnel-client@agy.service",
+          "cpu.max": "<not_present>",
+          "memory.max": "max",
+          "memory.high": "max",
+          "memory.current": "2045669376",
+          "cpuset.cpus": "<not_present>",
+          "cgroup.controllers": "memory pids",
+          "cgroup.subtree_control": ""
+        }
+      ],
+      "interpretation": {
+        "cpu_max_quota": "max 100000 (unrestricted at all ancestors)",
+        "memory_max_limit": "max (unrestricted at all ancestors)",
+        "cpu_controller_delegation": "Parent app.slice subtree_control does not delegate cpu controller down to sub-slices; process-level cpu.max is absent and subject only to ancestor unrestricted limits."
+      }
+    },
+    "gpu": {
+      "lspci": "00:01.0 Display controller: Red Hat, Inc. Virtio 1.0 GPU (rev 01)",
+      "cuda_available": false,
+      "nvidia_smi_present": false,
+      "text_only_pathway": true
+    }
+  },
+  "os": {
+    "system": "Linux",
+    "release": "6.17.0-1011-oracle",
+    "version": "#11~24.04.1-Ubuntu SMP Fri Apr 10 02:09:09 UTC 2026",
+    "platform_string": "Linux-6.17.0-1011-oracle-aarch64-with-glibc2.39",
+    "os_release": {
+      "PRETTY_NAME": "\"Ubuntu 24.04.5 LTS\"",
+      "NAME": "\"Ubuntu\"",
+      "VERSION_ID": "\"24.04\"",
+      "VERSION": "\"24.04.5 LTS (Noble Numbat)\"",
+      "VERSION_CODENAME": "noble",
+      "ID": "ubuntu",
+      "ID_LIKE": "debian",
+      "HOME_URL": "\"https://www.ubuntu.com/\"",
+      "SUPPORT_URL": "\"https://help.ubuntu.com/\"",
+      "BUG_REPORT_URL": "\"https://bugs.launchpad.net/ubuntu/\"",
+      "PRIVACY_POLICY_URL": "\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+      "UBUNTU_CODENAME": "noble",
+      "LOGO": "ubuntu-logo"
+    }
+  },
+  "installed_runtimes": {
+    "python_version": "3.12.3",
+    "python_executable": "/tmp/cpu-multilingual-embeddings.ceyPNG/.venv/bin/python",
+    "torch_version": "2.15.0+cpu",
+    "transformers_version": "5.14.0",
+    "tokenizers_version": "0.22.2",
+    "sentencepiece_version": "0.2.3",
+    "llama_worker_version": "0.9.0-dev+local.6a9045a9e9b2",
+    "llama_worker_upstream_commit": "cd959bae99ff4bed22bef2604f45241c09bbb8c8",
+    "llama_worker_binary_sha256": "bef04161eda4d7f62722f4f1a6b6f13035c6614fb58c4146a38795ed56cd9de4",
+    "llama_worker_binary_path": "/data/cpu-embedding-experiments/main/.assets/embedding-worker/6a9045a9e9b2-f0e07667d8513b72/llama-server"
+  },
+  "model_specifications": {
+    "multilingual_e5_small": {
+      "model_id": "multilingual-e5-small",
+      "official_context_limit": 512,
+      "local_contracts_limit": 511,
+      "dimension": 384,
+      "pooling": "mean",
+      "safetensors_sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "gguf_f16_sha256": "6a5b2dfb958f98c851028f8c08424458249359ea921314be378f8b82088dcac1"
+    },
+    "embeddinggemma_2": {
+      "model_id": "google/embeddinggemma-2",
+      "official_model_card_url": "https://huggingface.co/google/embeddinggemma-2",
+      "official_model_card_commit": "a40c9cf931b6be49eb2f10b8098c1737bb526ee6",
+      "official_supported_max_context_length": 8192,
+      "local_service_contracts_pin": 2048,
+      "local_service_contracts_reason": "Memory budget and sqlite index bounds (INDEX <= 2048 in service/contracts.py)",
+      "gguf_header_context_length_value": 262144,
+      "gguf_header_context_length_interpretation": "Architectural RoPE scaling ceiling in GGUF metadata header; NOT an empirical assertion that 262,144 tokens are supported or qualified",
+      "gguf_model_sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "dimension": 768,
+      "special_tokens_from_gguf_metadata": {
+        "bos_token_id": 2,
+        "eos_token_id": 1,
+        "unknown_token_id": 3,
+        "padding_token_id": 0,
+        "mask_token_id": 4,
+        "add_bos_token": true,
+        "add_eos_token": true
+      },
+      "attention_architecture_from_gguf_metadata": {
+        "total_blocks": 24,
+        "sliding_window": 1024,
+        "sliding_window_pattern": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "structure_summary": "20 layers local sliding window attention (window size 1024), 4 layers global full self-attention (layers 5, 11, 17, 23)"
+      }
+    }
+  }
+}

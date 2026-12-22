@@ -1,0 +1,339 @@
+{
+  "e5": {
+    "task_presets": {
+      "none": "{text}",
+      "search_query": "query: {text}",
+      "document": "passage: {text}",
+      "question_answering": "query: {text}",
+      "fact_checking": "query: {text}",
+      "code_retrieval": "query: {text}",
+      "classification": "query: {text}",
+      "clustering": "query: {text}",
+      "sentence_similarity": "query: {text}"
+    },
+    "document_with_title": "passage: {title}\n{text}",
+    "title_style": "local_first_line",
+    "local_instructions": [],
+    "named_spans": [
+      "prefix",
+      "title",
+      "body"
+    ],
+    "recommended_mrl_dims": [],
+    "mrl_supported": false,
+    "compare_texts": true,
+    "max_compare_items": 32,
+    "comparison_modes": [
+      "symmetric",
+      "asymmetric"
+    ],
+    "output_dim": true,
+    "output_dims": true,
+    "max_output_dims": 16,
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": null,
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": false,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": false,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span",
+      "named"
+    ]
+  },
+  "minilm": {
+    "task_presets": {
+      "none": "{text}",
+      "search_query": "{text}",
+      "document": "{text}",
+      "question_answering": "{text}",
+      "fact_checking": "{text}",
+      "code_retrieval": "{text}",
+      "classification": "{text}",
+      "clustering": "{text}",
+      "sentence_similarity": "{text}"
+    },
+    "document_with_title": "{title}\n{text}",
+    "title_style": "local_first_line",
+    "local_instructions": [],
+    "named_spans": [
+      "prefix",
+      "title",
+      "body"
+    ],
+    "recommended_mrl_dims": [],
+    "mrl_supported": false,
+    "compare_texts": true,
+    "max_compare_items": 32,
+    "comparison_modes": [
+      "symmetric",
+      "asymmetric"
+    ],
+    "output_dim": true,
+    "output_dims": true,
+    "max_output_dims": 16,
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": null,
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": false,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": false,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span",
+      "named"
+    ]
+  },
+  "qwen3": {
+    "task_presets": {
+      "none": "{text}",
+      "search_query": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:{text}",
+      "document": "{text}",
+      "question_answering": "Instruct: Given a question, retrieve passages that answer the question\nQuery:{text}",
+      "fact_checking": "Instruct: Given a claim, retrieve evidence that supports or refutes the claim\nQuery:{text}",
+      "code_retrieval": "Instruct: Given a programming query, retrieve relevant code snippets\nQuery:{text}",
+      "classification": "Instruct: Represent this text for classification by topic\nQuery:{text}",
+      "clustering": "Instruct: Represent this text for clustering by topic\nQuery:{text}",
+      "sentence_similarity": "Instruct: Represent this sentence for semantic similarity\nQuery:{text}"
+    },
+    "document_with_title": "{title}\n{text}",
+    "title_style": "local_first_line",
+    "local_instructions": [
+      "question_answering",
+      "fact_checking",
+      "code_retrieval",
+      "classification",
+      "clustering",
+      "sentence_similarity"
+    ],
+    "named_spans": [
+      "prefix",
+      "title",
+      "body"
+    ],
+    "recommended_mrl_dims": [
+      1024,
+      768,
+      512,
+      256,
+      128,
+      64,
+      32
+    ],
+    "mrl_supported": true,
+    "compare_texts": true,
+    "max_compare_items": 32,
+    "comparison_modes": [
+      "symmetric",
+      "asymmetric"
+    ],
+    "output_dim": true,
+    "output_dims": true,
+    "max_output_dims": 16,
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": null,
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": false,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": true,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span",
+      "named"
+    ]
+  },
+  "embeddinggemma2": {
+    "task_presets": {
+      "none": "{text}",
+      "search_query": "task: search result | query: {text}",
+      "document": "title: none | text: {text}",
+      "question_answering": "task: question answering | query: {text}",
+      "fact_checking": "task: fact checking | query: {text}",
+      "code_retrieval": "task: code retrieval | query: {text}",
+      "classification": "task: classification | query: {text}",
+      "clustering": "task: clustering | query: {text}",
+      "sentence_similarity": "task: sentence similarity | query: {text}"
+    },
+    "document_with_title": "title: {title} | text: {text}",
+    "title_style": "model_template",
+    "local_instructions": [],
+    "named_spans": [
+      "prefix",
+      "title",
+      "body"
+    ],
+    "recommended_mrl_dims": [
+      768,
+      512,
+      256,
+      128
+    ],
+    "mrl_supported": true,
+    "compare_texts": true,
+    "max_compare_items": 32,
+    "comparison_modes": [
+      "symmetric",
+      "asymmetric"
+    ],
+    "output_dim": true,
+    "output_dims": true,
+    "max_output_dims": 16,
+    "max_sweep": 32,
+    "max_state_rows_per_request": 2048,
+    "state_encoding": "f32_base64",
+    "span_pooling": "mean",
+    "attention_stats": true,
+    "max_async_sweep": 128,
+    "max_span_pairs": 8,
+    "span_pairs_granularity": [
+      "head",
+      "layer",
+      "summary"
+    ],
+    "full_attention_layers": [
+      5,
+      11,
+      17,
+      23
+    ],
+    "head_scales": true,
+    "max_head_scales": 128,
+    "allow_empty_row": true,
+    "diagonal": true,
+    "invert": true,
+    "special": [
+      "bos",
+      "eos"
+    ],
+    "special_requires_boundary": true,
+    "apply_mask_to_refs": true,
+    "reference_masks_require_no_rules": true,
+    "native_summary": true,
+    "include_resolved_spans": true,
+    "max_compact_page": 128,
+    "max_page": 32,
+    "pad_gemm_rows": true,
+    "threads": 4,
+    "max_reference_texts": 16,
+    "pooling_override": [
+      "mean",
+      "last",
+      "first",
+      "max"
+    ],
+    "position_ids": true,
+    "layer_probes": true,
+    "span_selectors": [
+      "token_range",
+      "match_text",
+      "char_span",
+      "named"
+    ]
+  }
+}

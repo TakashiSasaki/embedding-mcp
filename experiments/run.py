@@ -65,7 +65,7 @@ def main():
         if args.suite == "reference":
             groups += [f"ref-{model}" for model in models]
     elif args.suite == "multimodal":
-        groups = ["runtime", "gemma2", "gemma2-media"]
+        groups = ["runtime", "embeddinggemma2", "embeddinggemma2-media"]
     else:
         groups = ["ref-laser" if args.model == "laser2" else "ref-potion"]
 

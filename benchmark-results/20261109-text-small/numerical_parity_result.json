@@ -1,0 +1,29 @@
+[
+  {
+    "text": "query: 日本語の埋め込みと自然言語処理の評価",
+    "token_count": 17,
+    "tokens_identical": true,
+    "cosine_similarity": 0.99933995,
+    "max_absolute_error": 0.0056189,
+    "pytorch_norm": 1.00000003,
+    "llamacpp_norm": 1.00000002
+  },
+  {
+    "text": "query: Multilingual semantic search and dense retrieval benchmarks",
+    "token_count": 19,
+    "tokens_identical": true,
+    "cosine_similarity": 0.9995592,
+    "max_absolute_error": 0.0050433,
+    "pytorch_norm": 0.99999997,
+    "llamacpp_norm": 1.00000001
+  },
+  {
+    "text": "passage: 京都の寺院と歴史的建造物を巡る散策コース。",
+    "token_count": 20,
+    "tokens_identical": true,
+    "cosine_similarity": 0.99928873,
+    "max_absolute_error": 0.00701249,
+    "pytorch_norm": 1.00000001,
+    "llamacpp_norm": 0.99999999
+  }
+]

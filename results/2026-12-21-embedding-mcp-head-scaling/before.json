@@ -1,0 +1,60 @@
+{
+  "mcp_version": "0.4.0+local.bb072c0d428f",
+  "engine_version": "0.9.0-dev+local.bb072c0d428f",
+  "presets": [
+    "native",
+    "causal",
+    "reverse_causal",
+    "self_only",
+    "hollow",
+    "drop_bos",
+    "drop_eos",
+    "window"
+  ],
+  "tools": [
+    "cancel_embedding_job",
+    "embed",
+    "embed_batch",
+    "embed_mask_sweep",
+    "embed_set",
+    "embedding_job_results",
+    "embedding_job_status",
+    "get_mask_sweep_job",
+    "inspect_input",
+    "list_models",
+    "register_media",
+    "runtime_status",
+    "start_mask_sweep_job",
+    "submit_embedding_job"
+  ],
+  "models": {
+    "e5": {
+      "model_sha256": "6a5b2dfb958f98c851028f8c08424458249359ea921314be378f8b82088dcac1",
+      "v1_sha256": "c451a2fa3eb538d8c4ffa92052e7701f5a17490c3a4a74646841d3b8ae269c02",
+      "full_sha256": "547791d42436a6fe32fd60391ece16071832b49390646d38b8e941702ba6f747",
+      "compact_sha256": "5096a4b33293942055a99a220e79e9afc9a1c956ab308523d3f04bbfd83c05ab"
+    },
+    "minilm": {
+      "model_sha256": "fa47907f8732d52ba31796d74bc87c4642b76da465d7d1f74df04ca89f3a9aab",
+      "v1_sha256": "c9a695126810743b54a1346e583092452ccc3ba3ed7c2b2be5f5601c9c7c0649",
+      "full_sha256": "f06e17d09ab4f03b8beeaeaeee6c9281a194bb72be8f0d059ef34d4480ece4a3",
+      "compact_sha256": "adadf0a7f55f5f2749af706d794bf577369d87014f95c2a1d03f19fe7a1ba657"
+    },
+    "qwen3": {
+      "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "v1_sha256": "46ace7786d330c5aac61520338a10bbc77e8f4a51d0c74805d289bdef46156ba",
+      "full_sha256": "b0751dcaac3eae0f5b2ac6a7c8d5f2578b5cbf83476e4dfcc8ac4881214cefef",
+      "compact_sha256": "0d075252f7fd9b8b0cd847cbe594903b4ed0ecf6300f434a0a320b36f729a8e8"
+    },
+    "embeddinggemma2": {
+      "model_sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "v1_sha256": "f920f281d3503e6a7d91e29d5ad07ccfdff6ce5951831ddafa8d1982e3b2a211",
+      "full_sha256": "19dbd1b1a8f728e76f962ca5041d8a71968d14865e7d28631221590f9648768e",
+      "compact_sha256": "3e2f31575d8bca98891ad381f6afbc2a3077ab4b6e2ccb2c68ef3ba9e54b2183"
+    }
+  },
+  "ignored_fields": [
+    "engine_id",
+    "engine_version"
+  ]
+}

@@ -1,0 +1,5 @@
+target_tokens,actual_tokens,sample_count,median_forward_ms,median_forward_seconds,min_forward_ms,max_forward_ms,spread_forward_ms,median_tokenization_ms,median_throughput_tokens_per_sec,median_peak_rss_mib,budget_notes
+512,512,3,4230.41,4.23,4227.58,4232.15,4.57,3.41,121.0,33.99,Standard 3 reps
+2048,2048,3,22661.83,22.662,22655.0,22670.68,15.68,9.66,90.4,33.99,Standard 3 reps
+4096,4096,3,55219.07,55.219,55012.41,55308.99,296.58,18.66,74.2,33.99,Standard 3 reps
+8192,8192,1,153403.79,153.404,153403.79,153403.79,0.0,38.35,53.4,33.99,Single measured repetition to maintain <10min total budget on 2 CPU threads

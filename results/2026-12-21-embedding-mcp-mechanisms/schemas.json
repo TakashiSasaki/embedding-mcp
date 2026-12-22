@@ -1,0 +1,4821 @@
+[
+  {
+    "name": "list_models",
+    "description": "List CPU models, token limits, embedding and hidden dimensions, text mask presets and supported media.",
+    "inputSchema": {
+      "properties": {},
+      "title": "list_modelsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "list_modelsDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "runtime_status",
+    "description": "Read memory availability, the worker profile and PID, last unload reason, and queue state.",
+    "inputSchema": {
+      "properties": {},
+      "title": "runtime_statusArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "runtime_statusDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "inspect_input",
+    "description": "Inspect positions and layout_id. For text, include_tokens returns aligned tokens and token_ids including controls.",
+    "inputSchema": {
+      "$defs": {
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "embeddinggemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "maxLength": 32768,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Multipart"
+            }
+          ],
+          "title": "Input"
+        },
+        "include_tokens": {
+          "default": false,
+          "title": "Include Tokens",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model",
+        "input"
+      ],
+      "title": "inspect_inputArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "inspect_inputDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "embed",
+    "description": "Return a normalized embedding and raw_norm. Text spans are half-open. Use span_pairs for per-head mass, attention_stats for full summaries, and layer_probe_layers for pooled block outputs. Position overrides affect only RoPE.",
+    "inputSchema": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "CharacterSpan": {
+          "additionalProperties": false,
+          "description": "Half-open Unicode code point indices in the original text.",
+          "properties": {
+            "char_span": {
+              "items": {
+                "maximum": 32768,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "title": "Char Span",
+              "type": "array"
+            }
+          },
+          "required": [
+            "char_span"
+          ],
+          "title": "CharacterSpan",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "action": {
+              "default": "bias",
+              "enum": [
+                "allow",
+                "block",
+                "bias"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "bias": {
+              "anyOf": [
+                {
+                  "maximum": 3.4028234e+38,
+                  "minimum": -3.4028234e+38,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bias"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "SpanAttention": {
+          "additionalProperties": false,
+          "description": "Compute only span mass unless include_summary is true.",
+          "properties": {
+            "span_pairs": {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "title": "Span Pairs",
+              "type": "array"
+            },
+            "include_summary": {
+              "default": false,
+              "title": "Include Summary",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "span_pairs"
+          ],
+          "title": "SpanAttention",
+          "type": "object"
+        },
+        "SpanPair": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "query_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query Span"
+            },
+            "key_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key Span"
+            }
+          },
+          "required": [
+            "name",
+            "query_span",
+            "key_span"
+          ],
+          "title": "SpanPair",
+          "type": "object"
+        },
+        "TextMatch": {
+          "additionalProperties": false,
+          "description": "Zero-based occurrence of an exact, non-overlapping substring of the original text.",
+          "properties": {
+            "match_text": {
+              "maxLength": 32768,
+              "minLength": 1,
+              "title": "Match Text",
+              "type": "string"
+            },
+            "occurrence": {
+              "default": 0,
+              "exclusiveMaximum": 32768,
+              "minimum": 0,
+              "title": "Occurrence",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "match_text"
+          ],
+          "title": "TextMatch",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "embeddinggemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "input": {
+          "anyOf": [
+            {
+              "maxLength": 32768,
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Multipart"
+            }
+          ],
+          "title": "Input"
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttentionMask"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "pool_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pool Span"
+        },
+        "return_token_states_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Token States Span"
+        },
+        "attention_stats": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/SpanAttention"
+            }
+          ],
+          "default": false,
+          "title": "Attention Stats"
+        },
+        "span_pairs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Span Pairs"
+        },
+        "position_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2048,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Ids"
+        },
+        "reset_span_positions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reset Span Positions"
+        },
+        "pooling_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "mean",
+                "last",
+                "first",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pooling Override"
+        },
+        "layer_probe_layers": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 28,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer Probe Layers"
+        },
+        "return_layer_vectors": {
+          "default": false,
+          "title": "Return Layer Vectors",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model",
+        "input"
+      ],
+      "title": "embedArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "embedDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "embed_batch",
+    "description": "Embed up to 16 items in order. Each item may override text span/statistics defaults and specify its own mask. Check item errors.",
+    "inputSchema": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "CharacterSpan": {
+          "additionalProperties": false,
+          "description": "Half-open Unicode code point indices in the original text.",
+          "properties": {
+            "char_span": {
+              "items": {
+                "maximum": 32768,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "title": "Char Span",
+              "type": "array"
+            }
+          },
+          "required": [
+            "char_span"
+          ],
+          "title": "CharacterSpan",
+          "type": "object"
+        },
+        "ExperimentItem": {
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "maxLength": 32768,
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Multipart"
+                }
+              ],
+              "title": "Input"
+            },
+            "mask": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AttentionMask"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "pool_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Pool Span"
+            },
+            "return_token_states_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Return Token States Span"
+            },
+            "attention_stats": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "#/$defs/SpanAttention"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Attention Stats"
+            },
+            "span_pairs": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/SpanPair"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Span Pairs"
+            },
+            "position_ids": {
+              "anyOf": [
+                {
+                  "items": {
+                    "maximum": 2147483647,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2048,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Position Ids"
+            },
+            "reset_span_positions": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Reset Span Positions"
+            },
+            "pooling_override": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "mean",
+                    "last",
+                    "first",
+                    "max"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Pooling Override"
+            },
+            "layer_probe_layers": {
+              "anyOf": [
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 28,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layer Probe Layers"
+            },
+            "return_layer_vectors": {
+              "default": false,
+              "title": "Return Layer Vectors",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "title": "ExperimentItem",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "action": {
+              "default": "bias",
+              "enum": [
+                "allow",
+                "block",
+                "bias"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "bias": {
+              "anyOf": [
+                {
+                  "maximum": 3.4028234e+38,
+                  "minimum": -3.4028234e+38,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bias"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "SpanAttention": {
+          "additionalProperties": false,
+          "description": "Compute only span mass unless include_summary is true.",
+          "properties": {
+            "span_pairs": {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "title": "Span Pairs",
+              "type": "array"
+            },
+            "include_summary": {
+              "default": false,
+              "title": "Include Summary",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "span_pairs"
+          ],
+          "title": "SpanAttention",
+          "type": "object"
+        },
+        "SpanPair": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "query_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query Span"
+            },
+            "key_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key Span"
+            }
+          },
+          "required": [
+            "name",
+            "query_span",
+            "key_span"
+          ],
+          "title": "SpanPair",
+          "type": "object"
+        },
+        "TextMatch": {
+          "additionalProperties": false,
+          "description": "Zero-based occurrence of an exact, non-overlapping substring of the original text.",
+          "properties": {
+            "match_text": {
+              "maxLength": 32768,
+              "minLength": 1,
+              "title": "Match Text",
+              "type": "string"
+            },
+            "occurrence": {
+              "default": 0,
+              "exclusiveMaximum": 32768,
+              "minimum": 0,
+              "title": "Occurrence",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "match_text"
+          ],
+          "title": "TextMatch",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "embeddinggemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ExperimentItem"
+              },
+              {
+                "maxLength": 32768,
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Multipart"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "pool_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pool Span"
+        },
+        "return_token_states_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Token States Span"
+        },
+        "attention_stats": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/SpanAttention"
+            }
+          ],
+          "default": false,
+          "title": "Attention Stats"
+        },
+        "span_pairs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Span Pairs"
+        },
+        "position_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2048,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Ids"
+        },
+        "reset_span_positions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reset Span Positions"
+        },
+        "pooling_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "mean",
+                "last",
+                "first",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pooling Override"
+        },
+        "layer_probe_layers": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 28,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer Probe Layers"
+        },
+        "return_layer_vectors": {
+          "default": false,
+          "title": "Return Layer Vectors",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "model",
+        "inputs"
+      ],
+      "title": "embed_batchArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "embed_batchDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "embed_mask_sweep",
+    "description": "Compare named masks on one text. Inspect partial and remaining_indices on timeout. Use return_vectors=false for cos_vs_native and cos_vs_refs in input order.",
+    "inputSchema": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "CharacterSpan": {
+          "additionalProperties": false,
+          "description": "Half-open Unicode code point indices in the original text.",
+          "properties": {
+            "char_span": {
+              "items": {
+                "maximum": 32768,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "title": "Char Span",
+              "type": "array"
+            }
+          },
+          "required": [
+            "char_span"
+          ],
+          "title": "CharacterSpan",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "action": {
+              "default": "bias",
+              "enum": [
+                "allow",
+                "block",
+                "bias"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "bias": {
+              "anyOf": [
+                {
+                  "maximum": 3.4028234e+38,
+                  "minimum": -3.4028234e+38,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bias"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "NamedMask": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "mask": {
+              "$ref": "#/$defs/AttentionMask"
+            }
+          },
+          "required": [
+            "name",
+            "mask"
+          ],
+          "title": "NamedMask",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "SpanAttention": {
+          "additionalProperties": false,
+          "description": "Compute only span mass unless include_summary is true.",
+          "properties": {
+            "span_pairs": {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "title": "Span Pairs",
+              "type": "array"
+            },
+            "include_summary": {
+              "default": false,
+              "title": "Include Summary",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "span_pairs"
+          ],
+          "title": "SpanAttention",
+          "type": "object"
+        },
+        "SpanPair": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "query_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query Span"
+            },
+            "key_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key Span"
+            }
+          },
+          "required": [
+            "name",
+            "query_span",
+            "key_span"
+          ],
+          "title": "SpanPair",
+          "type": "object"
+        },
+        "TextMatch": {
+          "additionalProperties": false,
+          "description": "Zero-based occurrence of an exact, non-overlapping substring of the original text.",
+          "properties": {
+            "match_text": {
+              "maxLength": 32768,
+              "minLength": 1,
+              "title": "Match Text",
+              "type": "string"
+            },
+            "occurrence": {
+              "default": 0,
+              "exclusiveMaximum": 32768,
+              "minimum": 0,
+              "title": "Occurrence",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "match_text"
+          ],
+          "title": "TextMatch",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "embeddinggemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "input": {
+          "maxLength": 32768,
+          "minLength": 1,
+          "title": "Input",
+          "type": "string"
+        },
+        "masks": {
+          "items": {
+            "$ref": "#/$defs/NamedMask"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Masks",
+          "type": "array"
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "pool_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pool Span"
+        },
+        "return_token_states_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Token States Span"
+        },
+        "attention_stats": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/SpanAttention"
+            }
+          ],
+          "default": false,
+          "title": "Attention Stats"
+        },
+        "span_pairs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Span Pairs"
+        },
+        "position_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2048,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Ids"
+        },
+        "reset_span_positions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reset Span Positions"
+        },
+        "pooling_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "mean",
+                "last",
+                "first",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pooling Override"
+        },
+        "layer_probe_layers": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 28,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer Probe Layers"
+        },
+        "return_layer_vectors": {
+          "default": false,
+          "title": "Return Layer Vectors",
+          "type": "boolean"
+        },
+        "time_budget_sec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time Budget Sec"
+        },
+        "return_vectors": {
+          "default": true,
+          "title": "Return Vectors",
+          "type": "boolean"
+        },
+        "reference_texts": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 32768,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 16,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Texts"
+        }
+      },
+      "required": [
+        "model",
+        "input",
+        "masks"
+      ],
+      "title": "sweepArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "sweepDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "start_mask_sweep_job",
+    "description": "Start one in-memory text sweep. Poll get_mask_sweep_job. Results expire and do not survive restart. Use return_vectors=false for cos_vs_native and cos_vs_refs in input order.",
+    "inputSchema": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "CharacterSpan": {
+          "additionalProperties": false,
+          "description": "Half-open Unicode code point indices in the original text.",
+          "properties": {
+            "char_span": {
+              "items": {
+                "maximum": 32768,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "title": "Char Span",
+              "type": "array"
+            }
+          },
+          "required": [
+            "char_span"
+          ],
+          "title": "CharacterSpan",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "action": {
+              "default": "bias",
+              "enum": [
+                "allow",
+                "block",
+                "bias"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "bias": {
+              "anyOf": [
+                {
+                  "maximum": 3.4028234e+38,
+                  "minimum": -3.4028234e+38,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bias"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "NamedMask": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "mask": {
+              "$ref": "#/$defs/AttentionMask"
+            }
+          },
+          "required": [
+            "name",
+            "mask"
+          ],
+          "title": "NamedMask",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "SpanAttention": {
+          "additionalProperties": false,
+          "description": "Compute only span mass unless include_summary is true.",
+          "properties": {
+            "span_pairs": {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "title": "Span Pairs",
+              "type": "array"
+            },
+            "include_summary": {
+              "default": false,
+              "title": "Include Summary",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "span_pairs"
+          ],
+          "title": "SpanAttention",
+          "type": "object"
+        },
+        "SpanPair": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "query_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query Span"
+            },
+            "key_span": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key Span"
+            }
+          },
+          "required": [
+            "name",
+            "query_span",
+            "key_span"
+          ],
+          "title": "SpanPair",
+          "type": "object"
+        },
+        "TextMatch": {
+          "additionalProperties": false,
+          "description": "Zero-based occurrence of an exact, non-overlapping substring of the original text.",
+          "properties": {
+            "match_text": {
+              "maxLength": 32768,
+              "minLength": 1,
+              "title": "Match Text",
+              "type": "string"
+            },
+            "occurrence": {
+              "default": 0,
+              "exclusiveMaximum": 32768,
+              "minimum": 0,
+              "title": "Occurrence",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "match_text"
+          ],
+          "title": "TextMatch",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "embeddinggemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "input": {
+          "maxLength": 32768,
+          "minLength": 1,
+          "title": "Input",
+          "type": "string"
+        },
+        "masks": {
+          "items": {
+            "$ref": "#/$defs/NamedMask"
+          },
+          "maxItems": 96,
+          "minItems": 1,
+          "title": "Masks",
+          "type": "array"
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        },
+        "pool_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pool Span"
+        },
+        "return_token_states_span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Return Token States Span"
+        },
+        "attention_stats": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/SpanAttention"
+            }
+          ],
+          "default": false,
+          "title": "Attention Stats"
+        },
+        "span_pairs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SpanPair"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Span Pairs"
+        },
+        "position_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2147483647,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2048,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Ids"
+        },
+        "reset_span_positions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TokenSpan"
+            },
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/TextMatch"
+            },
+            {
+              "$ref": "#/$defs/CharacterSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reset Span Positions"
+        },
+        "pooling_override": {
+          "anyOf": [
+            {
+              "enum": [
+                "mean",
+                "last",
+                "first",
+                "max"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pooling Override"
+        },
+        "layer_probe_layers": {
+          "anyOf": [
+            {
+              "items": {
+                "maximum": 2048,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 28,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Layer Probe Layers"
+        },
+        "return_layer_vectors": {
+          "default": false,
+          "title": "Return Layer Vectors",
+          "type": "boolean"
+        },
+        "time_budget_sec": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time Budget Sec"
+        },
+        "return_vectors": {
+          "default": true,
+          "title": "Return Vectors",
+          "type": "boolean"
+        },
+        "reference_texts": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 32768,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 16,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Texts"
+        }
+      },
+      "required": [
+        "model",
+        "input",
+        "masks"
+      ],
+      "title": "sweepArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "sweepDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "get_mask_sweep_job",
+    "description": "Read progress and a page of completed masks. Poll from next_offset until it is null. Check item errors.",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "offset": {
+          "default": 0,
+          "maximum": 96,
+          "minimum": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "limit": {
+          "default": 16,
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "get_mask_sweep_jobArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "get_mask_sweep_jobDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "embed_set",
+    "description": "Embed an unordered set of up to 16 whole texts as an L2-normalized mean and return its set_id. Exact duplicates count once.",
+    "inputSchema": {
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "embeddinggemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "maxLength": 32768,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "encoding": {
+          "default": "float",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "inputs"
+      ],
+      "title": "embed_setArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "embed_setDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "submit_embedding_job",
+    "description": "Persist up to 1,000 items for background embedding. Replay the same key and input to recover the job ID.",
+    "inputSchema": {
+      "$defs": {
+        "AllTokens": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "all",
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "AllTokens",
+          "type": "object"
+        },
+        "AttentionMask": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "layout_id": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Layout Id"
+            },
+            "preset": {
+              "default": "native",
+              "enum": [
+                "native",
+                "causal",
+                "reverse_causal",
+                "self_only",
+                "hollow",
+                "drop_bos",
+                "drop_eos",
+                "window"
+              ],
+              "title": "Preset",
+              "type": "string"
+            },
+            "window_size": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Symmetric window radius, required only for window.",
+              "title": "Window Size"
+            },
+            "rules": {
+              "items": {
+                "$ref": "#/$defs/MaskRule"
+              },
+              "maxItems": 64,
+              "title": "Rules",
+              "type": "array"
+            }
+          },
+          "title": "AttentionMask",
+          "type": "object"
+        },
+        "CharacterSpan": {
+          "additionalProperties": false,
+          "description": "Half-open Unicode code point indices in the original text.",
+          "properties": {
+            "char_span": {
+              "items": {
+                "maximum": 32768,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maxItems": 2,
+              "minItems": 2,
+              "title": "Char Span",
+              "type": "array"
+            }
+          },
+          "required": [
+            "char_span"
+          ],
+          "title": "CharacterSpan",
+          "type": "object"
+        },
+        "EmbeddingItem": {
+          "additionalProperties": false,
+          "properties": {
+            "input": {
+              "anyOf": [
+                {
+                  "maxLength": 32768,
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Multipart"
+                }
+              ],
+              "title": "Input"
+            },
+            "mask": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/AttentionMask"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "input"
+          ],
+          "title": "EmbeddingItem",
+          "type": "object"
+        },
+        "MaskRule": {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Layers"
+            },
+            "heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              ],
+              "default": "all",
+              "title": "Heads"
+            },
+            "query_heads": {
+              "anyOf": [
+                {
+                  "const": "all",
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 64,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Alias for heads. Supply only one.",
+              "title": "Query Heads"
+            },
+            "action": {
+              "default": "bias",
+              "enum": [
+                "allow",
+                "block",
+                "bias"
+              ],
+              "title": "Action",
+              "type": "string"
+            },
+            "bias": {
+              "anyOf": [
+                {
+                  "maximum": 3.4028234e+38,
+                  "minimum": -3.4028234e+38,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bias"
+            },
+            "query": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Query"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "discriminator": {
+                    "mapping": {
+                      "all": "#/$defs/AllTokens",
+                      "modality": "#/$defs/ModalitySelector",
+                      "part": "#/$defs/PartSelector",
+                      "range": "#/$defs/TokenRange"
+                    },
+                    "propertyName": "kind"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/AllTokens"
+                    },
+                    {
+                      "$ref": "#/$defs/TokenRange"
+                    },
+                    {
+                      "$ref": "#/$defs/ModalitySelector"
+                    },
+                    {
+                      "$ref": "#/$defs/PartSelector"
+                    }
+                  ]
+                },
+                {
+                  "$ref": "#/$defs/TokenSpan"
+                },
+                {
+                  "items": {
+                    "maximum": 2048,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/TextMatch"
+                },
+                {
+                  "$ref": "#/$defs/CharacterSpan"
+                }
+              ],
+              "title": "Key"
+            }
+          },
+          "required": [
+            "query",
+            "key"
+          ],
+          "title": "MaskRule",
+          "type": "object"
+        },
+        "MediaPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "image",
+                "audio",
+                "video"
+              ],
+              "title": "Type",
+              "type": "string"
+            },
+            "media_id": {
+              "pattern": "^media_[a-f0-9]{64}$",
+              "title": "Media Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "media_id"
+          ],
+          "title": "MediaPart",
+          "type": "object"
+        },
+        "ModalitySelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "modality",
+              "title": "Kind",
+              "type": "string"
+            },
+            "modality": {
+              "enum": [
+                "text",
+                "image",
+                "audio",
+                "video",
+                "control"
+              ],
+              "title": "Modality",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "modality"
+          ],
+          "title": "ModalitySelector",
+          "type": "object"
+        },
+        "Multipart": {
+          "additionalProperties": false,
+          "properties": {
+            "parts": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "audio": "#/$defs/MediaPart",
+                    "image": "#/$defs/MediaPart",
+                    "text": "#/$defs/TextPart",
+                    "video": "#/$defs/MediaPart"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TextPart"
+                  },
+                  {
+                    "$ref": "#/$defs/MediaPart"
+                  }
+                ]
+              },
+              "maxItems": 32,
+              "minItems": 1,
+              "title": "Parts",
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts"
+          ],
+          "title": "Multipart",
+          "type": "object"
+        },
+        "PartSelector": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part",
+              "title": "Kind",
+              "type": "string"
+            },
+            "part": {
+              "exclusiveMaximum": 32,
+              "minimum": 0,
+              "title": "Part",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "part"
+          ],
+          "title": "PartSelector",
+          "type": "object"
+        },
+        "TextMatch": {
+          "additionalProperties": false,
+          "description": "Zero-based occurrence of an exact, non-overlapping substring of the original text.",
+          "properties": {
+            "match_text": {
+              "maxLength": 32768,
+              "minLength": 1,
+              "title": "Match Text",
+              "type": "string"
+            },
+            "occurrence": {
+              "default": 0,
+              "exclusiveMaximum": 32768,
+              "minimum": 0,
+              "title": "Occurrence",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "match_text"
+          ],
+          "title": "TextMatch",
+          "type": "object"
+        },
+        "TextPart": {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "text",
+              "title": "Type",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 32768,
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "text"
+          ],
+          "title": "TextPart",
+          "type": "object"
+        },
+        "TokenRange": {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range",
+              "title": "Kind",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "title": "TokenRange",
+          "type": "object"
+        },
+        "TokenSpan": {
+          "additionalProperties": false,
+          "description": "Zero-based half-open token span, including control tokens.",
+          "properties": {
+            "start": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "Start",
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 2048,
+              "minimum": 0,
+              "title": "End",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "title": "TokenSpan",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "model": {
+          "enum": [
+            "e5",
+            "minilm",
+            "qwen3",
+            "embeddinggemma2"
+          ],
+          "title": "Model",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/EmbeddingItem"
+              },
+              {
+                "maxLength": 32768,
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/Multipart"
+              }
+            ]
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "idempotency_key": {
+          "pattern": "^[A-Za-z0-9._:-]{1,128}$",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "encoding": {
+          "default": "f32_base64",
+          "enum": [
+            "float",
+            "f32_base64"
+          ],
+          "title": "Encoding",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "inputs",
+        "idempotency_key"
+      ],
+      "title": "submit_embedding_jobArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "submit_embedding_jobDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "embedding_job_status",
+    "description": "Read persisted progress, job identity, and expiry.",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "embedding_job_statusArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "embedding_job_statusDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "embedding_job_results",
+    "description": "Read an ordered page of completed items. Replay the same cursor to recover a page.",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "maxLength": 45,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cursor"
+        },
+        "limit": {
+          "default": 16,
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "embedding_job_resultsArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "embedding_job_resultsDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "cancel_embedding_job",
+    "description": "Cancel a job at the next item boundary and retain all completed items.",
+    "inputSchema": {
+      "properties": {
+        "job_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Job Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id"
+      ],
+      "title": "cancel_embedding_jobArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "cancel_embedding_jobDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "register_media",
+    "description": "Validate and register up to 4 MiB of PNG, JPEG, WAV, or MP4 data. Returns a content-addressed media ID.",
+    "inputSchema": {
+      "properties": {
+        "mime_type": {
+          "enum": [
+            "image/png",
+            "image/jpeg",
+            "audio/wav",
+            "video/mp4"
+          ],
+          "title": "Mime Type",
+          "type": "string"
+        },
+        "data_base64": {
+          "maxLength": 5592408,
+          "title": "Data Base64",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mime_type",
+        "data_base64"
+      ],
+      "title": "register_mediaArguments",
+      "type": "object"
+    },
+    "outputSchema": {
+      "additionalProperties": true,
+      "title": "register_mediaDictOutput",
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  }
+]

@@ -19,7 +19,7 @@ from set_context import LANGUAGES, SOURCE, sense_margin, summarize_row
 FIXTURE = PROJECT / "fixtures/set-context-ja-en-v2.json"
 CONVERTER = Path(__file__).with_name("convert_phase2_mbert.py")
 WORKER = ASSETS / "embedding-worker/current"
-MODELS = ("minilm", "e5", "qwen3", "gemma2", "labse", "e5-base", "bge-m3", "mbert")
+MODELS = ("minilm", "e5", "qwen3", "embeddinggemma2", "labse", "e5-base", "bge-m3", "mbert")
 MODEL_MANIFEST = PROJECT / "fixtures/set-context-phase2-derived.json"
 SPLITS = ("development", "heldout")
 CONTEXT = 128

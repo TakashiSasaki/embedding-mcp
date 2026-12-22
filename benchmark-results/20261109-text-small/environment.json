@@ -1,0 +1,76 @@
+{
+  "timestamp_utc": "2026-11-09T21:49:50.062371+00:00",
+  "benchmark_scope": "small_text_only_embedding_inference",
+  "repository": "https://github.com/TakashiSasaki/embedding-mcp.git",
+  "source_commit": "114a43c09159dffe8e8dd21b01e70acaaae225f0",
+  "source_dirty": true,
+  "hardware": {
+    "cpu_model": "0x41",
+    "architecture": "aarch64",
+    "physical_cores": 4,
+    "logical_cpus": 4,
+    "sched_affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "memory_total_mib": 23974.9,
+    "memory_available_mib": 16644.6,
+    "cgroup": {
+      "cgroup_entry": "0::/user.slice/user-1001.slice/user@1001.service/app.slice/app-tunnel\\x2dclient.slice/tunnel-client@agy.service",
+      "memory.max": "max",
+      "memory.high": "max",
+      "memory.current": "1415499776",
+      "cpu.max": "max 100000"
+    },
+    "gpu": {
+      "lspci": "00:01.0 Display controller: Red Hat, Inc. Virtio 1.0 GPU (rev 01)",
+      "dev_dri_present": true,
+      "dev_nvhost_present": false,
+      "nvidia_smi_present": false
+    }
+  },
+  "os": {
+    "system": "Linux",
+    "release": "6.17.0-1011-oracle",
+    "version": "#11~24.04.1-Ubuntu SMP Fri Apr 10 02:09:09 UTC 2026",
+    "platform_string": "Linux-6.17.0-1011-oracle-aarch64-with-glibc2.39",
+    "os_release": {
+      "PRETTY_NAME": "\"Ubuntu 24.04.5 LTS\"",
+      "NAME": "\"Ubuntu\"",
+      "VERSION_ID": "\"24.04\"",
+      "VERSION": "\"24.04.5 LTS (Noble Numbat)\"",
+      "VERSION_CODENAME": "noble",
+      "ID": "ubuntu",
+      "ID_LIKE": "debian",
+      "HOME_URL": "\"https://www.ubuntu.com/\"",
+      "SUPPORT_URL": "\"https://help.ubuntu.com/\"",
+      "BUG_REPORT_URL": "\"https://bugs.launchpad.net/ubuntu/\"",
+      "PRIVACY_POLICY_URL": "\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"",
+      "UBUNTU_CODENAME": "noble",
+      "LOGO": "ubuntu-logo"
+    }
+  },
+  "runtimes": {
+    "python_version": "3.12.3",
+    "torch_version": "2.15.0+cpu",
+    "transformers_version": "transformers",
+    "llama_worker_version": "0.9.0-dev+local.6a9045a9e9b2",
+    "llama_worker_upstream_commit": "cd959bae99ff4bed22bef2604f45241c09bbb8c8",
+    "llama_worker_sha256": "bef04161eda4d7f62722f4f1a6b6f13035c6614fb58c4146a38795ed56cd9de4"
+  },
+  "model": {
+    "model_id": "multilingual-e5-small",
+    "model_architecture": "XLMRobertaModel",
+    "dimension": 384,
+    "max_tokens": 511,
+    "pooling": "mean",
+    "normalization": "l2",
+    "tokenizer": "XLMRobertaTokenizerFast (SentencePiece BPE)",
+    "text_only_pathway": true,
+    "multimodal_projector_loaded": false,
+    "reference_weights_safetensors_sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+    "gguf_f16_sha256": "6a5b2dfb958f98c851028f8c08424458249359ea921314be378f8b82088dcac1"
+  }
+}

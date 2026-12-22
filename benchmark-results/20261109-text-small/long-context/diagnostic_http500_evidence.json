@@ -1,0 +1,18 @@
+{
+  "diagnostic_case": "initial_http_500_error_on_8192_target",
+  "occurred_at_utc": "2026-11-09T21:58:30Z",
+  "script": "pilot_gemma_long.py",
+  "endpoint": "/v1/embeddings",
+  "server_configuration": {
+    "model": "embeddinggemma-2-Q8_0.gguf",
+    "context_flag": "-c 8192",
+    "batch_flag": "-b 8192",
+    "ubatch_flag": "-ub 8192"
+  },
+  "root_cause_analysis": {
+    "description": "Text generation used integer division '8192 // 5' to estimate repeat factor of an English word unit without token-exact clipping. This resulted in an input text containing 8,199 tokens (8,192 body tokens + 7 prefix tokens). Because the server context was configured with '-c 8192', the input length exceeded the maximum context limit by 7 tokens.",
+    "server_response_status": 500,
+    "server_error_message": "Prompt tokens (8199) exceed server context size (8192)",
+    "remediation": "Implemented build_exact_token_inputs() with an iterative feedback loop against /tokenize to precisely trim and pad input documents so that total tokens (prefix + body + special) strictly match the target context length (e.g. exactly 8,192 tokens), preventing context overflow."
+  }
+}

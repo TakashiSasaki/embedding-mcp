@@ -1,0 +1,128 @@
+{
+  "version": "0.1.0+local.6a9045a9e9b2",
+  "input": "query: red apple and 青い空",
+  "models": {
+    "minilm": {
+      "layout_id": "44e6b525bc1123e92afbed30b0b21664f122ea7a03bd6b4e43adfa7d8e0b6468",
+      "model_sha256": "fa47907f8732d52ba31796d74bc87c4642b76da465d7d1f74df04ca89f3a9aab",
+      "token_count": 12,
+      "spans": [
+        {
+          "start": 0,
+          "end": 1,
+          "modality": "control",
+          "parts": []
+        },
+        {
+          "start": 1,
+          "end": 11,
+          "modality": "text",
+          "parts": [
+            0
+          ]
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "modality": "control",
+          "parts": []
+        }
+      ],
+      "mask_id": "7f4b013c741022acce64a1edcfd38e73e9eb0afab5b2876fa1a373ac8760fc7c",
+      "vectors": [
+        "d5c7666c5929c756c887eebfabd5e334b8baee9b549f0c2c7520141ecb95f922",
+        "5f32cdb1147262e867c0b6da1eba7a901771a6474ef55eb9037c8885705ea4f2"
+      ]
+    },
+    "e5": {
+      "layout_id": "efe1cb336698131ee8f3aeb211e164679f7f668b85d57d9896e33c3dbb86e613",
+      "model_sha256": "6a5b2dfb958f98c851028f8c08424458249359ea921314be378f8b82088dcac1",
+      "token_count": 12,
+      "spans": [
+        {
+          "start": 0,
+          "end": 1,
+          "modality": "control",
+          "parts": []
+        },
+        {
+          "start": 1,
+          "end": 11,
+          "modality": "text",
+          "parts": [
+            0
+          ]
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "modality": "control",
+          "parts": []
+        }
+      ],
+      "mask_id": "b1bec9315adcebf92eb675358e168fe811e088b8c24b1e02f3d46f02c8188431",
+      "vectors": [
+        "05c1f0d8a0eac1d8902c3b5e6a9eae35dd81fcec4e9609255d2a6e2192480ae7",
+        "c28806810696e2841ce456753257caf2062902988d231068aadf8ccc1eb3ac4b"
+      ]
+    },
+    "qwen3": {
+      "layout_id": "ac6a001d9ca959db55a2512c8a14f8ac2d7b8399c77fa954c1ff0c1fecb8649a",
+      "model_sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+      "token_count": 11,
+      "spans": [
+        {
+          "start": 0,
+          "end": 10,
+          "modality": "text",
+          "parts": [
+            0
+          ]
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "modality": "control",
+          "parts": []
+        }
+      ],
+      "mask_id": "a919492ec5204a3b9a6343a00a7ce2d50defcc2b47ad67a38fffea782498cf4c",
+      "vectors": [
+        "6bfe10b621edaa693c5b6919bd943777a056000dc1cddeb5d719642916c4f085",
+        "092ec944e6c359bfb49777e9ca1c23b04b395c51dec3e6cc97210c569efaa436"
+      ]
+    },
+    "gemma2": {
+      "layout_id": "3df1b3b5c1d75c24eadd88bce05f16c125e09e32e27160571e7aa289419e1e1a",
+      "model_sha256": "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135",
+      "token_count": 10,
+      "spans": [
+        {
+          "start": 0,
+          "end": 1,
+          "modality": "control",
+          "parts": []
+        },
+        {
+          "start": 1,
+          "end": 9,
+          "modality": "text",
+          "parts": [
+            0
+          ]
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "modality": "control",
+          "parts": []
+        }
+      ],
+      "mask_id": "1cdcde5b6caaa1f691e76b094974e3f614a7b188c881dad36e069709624e0e2e",
+      "vectors": [
+        "b379c72cb9297361950c1acc6dc19053a9dd672dc23415d4de40aa6762b1b3f9",
+        "cf7ed4c58786f18233588bcfb2e069fc9ae32370c9f76ffc2f71554191f2265e"
+      ]
+    }
+  }
+}
