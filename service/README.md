@@ -61,7 +61,7 @@ curl --fail http://127.0.0.1:18765/healthz
 
 | ツール | 用途 |
 |---|---|
-| `list_models` | モデル、次元数、トークン上限、層数、クエリヘッド数、対応モダリティ |
+| `list_models` | ローカル 4 モデル・OpenAI API 2 モデルの次元数、トークン上限、層数、対応モダリティ、`backend` |
 | `runtime_status` | ロード状態、PID、RSS、空きメモリ、最後のアンロード理由、キュー |
 | `inspect_input` | 入力を展開した後の位置表と `layout_id`、任意でテキストのトークンと ID |
 | `embed` | 1 入力のベクトル。テキストでは正規化前ノルムと任意の観測値も取得可能 |
@@ -468,6 +468,14 @@ def token_rows(result):
 ワーカーの起動後の準備待ちは 60 秒、非同期ジョブは 1 項目につき 180 秒の期限があります。llama.cpp b12110 の HTTP 読み書きは既定 3,600 秒です。Uvicorn の `timeout_graceful_shutdown=8` は終了時だけ適用されます。[Caddy のサイト設定](deploy/embedding-mcp.caddy) に POST 応答期限の明示指定はありません。クライアントや別のプロキシの制限はアプリ側の設定では変わりません。Python MCP SDK 1.30.0 の既定の読み取りは 300 秒です。延長する場合は `streamable_http_client` に `http_client=httpx.AsyncClient(timeout=httpx.Timeout(30, read=420))` のように管理下のクライアントを渡し、セッション・個別の呼び出し期限も確認してください。期限が不明のクライアントでは非同期掃引を使います。
 
 `submit_embedding_job` の永続ジョブは `~/.local/state/embedding-mcp/embeddings.sqlite3` に保存します。同じキーと同じ入力を再送すると同じジョブ ID が返り、異なる入力では競合になります。最大 8 件の未完了ジョブと計 128 件のジョブを保持します。完了・取消・失敗から 24 時間は結果を再取得できます。カーソルは対象ジョブに結び付きます。再起動時は確定済みの結果を保持し、同一のエンジンとモデルで次の未完了項目から進めます。ジョブの途中でエンジンのバイナリや重みの固定情報が変わった場合は、そのジョブを `identity_changed` として終了します。
+
+### OpenAI 埋め込みモデル
+
+ローカル 4 モデルに加えて、`text-embedding-3-small`（1,536 次元 / 8,191 トークン）と `text-embedding-3-large`（3,072 次元 / 8,191 トークン）を利用できます。`~/.config/embedding-mcp/service.env`（権限 `0600`）に `EMBED_MCP_OPENAI_ENV_FILE=/home/ubuntu/.hermes/.env` を指定すると、対象ファイル（`0600` 検証済み）から `OPENAI_API_KEY` のみを読み込みます（他キーは環境へ読み込みません）。
+
+- 対応: `embed`、`embed_batch`、`compare_texts`、`embed_set`、`submit_embedding_job` 系、`inspect_input`（`cl100k_base` で完全オフライン・API 課金なし）。`output_dim` / `output_dims` の切り詰めはローカルで L2 再正規化して行います。
+- 非対応（`unsupported_feature` / `unsupported_modality` で API 呼び出し前に拒否）: アテンションマスク、スパン/層/ヘッド操作、`embed_mask_sweep`、`start_mask_sweep_job`、`inspect_sequence_set`、`embed_sequence_set`、メディア入力。
+- `raw_norm` は OpenAI API が返さないため `null` です。
 
 ### 独立トークナイザー実験
 

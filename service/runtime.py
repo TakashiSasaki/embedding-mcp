@@ -20,7 +20,7 @@ import httpx
 
 from contracts import (
     ASSET_LOCK, FULL_ATTENTION_LAYERS, MEDIA_KINDS, MODELS, Failure, MAX_INPUT_MEDIA_BYTES, MAX_TEXT_BYTES,
-    digest, encode_f32, mask_id, mask_scopes,
+    digest, encode_f32, is_openai_model, mask_id, mask_scopes,
 )
 from similarity import truncate
 from sequence_sets import evaluate_sequence_set
@@ -418,9 +418,11 @@ class Interactive:
 
 
 class Scheduler:
-    def __init__(self, worker, storage, sync_timeout=DEFAULT_SYNC_TIMEOUT, sweep_ttl=DEFAULT_SWEEP_TTL):
+    def __init__(self, worker, storage, sync_timeout=DEFAULT_SYNC_TIMEOUT, sweep_ttl=DEFAULT_SWEEP_TTL,
+                 openai_client=None):
         self.worker = worker
         self.storage = storage
+        self.openai_client = openai_client
         self.queue = deque()
         self.background = deque()
         self.sync_timeout = sync_timeout
@@ -449,6 +451,20 @@ class Scheduler:
         loop = asyncio.get_running_loop()
         if deadline is None:
             deadline = loop.time() + (JOB_ITEM_DEADLINE if background else self.sync_timeout)
+        if is_openai_model(model):
+            if self.openai_client is None:
+                err = {"error": Failure("model_unavailable", f"OpenAI backend is not configured for {model}").info}
+                return [err for _ in items]
+            timings = current_call_timings.get()
+            if inspect:
+                results = [await self.openai_client.inspect_item(model, item) for item in items]
+            else:
+                phase = timings.measure("openai_request") if timings is not None else nullcontext()
+                with phase:
+                    results = await self.openai_client.embed_items(model, items, deadline)
+                if timings is not None:
+                    timings.inference_count += sum(1 for r in results if "error" not in r)
+            return results
         if background:
             queue = self.background = deque(e for e in self.background if not e.future.done())
         else:
@@ -606,6 +622,21 @@ class Scheduler:
         self.active_job = job_id
         try:
             identity = json.loads(row["identity"])
+            if is_openai_model(model):
+                if self.openai_client is None or identity != self.openai_client.identity(model):
+                    self.storage.finish_job(job_id, "failed", Failure(
+                        "identity_changed", "The saved OpenAI model identity differs from this deployment").info)
+                    return
+                item = json.loads(row["payload"])
+                deadline = asyncio.get_running_loop().time() + JOB_ITEM_DEADLINE
+                result = (await self.openai_client.embed_items(model, [item], deadline))[0]
+                error = result.get("error")
+                if error and error["code"] in ("model_unavailable", "upstream_auth_error"):
+                    state = "canceled" if self.storage.status(job_id)["state"] == "canceling" else "failed"
+                    self.storage.finish_job(job_id, state, error if state == "failed" else None)
+                else:
+                    self.storage.finish_item(job_id, index, result)
+                return
             if model not in MODELS or identity != self.worker.identity(model, identity["projector_sha256"] is not None):
                 self.storage.finish_job(job_id, "failed", Failure(
                     "identity_changed", "The saved engine or model identity differs from this deployment").info)

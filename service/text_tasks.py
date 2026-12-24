@@ -38,13 +38,18 @@ HEADERS = {
     },
     "e5": {**dict.fromkeys(TASKS, "query: "), "none": "", "document": "passage: "},
     "minilm": dict.fromkeys(TASKS, ""),
+    "text-embedding-3-small": dict.fromkeys(TASKS, ""),
+    "text-embedding-3-large": dict.fromkeys(TASKS, ""),
 }
 TITLE_DELIMITERS = {"embeddinggemma2": ("title: ", " | text: "), "e5": ("passage: ", "\n"),
-                    "qwen3": ("", "\n"), "minilm": ("", "\n")}
+                    "qwen3": ("", "\n"), "minilm": ("", "\n"),
+                    "text-embedding-3-small": ("", "\n"), "text-embedding-3-large": ("", "\n")}
 
-# Qwen supports 32..1024. These are convenient comparison points in that range.
+# Qwen supports 32..1024; OpenAI v3 supports arbitrary leading MRL dimensions up to full width.
 MRL_DIMS = {"embeddinggemma2": [768, 512, 256, 128], "qwen3": [1024, 768, 512, 256, 128, 64, 32],
-            "e5": [], "minilm": []}
+            "e5": [], "minilm": [],
+            "text-embedding-3-small": [1536, 1024, 512, 256],
+            "text-embedding-3-large": [3072, 1536, 1024, 512, 256]}
 
 
 def format_text(model, text, task="none", title=None):

@@ -129,6 +129,15 @@ with tempfile.TemporaryDirectory(prefix="emb-root-") as directory:
                 row = summary["items"][0]
                 assert row["cos_vs_native"] > 0.99999 and len(row["layer_probes"]) == 2
                 capabilities = call("list_models")["models"]
+                assert {m["id"] for m in capabilities} == {
+                    "e5", "minilm", "qwen3", "embeddinggemma2",
+                    "text-embedding-3-small", "text-embedding-3-large",
+                }
+                for om in ("text-embedding-3-small", "text-embedding-3-large"):
+                    insp = call("inspect_input", model=om, input="offline inspection check", include_tokens=True)
+                    assert insp["backend"] == "openai" and insp["token_count"] == len(insp["tokens"])
+                assert call("runtime_status")["pid"] is None
+                # Local worker test begins below
                 seq_args = {"model": "embeddinggemma2", "sequences": [["red", "car"], ["red", "toyota"]],
                             "attention": {"scope": "same_parent", "open_layers_0based": [5, 11]}}
                 inspected = call("inspect_sequence_set", **seq_args)

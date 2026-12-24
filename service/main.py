@@ -33,7 +33,7 @@ from contracts import (
     AttentionMask, BatchItem, ComparisonInputs, EmbeddingItem, Failure, Input, NamedMask, ROOT, Span, SpanPairs, SyncItem,
     TextInput, LABELS, MAX_COMPARE_ITEMS, MAX_DETOKENIZE_IDS, MAX_OUTPUT_DIMS, MAX_TOKENIZER_COMPARE,
     MAX_TOKENIZER_TEXTS, MAX_VOCAB_ITEMS, OUTPUT_DIM, OUTPUT_DIMS,
-    canonical, check_count, digest, encode_f32, experiment_items, normalized_item, render_embedding,
+    canonical, check_count, digest, encode_f32, experiment_items, is_openai_model, normalized_item, render_embedding,
     ENCODINGS, FULL_ATTENTION_LAYERS, GRANULARITY, JOB_ID, MAX_BATCH, MAX_HEAD_SCALES,
     MAX_JOB, MAX_JOB_BYTES, MAX_MEDIA_BASE64, MAX_PAGE, MAX_TEXT_BYTES, MAX_SET_INPUTS, MAX_RULES,
     MAX_ASYNC_SWEEP, MAX_SPAN_PAIRS, MAX_STATE_ROWS, MAX_SWEEP, MIME_TYPES, MODEL_IDS, MODELS, POOLING,
@@ -41,6 +41,7 @@ from contracts import (
     TOKENIZER_IDS, TOKENIZER_TEXT, TOKEN_ID, VOCAB_MATCH_MODES,
 )
 from limits import check_arguments, protect_schema
+from openai_embeddings import DEFAULT_OPENAI_BASE_URL, OPENAI_TOKENIZER_ID, OpenAIEmbeddingClient, validate_openai_item
 from runtime import CallTimings, DEFAULT_SYNC_TIMEOUT, Scheduler, Worker, asset_entry, current_call_timings
 import sequence_sets as seq
 from similarity import compare
@@ -50,7 +51,7 @@ from sweeps import DEFAULT_SWEEP_TTL, Sweep
 from tokenizers_engine import TOKENIZER_SPECS, TokenizerRegistry
 
 PUBLIC_HOST = "embedding-mcp.moukaeritai.work"
-SERVICE_VERSION = "0.8.0"
+SERVICE_VERSION = "0.9.0"
 CADDY_REQUEST_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 JOB_ID_PATTERN = re.compile(r"^[a-f0-9]{32}$")
 VALID_ENCODINGS = ("float", "f32_base64")
@@ -312,15 +313,56 @@ def create_app(scheduler, port, token, download_key=None):
     mcp._mcp_server.version = version(worker.version)
     media_validation = asyncio.Semaphore(1)
     tokenizer_registry = TokenizerRegistry(getattr(worker, "assets", ROOT / ".assets"))
+    openai_client = getattr(scheduler, "openai_client", None)
+    if openai_client is None:
+        openai_client = OpenAIEmbeddingClient(tokenizer_registry)
 
     @mcp.tool(annotations=READ)
     def list_models() -> dict[str, Any]:
-        """List CPU models and text_experiments including task templates, named spans, comparison limits, MRL and mask options."""
+        """List local CPU models and OpenAI API embedding models with text_experiments, task templates, MRL dimensions and capabilities."""
         models = []
         for model, spec in MODELS.items():
+            if is_openai_model(model):
+                configured = openai_client.api_key_configured()
+                models.append({
+                    "id": model,
+                    **spec,
+                    "backend": "openai",
+                    "api_key_configured": configured,
+                    "model_sha256": None,
+                    "projector_sha256": None,
+                    "modalities": ["text"],
+                    "weights_present": configured,
+                    "projector_present": None,
+                    "attention_rules": None,
+                    "text_experiments": {
+                        **task_capabilities(model),
+                        "max_rules": 0,
+                        "expected_rule_count": False,
+                        "embed_set": {"max_inputs": MAX_BATCH, "max_chunked_inputs": MAX_SET_INPUTS,
+                                      "allow_chunking": True, "expected_input_count": True},
+                        "sequence_sets": None,
+                        "compare_texts": True,
+                        "max_compare_items": MAX_COMPARE_ITEMS,
+                        "comparison_modes": ["symmetric", "asymmetric"],
+                        "output_dim": True,
+                        "output_dims": True,
+                        "max_output_dims": MAX_OUTPUT_DIMS,
+                        "max_sweep": 0,
+                        "max_async_sweep": 0,
+                        "attention_stats": False,
+                        "head_scales": False,
+                        "layer_probes": False,
+                        "position_ids": False,
+                        "tokenizer": OPENAI_TOKENIZER_ID,
+                        "inspect_offline": True,
+                    },
+                })
+                continue
             media = model == "embeddinggemma2"
             models.append({
-                "id": model, **spec, "model_sha256": asset_entry(model)["sha256"],
+                "id": model, **spec, "backend": "local_llama_cpp", "api_key_configured": None,
+                "model_sha256": asset_entry(model)["sha256"],
                 "projector_sha256": asset_entry("embeddinggemma2-media")["sha256"] if media else None,
                 "modalities": ["text", "image", "audio", "video"] if media else ["text"],
                 "weights_present": (worker.assets / asset_entry(model)["path"]).is_file(),
@@ -449,6 +491,8 @@ def create_app(scheduler, port, token, download_key=None):
             reference_texts: REFERENCES | None = None, span_pairs_granularity: GRANULARITY = "head",
             apply_mask_to_refs: StrictBool = False, pad_gemm_rows: StrictBool = False, output_dim: OUTPUT_DIM | None = None,
         ) -> dict[str, Any]:
+            if is_openai_model(model):
+                fail_tool(Failure("unsupported_feature", f"{model} does not support mask sweeps").info)
             inputs = [EmbeddingItem(input=input, mask=entry.mask) for entry in masks]
             items = call(experiment_items, model, inputs, output_dim=output_dim,
                          pool_span=pool_span, return_token_states_span=return_token_states_span,
@@ -499,8 +543,9 @@ def create_app(scheduler, port, token, download_key=None):
         if norm == 0:
             fail_tool(Failure("compute_error", "The mean embedding has zero norm").info)
         vector = [value / norm for value in mean]
+        identity = openai_client.identity(model) if is_openai_model(model) else worker.identity(model, False)
         return render_embedding({
-            **worker.identity(model, False),
+            **identity,
             "aggregation": "mean_l2", "member_count": len(members), "set_id": digest(members),
             "input_count": len(inputs), "chunk_count": math.ceil(len(members) / MAX_BATCH),
             "inference_count": len(members),
@@ -554,10 +599,16 @@ def create_app(scheduler, port, token, download_key=None):
                  else call(normalized_item, model, item) for item in inputs]
         if len(canonical(items).encode()) > MAX_JOB_BYTES:
             fail_tool(Failure("invalid_input", "A job accepts up to 4 MiB of serialized inputs").info)
-        media = model == "embeddinggemma2" and any(part["type"] != "text" for item in items for part in item.get("parts", []))
-        if media and has_sets:
-            fail_tool(Failure("unsupported_modality", "A sequence set job accepts text only").info)
-        result = call(store.submit, idempotency_key, model, worker.identity(model, media), items, encoding)
+        if is_openai_model(model):
+            for entry in items:
+                call(validate_openai_item, model, entry)
+            identity = openai_client.identity(model)
+        else:
+            media = model == "embeddinggemma2" and any(part["type"] != "text" for item in items for part in item.get("parts", []))
+            if media and has_sets:
+                fail_tool(Failure("unsupported_modality", "A sequence set job accepts text only").info)
+            identity = worker.identity(model, media)
+        result = call(store.submit, idempotency_key, model, identity, items, encoding)
         scheduler.wake.set()
         return result
 
@@ -841,9 +892,16 @@ async def serve(args):
         raise ValueError("The worker socket directory must be private to the service user")
     with lock_state(args.state_dir):
         worker = Worker(args.worker, args.assets, args.runtime_dir, args.threads, args.idle_seconds, args.min_available_mib)
+        tokenizer_registry = TokenizerRegistry(args.assets)
+        openai_client = OpenAIEmbeddingClient(
+            tokenizer_registry,
+            env_file=args.openai_env_file,
+            base_url=args.openai_base_url,
+        )
         storage = Storage(args.state_dir / "embeddings.sqlite3", args.job_ttl_seconds)
         try:
-            async with Scheduler(worker, storage, args.sync_timeout_sec, args.sweep_ttl_sec) as scheduler:
+            async with Scheduler(worker, storage, args.sync_timeout_sec, args.sweep_ttl_sec,
+                                 openai_client=openai_client) as scheduler:
                 app = create_app(scheduler, args.port, token)
                 server = uvicorn.Server(uvicorn.Config(
                     app, host="127.0.0.1", port=args.port, access_log=False, proxy_headers=False,
@@ -894,6 +952,10 @@ def main():
                         default=os.environ.get("EMBEDDING_SWEEP_JOB_TTL_SEC", str(DEFAULT_SWEEP_TTL)),
                         help="In-memory mask sweep retention after completion (1–86400 seconds, default 900)")
     parser.add_argument("--bearer-token-file", type=Path, default=os.environ.get("EMBED_MCP_BEARER_FILE"))
+    parser.add_argument("--openai-env-file", type=Path, default=os.environ.get("EMBED_MCP_OPENAI_ENV_FILE"),
+                        help="Private env file (mode 0600) from which only OPENAI_API_KEY is read")
+    parser.add_argument("--openai-base-url", type=str, default=os.environ.get("EMBED_MCP_OPENAI_BASE_URL", DEFAULT_OPENAI_BASE_URL),
+                        help="OpenAI Embeddings API base URL (default https://api.openai.com/v1)")
     parser.add_argument("--version", action="store_true")
     args = parser.parse_args()
     if args.version:

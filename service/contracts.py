@@ -11,7 +11,9 @@ from text_tasks import NAMED_SPAN, TASK, format_text
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_LOCK = json.loads((ROOT / "assets.lock.json").read_text())
-MODEL_IDS = Literal["e5", "minilm", "qwen3", "embeddinggemma2"]
+MODEL_IDS = Literal["e5", "minilm", "qwen3", "embeddinggemma2", "text-embedding-3-small", "text-embedding-3-large"]
+OPENAI_MODELS = ("text-embedding-3-small", "text-embedding-3-large")
+LOCAL_MODELS = ("e5", "minilm", "qwen3", "embeddinggemma2")
 TOKENIZER_IDS = Literal[
     "o200k_base", "cl100k_base", "gpt2", "qwen3", "deepseek_v3", "llama3",
     "gemma3", "mistral_tekken", "xlm_roberta", "bert_base_uncased",
@@ -63,7 +65,7 @@ MAX_VOCAB_ITEMS = 64
 TEXT = Annotated[str, Field(min_length=1, max_length=MAX_TEXT_BYTES)]
 TOKENIZER_TEXT = Annotated[str, Field(min_length=0, max_length=MAX_TEXT_BYTES)]
 TOKEN_ID = Annotated[StrictInt, Field(ge=0, le=1_000_000)]
-OUTPUT_DIM = Annotated[StrictInt, Field(ge=1, le=1024, description="Leading dimensions to keep, at most the model width.")]
+OUTPUT_DIM = Annotated[StrictInt, Field(ge=1, le=3072, description="Leading dimensions to keep, at most the model width.")]
 OUTPUT_DIMS = Annotated[list[OUTPUT_DIM], Field(min_length=1, max_length=MAX_OUTPUT_DIMS)]
 LABELS = Annotated[list[Annotated[str, Field(min_length=1, max_length=128)] | StrictInt],
                    Field(min_length=1, max_length=MAX_COMPARE_ITEMS)]
@@ -71,7 +73,7 @@ LABELS = Annotated[list[Annotated[str, Field(min_length=1, max_length=128)] | St
 # Zero-based, for the pinned EmbeddingGemma 2 six-layer SWA pattern.
 FULL_ATTENTION_LAYERS = {"embeddinggemma2": (5, 11, 17, 23)}
 
-# Model dimensions and limits are for the precise artifacts in assets.lock.json.
+# Model dimensions and limits are for the precise artifacts in assets.lock.json (and OpenAI API models).
 MODELS = {
     "e5": {"name": "multilingual-e5-small", "dimension": 384, "max_tokens": 511,
            "layers": 12, "heads": 12, "state_dimension": 384, "pooling": "mean"},
@@ -81,7 +83,15 @@ MODELS = {
               "layers": 28, "heads": 16, "state_dimension": 1024, "pooling": "last"},
     "embeddinggemma2": {"name": "EmbeddingGemma 2", "dimension": 768, "max_tokens": 2048,
                         "layers": 24, "heads": 4, "state_dimension": 512, "pooling": "mean"},
+    "text-embedding-3-small": {"name": "OpenAI text-embedding-3-small", "dimension": 1536, "max_tokens": 8191,
+                               "layers": None, "heads": None, "state_dimension": None, "pooling": "api"},
+    "text-embedding-3-large": {"name": "OpenAI text-embedding-3-large", "dimension": 3072, "max_tokens": 8191,
+                               "layers": None, "heads": None, "state_dimension": None, "pooling": "api"},
 }
+
+
+def is_openai_model(model: str) -> bool:
+    return model in OPENAI_MODELS
 
 MEDIA_KINDS = {"image/png": "image", "image/jpeg": "image", "audio/wav": "audio", "video/mp4": "video"}
 

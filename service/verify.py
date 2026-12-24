@@ -354,13 +354,14 @@ async def service_checks(assets, release, items):
                 assert len(schemas) == 23 and "get_mask_sweep_job" in schemas and "tokenize" in schemas
                 assert (await call(session, "runtime_status"))["pid"] is None
                 models = (await call(session, "list_models"))["models"]
-                assert len(models) == 4
+                assert len(models) == 6
                 public_models = catalog.json()["models"]
                 assert [model["id"] for model in public_models] == [model["id"] for model in models if model["weights_present"]]
                 assert all(set(model) == {"id", "name", "dimension", "max_tokens", "modalities"} for model in public_models)
 
                 model_ids = {model["id"] for model in models}
-                assert model_ids == {"e5", "minilm", "qwen3", "embeddinggemma2"}
+                assert model_ids == {"e5", "minilm", "qwen3", "embeddinggemma2",
+                                     "text-embedding-3-small", "text-embedding-3-large"}
                 for entries in (models, public_models):
                     target = next(m for m in entries if m["id"] == "embeddinggemma2")
                     assert target["name"] == "EmbeddingGemma 2" and target["dimension"] == 768

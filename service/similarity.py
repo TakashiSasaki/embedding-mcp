@@ -2,7 +2,8 @@
 import math
 
 from contracts import (
-    MAX_COMPARE_ITEMS, MODELS, Failure, check_dimensions, digest, encode_f32, experiment_items, render_embedding,
+    MAX_COMPARE_ITEMS, MODELS, Failure, check_dimensions, digest, encode_f32, experiment_items,
+    is_openai_model, render_embedding,
 )
 
 
@@ -19,8 +20,10 @@ def truncate(result, dimension):
     """Truncate exactly the float32 vector a client would decode, before any JSON conversion."""
     full = render_embedding(result, "float")["embedding"]
     norm, unit = project(full, dimension)
+    raw_norm = result.get("raw_norm")
     return {**result, "full_dimension": len(full), "dimension": dimension,
-            "truncated_norm": norm, "truncated_raw_norm": result["raw_norm"] * (norm / math.hypot(*full)),
+            "truncated_norm": norm,
+            "truncated_raw_norm": None if raw_norm is None else raw_norm * (norm / math.hypot(*full)),
             "embedding": encode_f32(unit)}
 
 
@@ -104,7 +107,9 @@ async def compare(scheduler, model, *, queries=None, documents=None, texts=None,
     lookup = dict(zip(unique, evaluated, strict=True))
 
     out = {"model": model, "mode": "symmetric" if texts is not None else "asymmetric",
-           "full_dimension": full, "engine_version": scheduler.worker.version, "inference_count": len(unique)}
+           "full_dimension": full,
+           "engine_version": "openai-api" if is_openai_model(model) else scheduler.worker.version,
+           "inference_count": len(unique)}
     vectors = []
     order = iter(keys)
     for role, group in groups.items():
