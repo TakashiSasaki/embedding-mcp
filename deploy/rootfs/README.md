@@ -63,6 +63,32 @@ The driver validates the shared Caddy configuration before reloading it.
 Verify the live HTTPS landing page, model list and MCP tool calls separately.
 Use `/health` only on the private llama.cpp worker socket.
 
+### Release retention
+
+`service.json` sets `max_retained_releases` to `2` (keep the new release and the
+immediate previous release resolved from the pre-switch unit drop-in) and lists
+`retention_reference_files` (`~/caddy/Caddyfile`,
+`~/.config/embedding-mcp/caddy-import.caddy`, and
+`~/.config/embedding-mcp/site.caddy`).
+
+- Automatic pruning is **disabled by default** and requires
+  `ROOTFS_ENABLE_AUTOMATIC_PRUNING=1` as an explicit opt-in after establishing
+  an exclusive-writer/quiescence guarantee and stable mount topology. The
+  helper's parent inode lock alone cannot exclude concurrent non-cooperating
+  same-UID edits or privileged mount-table changes.
+- Only complete releases with a valid `activation-success.json` and no
+  `activation-failed.json` are eligible. Staged/incomplete releases, unmarked
+  legacy releases, unresolved rollback targets, mountpoints, unsafe hard-link
+  trees, and releases referenced by Caddy (including imports), systemd units,
+  `EnvironmentFile`, or same-UID `/proc` entries are preserved.
+- Checks fail closed when reference files, imports, specifiers, mounts, or
+  `/proc` entries cannot be read or modeled cleanly (on this host, unreadable
+  same-UID `/proc` entries currently cause pruning to skip). A backend-only
+  activation leaves Caddy on an older web root, so that release stays until
+  the Caddy site is updated.
+- The rootfs base must remain on the host root mount (separate bind/submounts
+  are rejected).
+
 The release's private `rollback/` directory maps saved configurations to their
 previous paths. For a manual rollback restore those files, remove a newly
 created release drop-in if it had no prior copy, run `systemctl --user daemon-reload`,

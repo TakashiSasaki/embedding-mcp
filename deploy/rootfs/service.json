@@ -1,6 +1,7 @@
 {
   "name": "embedding",
   "unit": "embedding-mcp.service",
+  "max_retained_releases": 2,
   "command": [
     "@APP@/.venv/bin/python",
     "@APP@/service/main.py",
@@ -14,5 +15,10 @@
   "health": "http://127.0.0.1:18765/healthz",
   "requirements": "deploy/rootfs/requirements.lock",
   "build": "deploy/rootfs/build.sh",
-  "web": "@APP@/service/web"
+  "web": "@APP@/service/web",
+  "retention_reference_files": [
+    "@HOME@/.config/embedding-mcp/caddy-import.caddy",
+    "@HOME@/.config/embedding-mcp/site.caddy",
+    "@HOME@/caddy/Caddyfile"
+  ]
 }
