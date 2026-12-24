@@ -15,7 +15,7 @@ MCP の入口は `127.0.0.1:18765/mcp` の Streamable HTTP です。Python が�
 Linux ARM64、Python 3.12、Git、CMake、C/C++ コンパイラ、make、curl、FFmpeg、uv が必要です。リポジトリのルートで実行します。
 
 ```bash
-python3 experiments/fetch.py e5 minilm qwen3 embeddinggemma2 embeddinggemma2-media
+python3 experiments/fetch.py e5 minilm qwen3 embeddinggemma2 embeddinggemma2-media tokenizers
 uv sync --project service --locked --python /usr/bin/python3
 python3 service/build_worker.py
 service/.venv/bin/python service/main.py --version
@@ -78,6 +78,11 @@ curl --fail http://127.0.0.1:18765/healthz
 | `embedding_job_results` | 完了済みの結果をカーソルで取得。1 ページ最大 32 項目 |
 | `cancel_embedding_job` | 処理中の項目が終わった時点で停止 |
 | `register_media` | PNG、JPEG、PCM WAV、H.264 MP4 を登録し、内容の SHA-256 に基づく ID を取得 |
+| `list_tokenizers` | 独立トークナイザー 13 種（OpenAI / Qwen3 / DeepSeek / Llama 3 / Gemma 3 / Mistral / XLM-R / BERT / mT5 / LLM-jp-3）の一覧と仕様 |
+| `tokenize` | 独立トークナイザーでテキストをトークン化し、ID・表示ピース・オフセット・UTF-8 分断数・往復一致を返す |
+| `detokenize` | トークン ID 列からテキストを復元し、任意で各ピースのバイト列・UTF-8 妥当性・特殊トークン判定を返す |
+| `compare_tokenizers` | 最大 32 テキスト × 複数（または `"all"`）トークナイザーを一括比較し、トークン数順位・圧縮率・UTF-8 分断数を返す |
+| `inspect_vocab` | 語彙を ID・トークン文字列・部分一致/前方一致クエリ（最大 64 件）で探索 |
 
 `inspect_input`、`embed`、`embed_batch`、`compare_texts`、`embed_mask_sweep`、`start_mask_sweep_job`、`embed_set`、`inspect_sequence_set`、`embed_sequence_set`、`submit_embedding_job` は `model` の明示指定が必須です。引数なしの `list_models` でモデル ID と重みの配置状況 (`weights_present`) を確認し、使う ID を指定します。ジョブの状態・結果・取消は `job_id` に紐づく作成時のモデルを参照します。
 
@@ -463,6 +468,12 @@ def token_rows(result):
 ワーカーの起動後の準備待ちは 60 秒、非同期ジョブは 1 項目につき 180 秒の期限があります。llama.cpp b12110 の HTTP 読み書きは既定 3,600 秒です。Uvicorn の `timeout_graceful_shutdown=8` は終了時だけ適用されます。[Caddy のサイト設定](deploy/embedding-mcp.caddy) に POST 応答期限の明示指定はありません。クライアントや別のプロキシの制限はアプリ側の設定では変わりません。Python MCP SDK 1.30.0 の既定の読み取りは 300 秒です。延長する場合は `streamable_http_client` に `http_client=httpx.AsyncClient(timeout=httpx.Timeout(30, read=420))` のように管理下のクライアントを渡し、セッション・個別の呼び出し期限も確認してください。期限が不明のクライアントでは非同期掃引を使います。
 
 `submit_embedding_job` の永続ジョブは `~/.local/state/embedding-mcp/embeddings.sqlite3` に保存します。同じキーと同じ入力を再送すると同じジョブ ID が返り、異なる入力では競合になります。最大 8 件の未完了ジョブと計 128 件のジョブを保持します。完了・取消・失敗から 24 時間は結果を再取得できます。カーソルは対象ジョブに結び付きます。再起動時は確定済みの結果を保持し、同一のエンジンとモデルで次の未完了項目から進めます。ジョブの途中でエンジンのバイナリや重みの固定情報が変わった場合は、そのジョブを `identity_changed` として終了します。
+
+### 独立トークナイザー実験
+
+`list_tokenizers`、`tokenize`、`detokenize`、`compare_tokenizers`、`inspect_vocab` は `llama.cpp` ワーカーや GGUF 重みを使わず、Python フロント内の `tiktoken` / `tokenizers` でオフライン実行します。実行中の埋め込みジョブをブロックせず、ワーカーも起動しません。
+
+対象は [アセットロック](../assets.lock.json) の `tokenizers` グループで SHA-256 固定した 13 種です（`o200k_base`, `cl100k_base`, `gpt2`, `qwen3`, `deepseek_v3`, `llama3`, `gemma3`, `mistral_tekken`, `xlm_roberta`, `bert_base_uncased`, `mbert_cased`, `mt5`, `llm_jp_3`）。既定では `add_special_tokens=false`・`allow_special_tokens_in_text=false` で、入力中の `<|endoftext|>` や `<bos>` は通常テキストとして扱います。単独で UTF-8 にならないバイト断片は `<0xHH>` で表示し、`utf8_split_count` に件数を返します。
 
 ### 再検証
 

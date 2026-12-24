@@ -95,9 +95,21 @@ with tempfile.TemporaryDirectory(prefix="emb-root-") as directory:
                 notice = b'{"jsonrpc":"2.0","method":"notifications/initialized"}'
                 urlopen(Request(url + "/mcp", data=notice, headers=headers), timeout=5).close()
                 tools = rpc("tools/list", {})["tools"]
-                assert len(tools) == 17
+                assert len(tools) == 23
                 assert {"inspect_input", "embed", "compare_texts", "embed_mask_sweep", "start_mask_sweep_job",
-                        "get_mask_sweep_job", "inspect_sequence_set", "embed_sequence_set"} <= {t["name"] for t in tools}
+                        "get_mask_sweep_job", "inspect_sequence_set", "embed_sequence_set",
+                        "list_tokenizers", "tokenize", "detokenize", "compare_tokenizers", "inspect_vocab"} <= {t["name"] for t in tools}
+                assert call("runtime_status")["pid"] is None
+                tok_list = call("list_tokenizers")["tokenizers"]
+                assert len(tok_list) == 13 and all(t["assets_present"] for t in tok_list)
+                tok_sample = call("tokenize", tokenizer="o200k_base", text="東京の桜 Hello", include_bytes=True)
+                assert tok_sample["roundtrip_exact"] and tok_sample["token_count"] > 0
+                detok_sample = call("detokenize", tokenizer="o200k_base", token_ids=tok_sample["token_ids"])
+                assert detok_sample["text"] == "東京の桜 Hello"
+                tok_cmp = call("compare_tokenizers", tokenizers="all", texts=["東京の桜は春に満開になる。", "Hello, world!"])
+                assert len(tok_cmp["results"]) == 13 and len(tok_cmp["ranking_by_tokens"]) == 13
+                vocab_hit = call("inspect_vocab", tokenizer="llm_jp_3", query="東京", limit=5)
+                assert vocab_hit["match_count"] > 0
                 assert call("runtime_status")["pid"] is None
                 models = json.loads(get("/models.json"))["models"]
                 assert {m["id"] for m in models} == {"e5", "minilm", "qwen3", "embeddinggemma2"}

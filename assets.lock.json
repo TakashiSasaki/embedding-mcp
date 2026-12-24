@@ -274,6 +274,86 @@
         "bytes": 714290682,
         "sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc"
       }
+    ],
+    "tokenizers": [
+      {
+        "path": "tokenizers/o200k_base/o200k_base.tiktoken",
+        "url": "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken",
+        "bytes": 3613922,
+        "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+      },
+      {
+        "path": "tokenizers/cl100k_base/cl100k_base.tiktoken",
+        "url": "https://openaipublic.blob.core.windows.net/encodings/cl100k_base.tiktoken",
+        "bytes": 1681126,
+        "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7"
+      },
+      {
+        "path": "tokenizers/gpt2/tokenizer.json",
+        "url": "https://huggingface.co/openai-community/gpt2/resolve/607a30d783dfa663caf39e06633721c8d4cfcd7e/tokenizer.json",
+        "bytes": 1355256,
+        "sha256": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6"
+      },
+      {
+        "path": "tokenizers/qwen3/tokenizer.json",
+        "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/tokenizer.json",
+        "bytes": 11423705,
+        "sha256": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+      },
+      {
+        "path": "tokenizers/deepseek_v3/tokenizer.json",
+        "url": "https://huggingface.co/deepseek-ai/DeepSeek-V3/resolve/e815299b0bcbac849fa540c768ef21845365c9eb/tokenizer.json",
+        "bytes": 7847652,
+        "sha256": "621ac2e32d0dba658404412318818aaa8ce8cda492e59830109d8da6b517fb41"
+      },
+      {
+        "path": "tokenizers/llama3/tokenizer.json",
+        "url": "https://huggingface.co/NousResearch/Meta-Llama-3-8B/resolve/315b20096dc791d381d514deb5f8bd9c8d6d3061/tokenizer.json",
+        "bytes": 9085698,
+        "sha256": "e134af98b985517b4f068e3755ae90d4e9cd2d45d328325dc503f1c6b2d06cc7"
+      },
+      {
+        "path": "tokenizers/gemma3/tokenizer.json",
+        "url": "https://huggingface.co/unsloth/gemma-3-1b-it/resolve/5b11413a10db4e486ef16a20101fd028f8f2499c/tokenizer.json",
+        "bytes": 33384568,
+        "sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795"
+      },
+      {
+        "path": "tokenizers/mistral_tekken/tokenizer.json",
+        "url": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/resolve/04d8a90549d23fc6bd7f642064003592df51e9b3/tokenizer.json",
+        "bytes": 9264445,
+        "sha256": "e11c71726323d33da7b8d6f6f269f1988931c0a52b7122bcdd8c05042974e0db"
+      },
+      {
+        "path": "tokenizers/xlm_roberta/tokenizer.json",
+        "url": "https://huggingface.co/intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/tokenizer.json",
+        "bytes": 17082730,
+        "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+      },
+      {
+        "path": "tokenizers/bert_base_uncased/tokenizer.json",
+        "url": "https://huggingface.co/google-bert/bert-base-uncased/resolve/86b5e0934494bd15c9632b12f734a8a67f723594/tokenizer.json",
+        "bytes": 466062,
+        "sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98"
+      },
+      {
+        "path": "tokenizers/mbert_cased/tokenizer.json",
+        "url": "https://huggingface.co/google-bert/bert-base-multilingual-cased/resolve/3f076fdb1ab68d5b2880cb87a0886f315b8146f8/tokenizer.json",
+        "bytes": 1961828,
+        "sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386"
+      },
+      {
+        "path": "tokenizers/mt5/tokenizer.json",
+        "url": "https://huggingface.co/google/umt5-base/resolve/0de9394d54f8975e71838d309de1cb496c894ab9/tokenizer.json",
+        "bytes": 16853013,
+        "sha256": "af904105ce1071b1202bba0059a841f4a7b85b48b6ec179c4948e3483476e0dd"
+      },
+      {
+        "path": "tokenizers/llm_jp_3/tokenizer.json",
+        "url": "https://huggingface.co/llm-jp/llm-jp-3-13b/resolve/cd3823f4c1fcbb0ad2e2af46036ab1b0ca13192a/tokenizer.json",
+        "bytes": 6416433,
+        "sha256": "955dc1fa623fab38cc92a3f4ee172423ae6d73201c4207569bfdf5626bc733f0"
+      }
     ]
   }
 }

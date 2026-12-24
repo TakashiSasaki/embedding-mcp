@@ -4,10 +4,14 @@ from contracts import (
     MAX_ASYNC_SWEEP,
     MAX_BATCH,
     MAX_COMPARE_ITEMS,
+    MAX_DETOKENIZE_IDS,
     MAX_JOB,
     MAX_RULES,
     MAX_SET_INPUTS,
     MAX_SWEEP,
+    MAX_TOKENIZER_COMPARE,
+    MAX_TOKENIZER_TEXTS,
+    MAX_VOCAB_ITEMS,
     check_count,
 )
 from sequence_sets import MAX_PROBES, MAX_SEQUENCES
@@ -63,11 +67,21 @@ def check_arguments(name, args):
         "start_mask_sweep_job": {"masks": MAX_ASYNC_SWEEP},
         "submit_embedding_job": {"inputs": MAX_JOB},
         "compare_texts": dict.fromkeys(("queries", "documents", "texts"), MAX_COMPARE_ITEMS),
+        "compare_tokenizers": {"tokenizers": MAX_TOKENIZER_COMPARE, "texts": MAX_TOKENIZER_TEXTS},
+        "detokenize": {"token_ids": MAX_DETOKENIZE_IDS},
+        "inspect_vocab": {"token_ids": MAX_VOCAB_ITEMS, "tokens": MAX_VOCAB_ITEMS},
     }
     for field, limit in fields.get(name, {}).items():
         values = args.get(field)
         if isinstance(values, list):
-            check_count(field, len(values), limit, args.get("expected_input_count") if name == "embed_set" else None)
+            expected = None
+            if name == "embed_set":
+                expected = args.get("expected_input_count")
+            elif name == "compare_tokenizers" and field == "texts":
+                expected = args.get("expected_text_count")
+            elif name == "compare_tokenizers" and field == "tokenizers":
+                expected = args.get("expected_tokenizer_count")
+            check_count(field, len(values), limit, expected)
             if name == "embed_set" and len(values) in (MAX_BATCH, MAX_SET_INPUTS) and args.get("expected_input_count") is None:
                 notices.add(f"Received {len(values)} inputs. Verify the original length or pass expected_input_count to detect truncation.")
             for i, item in enumerate(values):

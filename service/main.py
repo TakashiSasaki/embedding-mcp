@@ -31,12 +31,14 @@ import uvicorn
 
 from contracts import (
     AttentionMask, BatchItem, ComparisonInputs, EmbeddingItem, Failure, Input, NamedMask, ROOT, Span, SpanPairs, SyncItem,
-    TextInput, LABELS, MAX_COMPARE_ITEMS, MAX_OUTPUT_DIMS, OUTPUT_DIM, OUTPUT_DIMS,
+    TextInput, LABELS, MAX_COMPARE_ITEMS, MAX_DETOKENIZE_IDS, MAX_OUTPUT_DIMS, MAX_TOKENIZER_COMPARE,
+    MAX_TOKENIZER_TEXTS, MAX_VOCAB_ITEMS, OUTPUT_DIM, OUTPUT_DIMS,
     canonical, check_count, digest, encode_f32, experiment_items, normalized_item, render_embedding,
     ENCODINGS, FULL_ATTENTION_LAYERS, GRANULARITY, JOB_ID, MAX_BATCH, MAX_HEAD_SCALES,
     MAX_JOB, MAX_JOB_BYTES, MAX_MEDIA_BASE64, MAX_PAGE, MAX_TEXT_BYTES, MAX_SET_INPUTS, MAX_RULES,
     MAX_ASYNC_SWEEP, MAX_SPAN_PAIRS, MAX_STATE_ROWS, MAX_SWEEP, MIME_TYPES, MODEL_IDS, MODELS, POOLING,
-    POSITIONS, PRESETS, PROBE_LAYERS, REFERENCES, TIME_BUDGET,
+    POSITIONS, PRESETS, PROBE_LAYERS, REFERENCES, TIME_BUDGET, TOKENIZER_ALGORITHMS, TOKENIZER_FAMILIES,
+    TOKENIZER_IDS, TOKENIZER_TEXT, TOKEN_ID, VOCAB_MATCH_MODES,
 )
 from limits import check_arguments, protect_schema
 from runtime import CallTimings, DEFAULT_SYNC_TIMEOUT, Scheduler, Worker, asset_entry, current_call_timings
@@ -45,9 +47,10 @@ from similarity import compare
 from text_tasks import task_capabilities
 from storage import Storage, validate_media
 from sweeps import DEFAULT_SWEEP_TTL, Sweep
+from tokenizers_engine import TOKENIZER_SPECS, TokenizerRegistry
 
 PUBLIC_HOST = "embedding-mcp.moukaeritai.work"
-SERVICE_VERSION = "0.7.0"
+SERVICE_VERSION = "0.8.0"
 CADDY_REQUEST_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 JOB_ID_PATTERN = re.compile(r"^[a-f0-9]{32}$")
 VALID_ENCODINGS = ("float", "f32_base64")
@@ -153,7 +156,8 @@ def compact_tool_text(name, arguments, result):
     if result.isError or result.structuredContent is None or len(result.content) != 1:
         return
     if ("count_warnings" in result.structuredContent or
-            name in ("compare_texts", "list_models", "inspect_sequence_set", "embed_sequence_set", "embedding_job_results")):
+            name in ("compare_texts", "list_models", "inspect_sequence_set", "embed_sequence_set", "embedding_job_results",
+                     "list_tokenizers", "tokenize", "detokenize", "compare_tokenizers", "inspect_vocab")):
         compact = True
     elif name == "embed_mask_sweep":
         compact = (arguments.get("return_vectors") is False and
@@ -223,6 +227,9 @@ def log_tool_calls(mcp):
         model = (request.params.arguments or {}).get("model")
         if "model" in tool_parameters.get(name, {}) and isinstance(model, str) and model in MODELS:
             event["model"] = model
+        tokenizer = (request.params.arguments or {}).get("tokenizer")
+        if "tokenizer" in tool_parameters.get(name, {}) and isinstance(tokenizer, str) and tokenizer in TOKENIZER_SPECS:
+            event["tokenizer"] = tokenizer
         timings = CallTimings()
         token = current_call_timings.set(timings)
         try:
@@ -294,7 +301,9 @@ def create_app(scheduler, port, token, download_key=None):
             "For independent means use embed_set. For one packed text forward use inspect_sequence_set and "
             "embed_sequence_set with embeddinggemma2. Supply expected counts to detect client-side truncation. "
             "Register media before passing its ID. Use durable jobs for hundreds of inputs, "
-            "and prefer embedding_job_download_url for bulk retrieval outside LLM context."
+            "and prefer embedding_job_download_url for bulk retrieval outside LLM context. "
+            "For standalone tokenizer experiments across widely used LLMs and encoders without loading GGUF weights, "
+            "call list_tokenizers, tokenize, detokenize, compare_tokenizers, and inspect_vocab."
         ),
         stateless_http=True, json_response=True, max_request_body_size=8 * 1024 * 1024,
         transport_security=security,
@@ -302,6 +311,7 @@ def create_app(scheduler, port, token, download_key=None):
     # FastMCP 1.30 forwards its low-level Server version in the MCP handshake.
     mcp._mcp_server.version = version(worker.version)
     media_validation = asyncio.Semaphore(1)
+    tokenizer_registry = TokenizerRegistry(getattr(worker, "assets", ROOT / ".assets"))
 
     @mcp.tool(annotations=READ)
     def list_models() -> dict[str, Any]:
@@ -603,11 +613,120 @@ def create_app(scheduler, port, token, download_key=None):
                 fail_tool(exc.info)
             return call(store.register_media, mime_type, data)
 
+    @mcp.tool(annotations=READ)
+    def list_tokenizers(family: TOKENIZER_FAMILIES | None = None,
+                        algorithm: TOKENIZER_ALGORITHMS | None = None) -> dict[str, Any]:
+        """List standalone offline tokenizers (OpenAI, Qwen3, DeepSeek, Llama 3, Gemma 3, Mistral, XLM-R, BERT, mT5, LLM-jp-3) without loading GGUF weights."""
+        return call(tokenizer_registry.list_tokenizers, family=family, algorithm=algorithm)
+
+    @mcp.tool(annotations=READ)
+    async def tokenize(tokenizer: TOKENIZER_IDS, text: TOKENIZER_TEXT,
+                       add_special_tokens: StrictBool = False,
+                       allow_special_tokens_in_text: StrictBool = False,
+                       include_tokens: StrictBool = True,
+                       include_offsets: StrictBool = True,
+                       include_bytes: StrictBool = False) -> dict[str, Any]:
+        """Tokenize raw text with a standalone offline tokenizer. Returns token_ids, tokens, offsets, UTF-8 split count, compression ratios and roundtrip check."""
+        def run():
+            return tokenizer_registry.tokenize(
+                tokenizer,
+                text,
+                add_special_tokens=add_special_tokens,
+                allow_special_tokens_in_text=allow_special_tokens_in_text,
+                include_tokens=include_tokens,
+                include_offsets=include_offsets,
+                include_bytes=include_bytes,
+            )
+
+        try:
+            return await asyncio.to_thread(run)
+        except Failure as exc:
+            fail_tool(exc.info)
+
+    @mcp.tool(annotations=READ)
+    async def detokenize(tokenizer: TOKENIZER_IDS,
+                         token_ids: Annotated[list[TOKEN_ID], Field(min_length=0, max_length=MAX_DETOKENIZE_IDS)],
+                         skip_special_tokens: StrictBool = False,
+                         include_per_token: StrictBool = False) -> dict[str, Any]:
+        """Decode token IDs back into text and optionally inspect each token's bytes, UTF-8 validity and special flag."""
+        def run():
+            return tokenizer_registry.detokenize(
+                tokenizer,
+                token_ids,
+                skip_special_tokens=skip_special_tokens,
+                include_per_token=include_per_token,
+            )
+
+        try:
+            return await asyncio.to_thread(run)
+        except Failure as exc:
+            fail_tool(exc.info)
+
+    @mcp.tool(annotations=READ)
+    async def compare_tokenizers(
+        tokenizers: Literal["all"] | Annotated[list[TOKENIZER_IDS], Field(min_length=1, max_length=MAX_TOKENIZER_COMPARE)],
+        texts: Annotated[list[TOKENIZER_TEXT], Field(min_length=1, max_length=MAX_TOKENIZER_TEXTS)],
+        add_special_tokens: StrictBool = False,
+        allow_special_tokens_in_text: StrictBool = False,
+        include_tokens: StrictBool = False,
+        include_token_ids: StrictBool = False,
+        include_offsets: StrictBool = False,
+        expected_tokenizer_count: Annotated[StrictInt, Field(ge=1, le=MAX_TOKENIZER_COMPARE)] | None = None,
+        expected_text_count: Annotated[StrictInt, Field(ge=1, le=MAX_TOKENIZER_TEXTS)] | None = None,
+    ) -> dict[str, Any]:
+        """Compare multiple tokenizers across up to 32 texts in one call. Returns token counts, compression ratios, UTF-8 splits, roundtrip checks and token-count ranking."""
+        del expected_tokenizer_count, expected_text_count  # Verified at MCP ingress before coercion.
+        selected = list(TOKENIZER_SPECS.keys()) if tokenizers == "all" else list(tokenizers)
+
+        def run():
+            return tokenizer_registry.compare(
+                selected,
+                texts,
+                add_special_tokens=add_special_tokens,
+                allow_special_tokens_in_text=allow_special_tokens_in_text,
+                include_tokens=include_tokens,
+                include_token_ids=include_token_ids,
+                include_offsets=include_offsets,
+            )
+
+        try:
+            return await asyncio.to_thread(run)
+        except Failure as exc:
+            fail_tool(exc.info)
+
+    @mcp.tool(annotations=READ)
+    async def inspect_vocab(
+        tokenizer: TOKENIZER_IDS,
+        token_ids: Annotated[list[TOKEN_ID], Field(min_length=1, max_length=MAX_VOCAB_ITEMS)] | None = None,
+        tokens: Annotated[list[Annotated[str, Field(min_length=1, max_length=256)]], Field(min_length=1, max_length=MAX_VOCAB_ITEMS)] | None = None,
+        query: Annotated[str, Field(min_length=1, max_length=256)] | None = None,
+        match_mode: VOCAB_MATCH_MODES = "contains",
+        limit: Annotated[StrictInt, Field(ge=1, le=MAX_VOCAB_ITEMS)] = 32,
+        include_special_tokens: StrictBool = True,
+    ) -> dict[str, Any]:
+        """Look up vocabulary entries by ID, exact token string, or substring/prefix query."""
+        def run():
+            return tokenizer_registry.inspect_vocab(
+                tokenizer,
+                token_ids=token_ids,
+                tokens=tokens,
+                query=query,
+                match_mode=match_mode,
+                limit=limit,
+                include_special_tokens=include_special_tokens,
+            )
+
+        try:
+            return await asyncio.to_thread(run)
+        except Failure as exc:
+            fail_tool(exc.info)
+
     for tool in mcp._tool_manager.list_tools():
         protect_schema(tool)
         if tool.name in {"inspect_input", "embed", "embed_batch", "compare_texts",
                          "embed_mask_sweep", "start_mask_sweep_job", "submit_embedding_job", "embed_set",
-                         "inspect_sequence_set", "embed_sequence_set"}:
+                         "inspect_sequence_set", "embed_sequence_set",
+                         "list_tokenizers", "tokenize", "detokenize", "compare_tokenizers", "inspect_vocab"}:
             tool.fn_metadata = TextArguments(**dict(tool.fn_metadata))
             tool.parameters["additionalProperties"] = False
     log_tool_calls(mcp)
@@ -679,8 +798,25 @@ def create_app(scheduler, port, token, download_key=None):
 
         return StreamingResponse(stream(), media_type="application/x-ndjson", headers=headers)
 
+    async def public_tokenizers(_):
+        items = [
+            {
+                "id": item["id"],
+                "name": item["name"],
+                "family": item["family"],
+                "algorithm": item["algorithm"],
+                "vocab_size": item["vocab_size"],
+                "representative_models": item["representative_models"],
+                "embedding_model_ids": item["embedding_model_ids"],
+            }
+            for item in tokenizer_registry.list_tokenizers()["tokenizers"]
+            if item["assets_present"]
+        ]
+        return JSONResponse({"tokenizers": items}, headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
     app.add_route("/jobs/{job_id}/results.jsonl", job_results_download, methods=["GET", "HEAD"])
     app.add_route("/models.json", public_models, methods=["GET"])
+    app.add_route("/tokenizers.json", public_tokenizers, methods=["GET"])
     app.add_route("/healthz", health, methods=["GET"])
     return StaticBearer(app, token) if token is not None else app
 

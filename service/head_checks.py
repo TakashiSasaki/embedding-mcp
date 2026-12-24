@@ -157,7 +157,7 @@ async def check_selectors(invoke):
 async def check_heads(session, call, until):
     invoke = partial(call, session)
     tools = {t.name: t.inputSchema["properties"] for t in (await session.list_tools()).tools}
-    assert len(tools) == 17
+    assert len(tools) == 23
     for tool in ("embed", "embed_batch", "embed_mask_sweep", "start_mask_sweep_job"):
         assert tools[tool]["span_pairs_granularity"]["default"] == "head"
         assert tools[tool]["pad_gemm_rows"]["default"] is False

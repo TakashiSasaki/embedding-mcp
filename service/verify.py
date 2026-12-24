@@ -351,7 +351,7 @@ async def service_checks(assets, release, items):
                 assert traced.status_code == 200 and not traced.json()["result"]["isError"]
             async with mcp_client(url + "/mcp") as (session, version):
                 schemas = {tool.name: tool.inputSchema for tool in (await session.list_tools()).tools}
-                assert len(schemas) == 17 and "get_mask_sweep_job" in schemas
+                assert len(schemas) == 23 and "get_mask_sweep_job" in schemas and "tokenize" in schemas
                 assert (await call(session, "runtime_status"))["pid"] is None
                 models = (await call(session, "list_models"))["models"]
                 assert len(models) == 4

@@ -270,7 +270,7 @@ async def check_dimensions(invoke, until):
 async def check_tasks(session, call, until):
     invoke = partial(call, session)
     tools = {tool.name: tool for tool in (await session.list_tools()).tools}
-    assert len(tools) == 17 and tools["compare_texts"].annotations.readOnlyHint
+    assert len(tools) == 23 and tools["compare_texts"].annotations.readOnlyHint
     params = tools["compare_texts"].inputSchema["properties"]
     assert {"queries", "documents", "texts", "labels", "output_dims", "mask", "span_pairs"} <= set(params)
     assert params["return_vectors"]["default"] is False

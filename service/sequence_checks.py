@@ -366,7 +366,7 @@ def check_dense(client, post):
 
 async def check_sequences(session, call):
     schemas = {t.name: t.inputSchema for t in (await session.list_tools()).tools}
-    assert len(schemas) == 17
+    assert len(schemas) == 23
     for name in ("embed_set", "inspect_sequence_set", "embed_sequence_set", "submit_embedding_job", "embed"):
         schema = schemas[name]
         assert '"maxItems"' not in json.dumps(schema)

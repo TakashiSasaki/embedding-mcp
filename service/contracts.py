@@ -12,6 +12,17 @@ from text_tasks import NAMED_SPAN, TASK, format_text
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_LOCK = json.loads((ROOT / "assets.lock.json").read_text())
 MODEL_IDS = Literal["e5", "minilm", "qwen3", "embeddinggemma2"]
+TOKENIZER_IDS = Literal[
+    "o200k_base", "cl100k_base", "gpt2", "qwen3", "deepseek_v3", "llama3",
+    "gemma3", "mistral_tekken", "xlm_roberta", "bert_base_uncased",
+    "mbert_cased", "mt5", "llm_jp_3",
+]
+TOKENIZER_FAMILIES = Literal[
+    "openai", "gpt2", "qwen", "deepseek", "llama", "gemma",
+    "mistral", "xlm_roberta", "bert", "t5", "llm_jp",
+]
+TOKENIZER_ALGORITHMS = Literal["bpe", "unigram", "wordpiece"]
+VOCAB_MATCH_MODES = Literal["contains", "prefix", "exact"]
 ENCODINGS = Literal["float", "f32_base64"]
 MIME_TYPES = Literal["image/png", "image/jpeg", "audio/wav", "video/mp4"]
 MODALITIES = Literal["text", "image", "audio", "video", "control"]
@@ -45,7 +56,13 @@ MAX_SPAN_PAIRS = 8
 MAX_STATE_ROWS = 2048
 MAX_JOB = 1000
 MAX_PAGE = 32
+MAX_TOKENIZER_COMPARE = 13
+MAX_TOKENIZER_TEXTS = 32
+MAX_DETOKENIZE_IDS = 8192
+MAX_VOCAB_ITEMS = 64
 TEXT = Annotated[str, Field(min_length=1, max_length=MAX_TEXT_BYTES)]
+TOKENIZER_TEXT = Annotated[str, Field(min_length=0, max_length=MAX_TEXT_BYTES)]
+TOKEN_ID = Annotated[StrictInt, Field(ge=0, le=1_000_000)]
 OUTPUT_DIM = Annotated[StrictInt, Field(ge=1, le=1024, description="Leading dimensions to keep, at most the model width.")]
 OUTPUT_DIMS = Annotated[list[OUTPUT_DIM], Field(min_length=1, max_length=MAX_OUTPUT_DIMS)]
 LABELS = Annotated[list[Annotated[str, Field(min_length=1, max_length=128)] | StrictInt],
