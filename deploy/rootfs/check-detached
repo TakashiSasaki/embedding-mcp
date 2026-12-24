@@ -110,6 +110,14 @@ with tempfile.TemporaryDirectory(prefix="emb-root-") as directory:
                 assert len(tok_cmp["results"]) == 13 and len(tok_cmp["ranking_by_tokens"]) == 13
                 vocab_hit = call("inspect_vocab", tokenizer="llm_jp_3", query="東京", limit=5)
                 assert vocab_hit["match_count"] > 0
+                capabilities = call("list_models")["models"]
+                assert {m["id"] for m in capabilities} == {
+                    "e5", "minilm", "qwen3", "embeddinggemma2",
+                    "text-embedding-3-small", "text-embedding-3-large",
+                }
+                for om in ("text-embedding-3-small", "text-embedding-3-large"):
+                    insp = call("inspect_input", model=om, input="offline inspection check", include_tokens=True)
+                    assert insp["backend"] == "openai" and insp["token_count"] == len(insp["tokens"])
                 assert call("runtime_status")["pid"] is None
                 models = json.loads(get("/models.json"))["models"]
                 assert {m["id"] for m in models} == {"e5", "minilm", "qwen3", "embeddinggemma2"}
@@ -128,23 +136,14 @@ with tempfile.TemporaryDirectory(prefix="emb-root-") as directory:
                                pool_span={"match_text": "bank"}, layer_probe_layers=[5, 23])
                 row = summary["items"][0]
                 assert row["cos_vs_native"] > 0.99999 and len(row["layer_probes"]) == 2
-                capabilities = call("list_models")["models"]
-                assert {m["id"] for m in capabilities} == {
-                    "e5", "minilm", "qwen3", "embeddinggemma2",
-                    "text-embedding-3-small", "text-embedding-3-large",
-                }
-                for om in ("text-embedding-3-small", "text-embedding-3-large"):
-                    insp = call("inspect_input", model=om, input="offline inspection check", include_tokens=True)
-                    assert insp["backend"] == "openai" and insp["token_count"] == len(insp["tokens"])
-                assert call("runtime_status")["pid"] is None
-                # Local worker test begins below
                 seq_args = {"model": "embeddinggemma2", "sequences": [["red", "car"], ["red", "toyota"]],
                             "attention": {"scope": "same_parent", "open_layers_0based": [5, 11]}}
                 inspected = call("inspect_sequence_set", **seq_args)
                 packed = call("embed_sequence_set", **seq_args)
                 assert inspected["layout_id"] == packed["layout_id"] and packed["inference_count"] == 1
                 assert packed["pooling"]["unit_sequence_mean"]["dimension"] == 768
-                assert all(m["text_experiments"]["max_async_sweep"] == 128 for m in capabilities)
+                assert all(m["text_experiments"]["max_async_sweep"] == 128 for m in capabilities if m["backend"] == "local_llama_cpp")
+                assert all(m["text_experiments"]["max_async_sweep"] == 0 for m in capabilities if m["backend"] == "openai")
                 group = call("compare_texts", model="embeddinggemma2", output_dims=[768, 128],
                              queries=[{"text": "東京の桜", "task": "search_query"}],
                              documents=[{"text": "上野", "title": "東京", "task": "document"}, "flowers"])
