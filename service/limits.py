@@ -1,5 +1,7 @@
 """Reject oversized arrays at MCP ingress, before SDK coercion and scheduling."""
 
+import copy
+
 from contracts import (
     MAX_ASYNC_SWEEP,
     MAX_BATCH,
@@ -31,7 +33,35 @@ def bounded_arrays(schema):
             bounded_arrays(value)
 
 
+def inline_schema_refs(schema):
+    """Inline local $defs references so clients see nested object properties directly."""
+    defs = schema.get("$defs")
+    if not isinstance(defs, dict):
+        return
+
+    def resolve(node, seen=()):
+        if isinstance(node, list):
+            return [resolve(item, seen) for item in node]
+        if not isinstance(node, dict):
+            return node
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/$defs/"):
+            name = ref[len("#/$defs/"):]
+            if name in defs and name not in seen:
+                resolved = resolve(copy.deepcopy(defs[name]), seen + (name,))
+                extra = {k: resolve(v, seen) for k, v in node.items() if k != "$ref"}
+                if isinstance(resolved, dict) and extra:
+                    resolved = {**resolved, **extra}
+                return resolved
+        return {k: resolve(v, seen) for k, v in node.items()}
+
+    inlined = {k: resolve(v) for k, v in schema.items() if k != "$defs"}
+    schema.clear()
+    schema.update(inlined)
+
+
 def protect_schema(tool):
+    inline_schema_refs(tool.parameters)
     bounded_arrays(tool.parameters)
     if tool.name == "embed_set":
         tool.parameters.update({

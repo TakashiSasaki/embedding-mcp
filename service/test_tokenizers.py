@@ -35,18 +35,31 @@ class TokenizerEngineTests(unittest.TestCase):
         cls.registry = TokenizerRegistry(ROOT / ".assets")
 
     def test_list_all_thirteen_tokenizers(self):
-        listing = self.registry.list_tokenizers()["tokenizers"]
+        fresh = TokenizerRegistry(ROOT / ".assets")
+        listing = fresh.list_tokenizers()["tokenizers"]
         self.assertEqual(len(listing), 13)
         self.assertEqual({item["id"] for item in listing}, set(TOKENIZER_SPECS))
+        by_id = {item["id"]: item for item in listing}
+        self.assertEqual(by_id["cl100k_base"]["embedding_model_ids"], ["text-embedding-3-small", "text-embedding-3-large"])
+        self.assertEqual(by_id["qwen3"]["embedding_model_ids"], ["qwen3"])
+        self.assertEqual(by_id["gemma3"]["embedding_model_ids"], ["embeddinggemma2"])
+        self.assertEqual(by_id["xlm_roberta"]["embedding_model_ids"], ["e5", "minilm"])
         for item in listing:
             self.assertTrue(item["assets_present"], f"Missing asset for {item['id']}")
             self.assertIsInstance(item["vocab_size"], int)
             self.assertGreater(item["vocab_size"], 10000)
+            self.assertFalse(item["loaded"])
+            self.assertIsInstance(item["special_tokens"], dict)
+            self.assertGreater(len(item["special_tokens"]), 0)
 
-        filtered = self.registry.list_tokenizers(family="openai")["tokenizers"]
+        filtered = fresh.list_tokenizers(family="openai")["tokenizers"]
         self.assertEqual({item["id"] for item in filtered}, {"o200k_base", "cl100k_base"})
-        wp = self.registry.list_tokenizers(algorithm="wordpiece")["tokenizers"]
+        wp = fresh.list_tokenizers(algorithm="wordpiece")["tokenizers"]
         self.assertEqual({item["id"] for item in wp}, {"bert_base_uncased", "mbert_cased"})
+
+        # Loaded special_tokens matches static pre-load special_tokens
+        loaded_cl100k = fresh.get("cl100k_base").special_tokens_summary()
+        self.assertEqual(loaded_cl100k, by_id["cl100k_base"]["special_tokens"])
 
     def test_all_tokenizers_load_and_encode_decode(self):
         sample = "東京の桜は春に満開になる。Hello, world! 🚀 def f(x): return x + 1"
@@ -59,6 +72,7 @@ class TokenizerEngineTests(unittest.TestCase):
             self.assertEqual(len(res["offsets"]), res["token_count"])
             self.assertEqual(len(res["special_token_mask"]), res["token_count"])
             self.assertEqual(len(res["bytes_hex"]), res["token_count"])
+            self.assertEqual(len(res["byte_spans"]), res["token_count"])
             self.assertEqual(res["char_count"], len(sample))
             self.assertEqual(res["utf8_byte_count"], len(sample.encode("utf-8")))
             detok = self.registry.detokenize(tid, res["token_ids"], include_per_token=True)
@@ -86,10 +100,14 @@ class TokenizerEngineTests(unittest.TestCase):
         self.assertTrue(gpt2["roundtrip_exact"])
         self.assertEqual(self.registry.detokenize("gpt2", gpt2["token_ids"])["text"], jp)
 
-        o200k = self.registry.tokenize("o200k_base", "桜餅", include_tokens=True, include_offsets=True, include_bytes=True)
-        self.assertEqual(len(o200k["byte_spans"]), o200k["token_count"])
-        self.assertEqual(o200k["byte_spans"][-1][1], len("桜餅".encode("utf-8")))
-        self.assertTrue(o200k["roundtrip_exact"])
+        for tid in ("o200k_base", "gpt2", "qwen3"):
+            enc = self.registry.tokenize(tid, "桜餅", include_tokens=True, include_offsets=True, include_bytes=True)
+            self.assertEqual(len(enc["byte_spans"]), enc["token_count"])
+            self.assertEqual(enc["byte_spans"][0][0], 0)
+            self.assertEqual(enc["byte_spans"][-1][1], len("桜餅".encode("utf-8")))
+            for prev, nxt in zip(enc["byte_spans"], enc["byte_spans"][1:]):
+                self.assertEqual(prev[1], nxt[0])
+            self.assertTrue(enc["roundtrip_exact"])
 
     def test_special_tokens_literal_protection(self):
         for tid, literal in (
@@ -239,6 +257,17 @@ class TokenizerMcpEndpointTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(
                         {"list_tokenizers", "tokenize", "detokenize", "compare_tokenizers", "inspect_vocab"} <= names
                     )
+                    by_name = {t["name"]: t for t in tools}
+                    for tool in tools:
+                        raw_schema = json.dumps(tool["inputSchema"])
+                        self.assertNotIn("$defs", tool["inputSchema"], tool["name"])
+                        self.assertNotIn("$ref", raw_schema, tool["name"])
+                    for sweep_tool in ("embed_mask_sweep", "start_mask_sweep_job"):
+                        enum = by_name[sweep_tool]["inputSchema"]["properties"]["model"]["enum"]
+                        self.assertEqual(set(enum), {"e5", "minilm", "qwen3", "embeddinggemma2"})
+                    embed_props = by_name["embed"]["inputSchema"]["properties"]
+                    self.assertIn("anyOf", embed_props["input"])
+                    self.assertTrue(any("properties" in branch for branch in embed_props["input"]["anyOf"] if isinstance(branch, dict)))
 
                     logged = []
                     with patch.object(main.logger, "info", side_effect=lambda fmt, payload: logged.append(json.loads(payload))):

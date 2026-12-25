@@ -30,7 +30,7 @@ from starlette.routing import Route
 import uvicorn
 
 from contracts import (
-    AttentionMask, BatchItem, ComparisonInputs, EmbeddingItem, Failure, Input, NamedMask, ROOT, Span, SpanPairs, SyncItem,
+    AttentionMask, BatchItem, ComparisonInputs, EmbeddingItem, Failure, Input, LOCAL_MODEL_IDS, NamedMask, ROOT, Span, SpanPairs, SyncItem,
     TextInput, LABELS, MAX_COMPARE_ITEMS, MAX_DETOKENIZE_IDS, MAX_OUTPUT_DIMS, MAX_TOKENIZER_COMPARE,
     MAX_TOKENIZER_TEXTS, MAX_VOCAB_ITEMS, OUTPUT_DIM, OUTPUT_DIMS,
     canonical, check_count, digest, encode_f32, experiment_items, is_openai_model, normalized_item, render_embedding,
@@ -480,7 +480,7 @@ def create_app(scheduler, port, token, download_key=None):
                   "Use return_vectors=false for cos_vs_native and cos_vs_refs. "
                   "Set apply_mask_to_refs for symmetric preset comparisons without rules or layout_id.")
         async def sweep(
-            model: MODEL_IDS, input: TextInput,
+            model: LOCAL_MODEL_IDS, input: TextInput,
             masks: Annotated[list[NamedMask], Field(min_length=1, max_length=limit)],
             encoding: ENCODINGS = "float", pool_span: Span | None = None,
             return_token_states_span: Span | None = None, attention_stats: StrictBool = False,

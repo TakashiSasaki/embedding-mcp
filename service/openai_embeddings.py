@@ -19,6 +19,7 @@ from contracts import (
     MODELS,
     Failure,
     MAX_TEXT_BYTES,
+    check_openai_capabilities,
     digest,
     encode_f32,
 )
@@ -29,19 +30,6 @@ DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 OPENAI_TOKENIZER_ID = "cl100k_base"
 MAX_RETRIES = 2
 MAX_CONCURRENCY = 4
-OPENAI_WHITEBOX_OPTIONS = (
-    "pool_span",
-    "return_token_states_span",
-    "attention_stats",
-    "span_pairs",
-    "span_pairs_granularity",
-    "pad_gemm_rows",
-    "position_ids",
-    "reset_span_positions",
-    "pooling_override",
-    "layer_probe_layers",
-    "return_layer_vectors",
-)
 logger = logging.getLogger(__name__)
 
 
@@ -120,18 +108,8 @@ def _decode_base64_f32(b64: str, expected_dim: int) -> list[float]:
 
 def validate_openai_item(model: str, item: dict[str, Any]) -> str:
     """Validate text-only input and reject white-box options before calling the API."""
-    if "sequence_set" in item:
-        raise Failure("unsupported_feature", f"{model} does not support sequence sets")
-    mask = item.get("mask")
-    if mask:
-        raise Failure("unsupported_feature", f"{model} does not support attention masks")
-    for option in OPENAI_WHITEBOX_OPTIONS:
-        if item.get(option):
-            raise Failure("unsupported_feature", f"{model} does not support {option}")
+    check_openai_capabilities(model, item)
     parts = item.get("parts") or []
-    for part in parts:
-        if part.get("type") != "text":
-            raise Failure("unsupported_modality", f"{model} only accepts text input")
     text = "".join(part["text"] for part in parts)
     encoded = text.encode("utf-8")
     if not encoded or len(encoded) > MAX_TEXT_BYTES:

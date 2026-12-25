@@ -13,7 +13,7 @@ from tiktoken.load import load_tiktoken_bpe
 from tiktoken_ext import openai_public
 from tokenizers import Tokenizer
 
-from contracts import ASSET_LOCK, Failure, MAX_TEXT_BYTES
+from contracts import ASSET_LOCK, Failure, MAX_TEXT_BYTES, MODEL_TOKENIZERS
 
 BYTE_TOKEN_RE = re.compile(r"^<0x([0-9A-Fa-f]{2})>$")
 MAX_CACHE_SIZE = 6
@@ -54,6 +54,15 @@ def _utf8_byte_to_char_maps(text: str) -> tuple[list[int], list[int]]:
     starts.append(len(text))
     ends.append(len(text))
     return starts, ends
+
+
+def _char_to_byte_offsets(text: str) -> list[int]:
+    offsets = [0]
+    pos = 0
+    for ch in text:
+        pos += len(ch.encode("utf-8"))
+        offsets.append(pos)
+    return offsets
 
 
 def _check_text_utf8_size(text: str, field: str = "text") -> bytes:
@@ -268,6 +277,27 @@ TOKENIZER_SPECS: dict[str, TokenizerSpec] = {
             unk_token="<unk>",
         ),
     )
+}
+
+
+def _embedding_models_for_tokenizer(tokenizer_id: str) -> tuple[str, ...]:
+    return tuple(model_id for model_id, tid in MODEL_TOKENIZERS.items() if tid == tokenizer_id)
+
+
+STATIC_SPECIAL_TOKENS: dict[str, dict[str, int]] = {
+    "o200k_base": {"<|endoftext|>": 199999, "<|endofprompt|>": 200018},
+    "cl100k_base": {"<|endoftext|>": 100257, "<|fim_prefix|>": 100258, "<|fim_middle|>": 100259, "<|fim_suffix|>": 100260, "<|endofprompt|>": 100276},
+    "gpt2": {"<|endoftext|>": 50256},
+    "qwen3": {"<|endoftext|>": 151643, "<|im_start|>": 151644, "<|im_end|>": 151645, "<|object_ref_start|>": 151646, "<|object_ref_end|>": 151647, "<|box_start|>": 151648, "<|box_end|>": 151649, "<|quad_start|>": 151650, "<|quad_end|>": 151651, "<|vision_start|>": 151652, "<|vision_end|>": 151653, "<|vision_pad|>": 151654, "<|image_pad|>": 151655, "<|video_pad|>": 151656},
+    "deepseek_v3": {"<｜begin▁of▁sentence｜>": 0, "<｜end▁of▁sentence｜>": 1, "<｜▁pad▁｜>": 2, "<|EOT|>": 128805},
+    "llama3": {"<|begin_of_text|>": 128000, "<|end_of_text|>": 128001, "<|start_header_id|>": 128006, "<|end_header_id|>": 128007, "<|eot_id|>": 128009},
+    "gemma3": {"<pad>": 0, "<eos>": 1, "<bos>": 2, "<unk>": 3, "<start_of_turn>": 105, "<end_of_turn>": 106, "<start_of_image>": 255999, "<end_of_image>": 256000, "<image_soft_token>": 262144},
+    "mistral_tekken": {"<unk>": 0, "<s>": 1, "</s>": 2, "[INST]": 3, "[/INST]": 4, "[AVAILABLE_TOOLS]": 5, "[/AVAILABLE_TOOLS]": 6, "[TOOL_RESULTS]": 7, "[/TOOL_RESULTS]": 8, "[TOOL_CALLS]": 9, "<pad>": 10, "[PREFIX]": 11, "[MIDDLE]": 12, "[SUFFIX]": 13, "<SPECIAL_14>": 14, "<SPECIAL_15>": 15},
+    "xlm_roberta": {"<s>": 0, "<pad>": 1, "</s>": 2, "<unk>": 3, "<mask>": 250001},
+    "bert_base_uncased": {"[PAD]": 0, "[UNK]": 100, "[CLS]": 101, "[SEP]": 102, "[MASK]": 103},
+    "mbert_cased": {"[PAD]": 0, "[UNK]": 100, "[CLS]": 101, "[SEP]": 102, "[MASK]": 103},
+    "mt5": {"<pad>": 0, "</s>": 1, "<s>": 2, "<unk>": 3},
+    "llm_jp_3": {"<unk>": 0, "<s>": 1, "</s>": 2, "<MASK|LLM-jp>": 3, "<PAD|LLM-jp>": 4, "<CLS|LLM-jp>": 5, "<SEP|LLM-jp>": 6, "<EOD|LLM-jp>": 7},
 }
 
 
@@ -621,7 +651,7 @@ class _HfTokenizerAdapter(_BaseAdapter):
         ]
 
         tokens: list[str] = []
-        bytes_hex: list[str] = []
+        raw_bytes_list: list[bytes] = []
         utf8_split_count = 0
         unk_count = 0
         for tid, raw_tok, is_sp in zip(ids, raw_tokens, special_mask, strict=True):
@@ -632,7 +662,7 @@ class _HfTokenizerAdapter(_BaseAdapter):
                 unk_count += 1
             tokens.append(display)
             if include_bytes:
-                bytes_hex.append(raw_bytes.hex())
+                raw_bytes_list.append(raw_bytes)
 
         decoded = self._tok.decode(ids, skip_special_tokens=add_special_tokens)
         token_count = len(ids)
@@ -657,9 +687,38 @@ class _HfTokenizerAdapter(_BaseAdapter):
         if include_offsets:
             result["offsets"] = [[s, e] for s, e in enc.offsets]
         if include_bytes:
-            result["bytes_hex"] = bytes_hex
+            result["byte_spans"] = self._compute_byte_spans(text, enc.offsets, raw_bytes_list, special_mask, byte_count)
+            result["bytes_hex"] = [raw.hex() for raw in raw_bytes_list]
             result["raw_tokens"] = raw_tokens
         return result
+
+    def _compute_byte_spans(
+        self,
+        text: str,
+        offsets: list[tuple[int, int]],
+        raw_bytes_list: list[bytes],
+        special_mask: list[bool],
+        byte_count: int,
+    ) -> list[list[int]]:
+        char_to_byte = _char_to_byte_offsets(text)
+        if self.spec.piece_encoding == "byte_level":
+            content_bytes = sum(
+                len(raw)
+                for raw, (s, e), is_sp in zip(raw_bytes_list, offsets, special_mask, strict=True)
+                if not (is_sp and s == e)
+            )
+            if content_bytes == byte_count:
+                byte_spans: list[list[int]] = []
+                pos = 0
+                for raw, (s, e), is_sp in zip(raw_bytes_list, offsets, special_mask, strict=True):
+                    if is_sp and s == e:
+                        byte_spans.append([char_to_byte[s], char_to_byte[e]])
+                    else:
+                        end = min(pos + len(raw), byte_count)
+                        byte_spans.append([pos, end])
+                        pos = end
+                return byte_spans
+        return [[char_to_byte[s], char_to_byte[e]] for s, e in offsets]
 
     def decode_ids(self, token_ids: list[int], *, skip_special_tokens: bool, include_per_token: bool) -> dict[str, Any]:
         for tid in token_ids:
@@ -807,7 +866,7 @@ class TokenizerRegistry:
                 "piece_encoding": spec.piece_encoding,
                 "source_repo": spec.source_repo,
                 "representative_models": list(spec.representative_models),
-                "embedding_model_ids": list(spec.embedding_model_ids),
+                "embedding_model_ids": list(_embedding_models_for_tokenizer(tid)),
                 "adds_special_tokens_by_default": spec.adds_special_tokens_by_default,
                 "unk_token": spec.unk_token,
                 "asset_bytes": entry["bytes"],
@@ -815,7 +874,7 @@ class TokenizerRegistry:
                 "assets_present": path.is_file(),
                 "loaded": adapter is not None,
                 "vocab_size": spec.vocab_size,
-                "special_tokens": adapter.special_tokens_summary() if adapter is not None else None,
+                "special_tokens": adapter.special_tokens_summary() if adapter is not None else dict(STATIC_SPECIAL_TOKENS.get(tid, {})),
             }
             if spec.notes:
                 row["notes"] = spec.notes

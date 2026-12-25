@@ -9,7 +9,7 @@ import unittest
 
 import httpx
 
-from contracts import Failure, MODELS, ROOT, TaskText, encode_f32, normalized_item, render_embedding
+from contracts import Failure, MODELS, ROOT, TaskText, encode_f32, experiment_items, normalized_item, render_embedding
 from openai_embeddings import OpenAIEmbeddingClient, load_openai_api_key
 from runtime import Scheduler
 from similarity import compare, truncate
@@ -176,6 +176,18 @@ class OpenAIEmbeddingsClientTests(unittest.IsolatedAsyncioTestCase):
         item = normalized_item("text-embedding-3-small", "hello")
         res = (await client.embed_items("text-embedding-3-small", [item], 1e12))[0]
         self.assertEqual(res["error"]["code"], "model_unavailable")
+
+    def test_whitebox_option_priority_over_cross_parameter_validation(self):
+        cases = [
+            {"return_layer_vectors": True},
+            {"span_pairs_granularity": "layer"},
+            {"position_ids": [0], "reset_span_positions": [0, 1]},
+            {"return_token_states_span": [0, 5000]},
+        ]
+        for kwargs in cases:
+            with self.assertRaises(Failure) as ctx:
+                experiment_items("text-embedding-3-small", ["hello"], **kwargs)
+            self.assertEqual(ctx.exception.info["code"], "unsupported_feature", kwargs)
 
 
 if __name__ == "__main__":

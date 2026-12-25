@@ -12,8 +12,30 @@ from text_tasks import NAMED_SPAN, TASK, format_text
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_LOCK = json.loads((ROOT / "assets.lock.json").read_text())
 MODEL_IDS = Literal["e5", "minilm", "qwen3", "embeddinggemma2", "text-embedding-3-small", "text-embedding-3-large"]
+LOCAL_MODEL_IDS = Literal["e5", "minilm", "qwen3", "embeddinggemma2"]
 OPENAI_MODELS = ("text-embedding-3-small", "text-embedding-3-large")
 LOCAL_MODELS = ("e5", "minilm", "qwen3", "embeddinggemma2")
+MODEL_TOKENIZERS = {
+    "e5": "xlm_roberta",
+    "minilm": "xlm_roberta",
+    "qwen3": "qwen3",
+    "embeddinggemma2": "gemma3",
+    "text-embedding-3-small": "cl100k_base",
+    "text-embedding-3-large": "cl100k_base",
+}
+OPENAI_WHITEBOX_OPTIONS = (
+    "pool_span",
+    "return_token_states_span",
+    "attention_stats",
+    "span_pairs",
+    "span_pairs_granularity",
+    "pad_gemm_rows",
+    "position_ids",
+    "reset_span_positions",
+    "pooling_override",
+    "layer_probe_layers",
+    "return_layer_vectors",
+)
 TOKENIZER_IDS = Literal[
     "o200k_base", "cl100k_base", "gpt2", "qwen3", "deepseek_v3", "llama3",
     "gemma3", "mistral_tekken", "xlm_roberta", "bert_base_uncased",
@@ -92,6 +114,20 @@ MODELS = {
 
 def is_openai_model(model: str) -> bool:
     return model in OPENAI_MODELS
+
+
+def check_openai_capabilities(model: str, item: dict) -> None:
+    """Reject white-box options, masks, sequence sets, and non-text parts for OpenAI models."""
+    if "sequence_set" in item:
+        raise Failure("unsupported_feature", f"{model} does not support sequence sets")
+    if item.get("mask"):
+        raise Failure("unsupported_feature", f"{model} does not support attention masks")
+    for option in OPENAI_WHITEBOX_OPTIONS:
+        if item.get(option):
+            raise Failure("unsupported_feature", f"{model} does not support {option}")
+    for part in item.get("parts") or []:
+        if part.get("type") != "text":
+            raise Failure("unsupported_modality", f"{model} only accepts text input")
 
 MEDIA_KINDS = {"image/png": "image", "image/jpeg": "image", "audio/wav": "audio", "video/mp4": "video"}
 
@@ -412,6 +448,8 @@ def experiment_items(model, inputs, *, mask=None, output_dim=None, **defaults):
             if key == "span_pairs":
                 value = [pair.model_dump() for pair in value]
             prepared[key] = value
+        if is_openai_model(model):
+            check_openai_capabilities(model, prepared)
         pairs = prepared.get("span_pairs", [])
         if (isinstance(item, TextOptions) and "span_pairs" in item.model_fields_set and not pairs
                 and "span_pairs_granularity" not in item.model_fields_set):

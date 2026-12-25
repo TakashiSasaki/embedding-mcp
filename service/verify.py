@@ -18,7 +18,7 @@ import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
-from contracts import MODELS, ROOT, digest, normalized_item
+from contracts import LOCAL_MODELS, MODELS, ROOT, digest, normalized_item
 from experiment_checks import check_text_experiments
 from head_checks import check_heads, check_isolation
 from mechanism_checks import check_mechanisms
@@ -384,6 +384,8 @@ async def service_checks(assets, release, items):
                     assert "model" in schema["required"] and "default" not in model_schema
                     if name.endswith("_sequence_set"):
                         assert model_schema["const"] == "embeddinggemma2"
+                    elif name in ("embed_mask_sweep", "start_mask_sweep_job"):
+                        assert set(model_schema["enum"]) == set(LOCAL_MODELS)
                     else:
                         assert set(model_schema["enum"]) == model_ids
                     await call(session, name, error="model", **arguments)
