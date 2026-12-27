@@ -41,7 +41,15 @@ from contracts import (
     TOKENIZER_IDS, TOKENIZER_TEXT, TOKEN_ID, VOCAB_MATCH_MODES,
 )
 from limits import check_arguments, protect_schema
-from openai_embeddings import DEFAULT_OPENAI_BASE_URL, OPENAI_TOKENIZER_ID, OpenAIEmbeddingClient, validate_openai_item
+from openai_embeddings import (
+    DEFAULT_OPENAI_BASE_URL,
+    DEFAULT_OPENAI_CACHE_MAX_BYTES,
+    DEFAULT_OPENAI_CACHE_MAX_ENTRIES,
+    OPENAI_TOKENIZER_ID,
+    OpenAIEmbeddingCache,
+    OpenAIEmbeddingClient,
+    validate_openai_item,
+)
 from runtime import CallTimings, DEFAULT_SYNC_TIMEOUT, Scheduler, Worker, asset_entry, current_call_timings
 import sequence_sets as seq
 from similarity import compare
@@ -51,7 +59,7 @@ from sweeps import DEFAULT_SWEEP_TTL, Sweep
 from tokenizers_engine import TOKENIZER_SPECS, TokenizerRegistry
 
 PUBLIC_HOST = "embedding-mcp.moukaeritai.work"
-SERVICE_VERSION = "0.9.0"
+SERVICE_VERSION = "0.10.0"
 CADDY_REQUEST_ID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 JOB_ID_PATTERN = re.compile(r"^[a-f0-9]{32}$")
 VALID_ENCODINGS = ("float", "f32_base64")
@@ -304,7 +312,8 @@ def create_app(scheduler, port, token, download_key=None):
             "Register media before passing its ID. Use durable jobs for hundreds of inputs, "
             "and prefer embedding_job_download_url for bulk retrieval outside LLM context. "
             "For standalone tokenizer experiments across widely used LLMs and encoders without loading GGUF weights, "
-            "call list_tokenizers, tokenize, detokenize, compare_tokenizers, and inspect_vocab."
+            "call list_tokenizers, tokenize, detokenize, compare_tokenizers, and inspect_vocab. "
+            "OpenAI embeddings are cached automatically by model, endpoint, and formatted input; pass use_cache=false to bypass and refresh."
         ),
         stateless_http=True, json_response=True, max_request_body_size=8 * 1024 * 1024,
         transport_security=security,
@@ -356,6 +365,7 @@ def create_app(scheduler, port, token, download_key=None):
                         "position_ids": False,
                         "tokenizer": OPENAI_TOKENIZER_ID,
                         "inspect_offline": True,
+                        "cache_enabled": openai_client.cache.enabled,
                     },
                 })
                 continue
@@ -416,9 +426,10 @@ def create_app(scheduler, port, token, download_key=None):
                     reset_span_positions: Span | None = None, pooling_override: POOLING | None = None,
                     layer_probe_layers: PROBE_LAYERS | None = None,
                     return_layer_vectors: StrictBool = False, span_pairs_granularity: GRANULARITY = "head",
-                    pad_gemm_rows: StrictBool = False, output_dim: OUTPUT_DIM | None = None) -> dict[str, Any]:
-        """Embed raw text or {text,task,title}. output_dim slices the leading coordinates before L2 normalization. Use named spans in pool_span, span_pairs or masks. attention_stats adds per-head observations."""
-        items = call(experiment_items, model, [input], mask=mask, output_dim=output_dim,
+                    pad_gemm_rows: StrictBool = False, output_dim: OUTPUT_DIM | None = None,
+                    use_cache: StrictBool = True) -> dict[str, Any]:
+        """Embed raw text or {text,task,title}. output_dim slices the leading coordinates before L2 normalization. Use named spans in pool_span, span_pairs or masks. attention_stats adds per-head observations. OpenAI models reuse cached full-width vectors unless use_cache=false."""
+        items = call(experiment_items, model, [input], mask=mask, output_dim=output_dim, use_cache=use_cache,
                      pool_span=pool_span, return_token_states_span=return_token_states_span,
                      attention_stats=attention_stats, span_pairs=span_pairs, position_ids=position_ids,
                      reset_span_positions=reset_span_positions, pooling_override=pooling_override,
@@ -435,9 +446,10 @@ def create_app(scheduler, port, token, download_key=None):
                           reset_span_positions: Span | None = None, pooling_override: POOLING | None = None,
                           layer_probe_layers: PROBE_LAYERS | None = None,
                           return_layer_vectors: StrictBool = False, span_pairs_granularity: GRANULARITY = "head",
-                          pad_gemm_rows: StrictBool = False, output_dim: OUTPUT_DIM | None = None) -> dict[str, Any]:
-        """Embed up to 16 inputs, optionally truncated to output_dim. Use {input, mask, ...} for per-item overrides. Check item errors."""
-        items = call(experiment_items, model, inputs, mask=mask, output_dim=output_dim,
+                          pad_gemm_rows: StrictBool = False, output_dim: OUTPUT_DIM | None = None,
+                          use_cache: StrictBool = True) -> dict[str, Any]:
+        """Embed up to 16 inputs, optionally truncated to output_dim. Use {input, mask, ...} for per-item overrides. Check item errors. OpenAI models reuse cached vectors unless use_cache=false."""
+        items = call(experiment_items, model, inputs, mask=mask, output_dim=output_dim, use_cache=use_cache,
                      pool_span=pool_span, return_token_states_span=return_token_states_span,
                      attention_stats=attention_stats, span_pairs=span_pairs, position_ids=position_ids,
                      reset_span_positions=reset_span_positions, pooling_override=pooling_override,
@@ -454,16 +466,16 @@ def create_app(scheduler, port, token, download_key=None):
         pool_span: Span | None = None, pooling_override: POOLING | None = None, attention_stats: StrictBool = False,
         span_pairs: SpanPairs | None = None, span_pairs_granularity: GRANULARITY = "head",
         position_ids: POSITIONS | None = None, reset_span_positions: Span | None = None,
-        pad_gemm_rows: StrictBool = False,
+        pad_gemm_rows: StrictBool = False, use_cache: StrictBool = True,
     ) -> dict[str, Any]:
-        """Compare queries x documents (0-based rankings and top1_margin) OR texts (optional labels). Up to 32 total. Raw strings have no prefix. Use {text,task,title} or {input,mask,...}. results contains a cosine similarity_matrix per dimension, without vectors by default."""
+        """Compare queries x documents (0-based rankings and top1_margin) OR texts (optional labels). Up to 32 total. Raw strings have no prefix. Use {text,task,title} or {input,mask,...}. results contains a cosine similarity_matrix per dimension, without vectors by default. OpenAI models reuse cached vectors unless use_cache=false."""
         try:
             return await compare(scheduler, model, queries=queries, documents=documents, texts=texts,
                                  labels=labels, output_dims=output_dims, return_vectors=return_vectors, mask=mask,
                                  pool_span=pool_span, pooling_override=pooling_override, attention_stats=attention_stats,
                                  span_pairs=span_pairs, span_pairs_granularity=span_pairs_granularity,
                                  position_ids=position_ids, reset_span_positions=reset_span_positions,
-                                 pad_gemm_rows=pad_gemm_rows)
+                                 pad_gemm_rows=pad_gemm_rows, use_cache=use_cache)
         except Failure as exc:
             fail_tool(exc.info)
 
@@ -527,16 +539,25 @@ def create_app(scheduler, port, token, download_key=None):
         encoding: ENCODINGS = "float",
         allow_chunking: StrictBool = False,
         expected_input_count: Annotated[StrictInt, Field(ge=1)] | None = None,
+        use_cache: StrictBool = True,
     ) -> dict[str, Any]:
-        """Independent L2-normalized mean of unique texts. Limit 16 inputs, or 256 with allow_chunking. Set expected_input_count before deduplication to detect truncation."""
+        """Independent L2-normalized mean of unique texts. Limit 16 inputs, or 256 with allow_chunking. Set expected_input_count before deduplication to detect truncation. OpenAI models reuse cached vectors unless use_cache=false."""
         call(check_count, "inputs", len(inputs), MAX_SET_INPUTS if allow_chunking else MAX_BATCH, expected_input_count)
         members = sorted(set(inputs))
         items = [call(normalized_item, model, member) for member in members]
+        if is_openai_model(model) and not use_cache:
+            for item in items:
+                item["use_cache"] = False
         deadline = asyncio.get_running_loop().time() + scheduler.sync_timeout
         vectors = []
+        cache_hits = 0
         for i in range(0, len(items), MAX_BATCH):
             results = await scheduler.interactive(model, items[i:i + MAX_BATCH], deadline=deadline)
-            vectors.extend(render_embedding(checked(r), "float")["embedding"] for r in results)
+            for r in results:
+                resolved = checked(r)
+                if resolved.get("cached") is True:
+                    cache_hits += 1
+                vectors.append(render_embedding(resolved, "float")["embedding"])
         # Use all unit vectors once, without renormalizing individual chunks.
         mean = [math.fsum(values) / len(vectors) for values in zip(*vectors, strict=True)]
         norm = math.sqrt(math.fsum(value * value for value in mean))
@@ -544,11 +565,14 @@ def create_app(scheduler, port, token, download_key=None):
             fail_tool(Failure("compute_error", "The mean embedding has zero norm").info)
         vector = [value / norm for value in mean]
         identity = openai_client.identity(model) if is_openai_model(model) else worker.identity(model, False)
+        extra = ({"cache_hits": cache_hits, "api_inference_count": len(members) - cache_hits}
+                 if is_openai_model(model) else {})
         return render_embedding({
             **identity,
             "aggregation": "mean_l2", "member_count": len(members), "set_id": digest(members),
             "input_count": len(inputs), "chunk_count": math.ceil(len(members) / MAX_BATCH),
             "inference_count": len(members),
+            **extra,
             "dimension": len(vector), "encoding": "f32_base64", "embedding": encode_f32(vector),
         }, encoding)
 
@@ -589,8 +613,9 @@ def create_app(scheduler, port, token, download_key=None):
         inputs: Annotated[list[BatchItem | seq.SequenceSet], Field(min_length=1, max_length=MAX_JOB)],
         idempotency_key: Annotated[str, Field(pattern=r"^[A-Za-z0-9._:-]{1,128}$")],
         encoding: ENCODINGS = "f32_base64",
+        use_cache: StrictBool = True,
     ) -> dict[str, Any]:
-        """Persist up to 1,000 items including embeddinggemma2 sequence sets and probes. Replay the same key and input to recover the job ID."""
+        """Persist up to 1,000 items including embeddinggemma2 sequence sets and probes. Replay the same key and input to recover the job ID. OpenAI models reuse cached vectors unless use_cache=false."""
         has_sets = any(isinstance(item, seq.SequenceSet) for item in inputs)
         if has_sets and model != seq.MODEL:
             fail_tool(Failure("invalid_input", "Sequence sets require embeddinggemma2").info)
@@ -602,6 +627,8 @@ def create_app(scheduler, port, token, download_key=None):
         if is_openai_model(model):
             for entry in items:
                 call(validate_openai_item, model, entry)
+                if not use_cache:
+                    entry["use_cache"] = False
             identity = openai_client.identity(model)
         else:
             media = model == "embeddinggemma2" and any(part["type"] != "text" for item in items for part in item.get("parts", []))
@@ -893,10 +920,17 @@ async def serve(args):
     with lock_state(args.state_dir):
         worker = Worker(args.worker, args.assets, args.runtime_dir, args.threads, args.idle_seconds, args.min_available_mib)
         tokenizer_registry = TokenizerRegistry(args.assets)
+        openai_cache = OpenAIEmbeddingCache(
+            args.state_dir / "openai_cache.sqlite3",
+            max_entries=args.openai_cache_max_entries,
+            max_bytes=args.openai_cache_max_bytes,
+            ttl_seconds=args.openai_cache_ttl_seconds,
+        )
         openai_client = OpenAIEmbeddingClient(
             tokenizer_registry,
             env_file=args.openai_env_file,
             base_url=args.openai_base_url,
+            cache=openai_cache,
         )
         storage = Storage(args.state_dir / "embeddings.sqlite3", args.job_ttl_seconds)
         try:
@@ -927,6 +961,7 @@ async def serve(args):
                     signal.signal(signal.SIGTERM, previous)
         finally:
             storage.close()
+            openai_cache.close()
 
 
 def main():
@@ -956,6 +991,15 @@ def main():
                         help="Private env file (mode 0600) from which only OPENAI_API_KEY is read")
     parser.add_argument("--openai-base-url", type=str, default=os.environ.get("EMBED_MCP_OPENAI_BASE_URL", DEFAULT_OPENAI_BASE_URL),
                         help="OpenAI Embeddings API base URL (default https://api.openai.com/v1)")
+    parser.add_argument("--openai-cache-max-entries", type=int,
+                        default=os.environ.get("EMBED_MCP_OPENAI_CACHE_MAX_ENTRIES", str(DEFAULT_OPENAI_CACHE_MAX_ENTRIES)),
+                        help="Maximum cached OpenAI embeddings (0 disables cache, default 32768)")
+    parser.add_argument("--openai-cache-max-bytes", type=int,
+                        default=os.environ.get("EMBED_MCP_OPENAI_CACHE_MAX_BYTES", str(DEFAULT_OPENAI_CACHE_MAX_BYTES)),
+                        help="Maximum total vector bytes in the OpenAI embedding cache (0 disables cache, default 256 MiB)")
+    parser.add_argument("--openai-cache-ttl-seconds", type=float,
+                        default=os.environ.get("EMBED_MCP_OPENAI_CACHE_TTL_SECONDS", "0"),
+                        help="Optional TTL in seconds for cached OpenAI embeddings (0 disables time expiry)")
     parser.add_argument("--version", action="store_true")
     args = parser.parse_args()
     if args.version:
@@ -964,8 +1008,10 @@ def main():
         return
     if (not 1 <= args.port <= 65535 or not 1 <= args.threads <= 4 or not 1 <= args.idle_seconds <= 86400
             or not 1 <= args.sync_timeout_sec <= 3600 or not 1 <= args.sweep_ttl_sec <= 86400
-            or args.min_available_mib < 0 or args.job_ttl_seconds < 1):
-        parser.error("Invalid port, thread count, timeout, idle duration, memory threshold or job retention")
+            or args.min_available_mib < 0 or args.job_ttl_seconds < 1
+            or args.openai_cache_max_entries < 0 or args.openai_cache_max_bytes < 0
+            or not math.isfinite(args.openai_cache_ttl_seconds) or args.openai_cache_ttl_seconds < 0):
+        parser.error("Invalid port, thread count, timeout, idle duration, memory threshold, job retention, or cache settings")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     # Each stateless request ends a transient transport and logs "Terminating session: None".

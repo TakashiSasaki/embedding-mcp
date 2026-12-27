@@ -474,6 +474,9 @@ def token_rows(result):
 ローカル 4 モデルに加えて、`text-embedding-3-small`（1,536 次元 / 8,191 トークン）と `text-embedding-3-large`（3,072 次元 / 8,191 トークン）を利用できます。`~/.config/embedding-mcp/service.env`（権限 `0600`）に `EMBED_MCP_OPENAI_ENV_FILE=/home/ubuntu/.hermes/.env` を指定すると、対象ファイル（`0600` 検証済み）から `OPENAI_API_KEY` のみを読み込みます（他キーは環境へ読み込みません）。
 
 - 対応: `embed`、`embed_batch`、`compare_texts`、`embed_set`、`submit_embedding_job` 系、`inspect_input`（`cl100k_base` で完全オフライン・API 課金なし）。`output_dim` / `output_dims` の切り詰めはローカルで L2 再正規化して行います。
+- キャッシュ: OpenAI 呼び出しのフル次元 float32 ベクトルをホット LRU（最大 1,024 件）＋永続 SQLite（`~/.local/state/embedding-mcp/openai_cache.sqlite3`、権限 `0600`）に自動キャッシュします。キャッシュキーは `(schema_version, backend, base_url, api_model, encoding_format, upstream_params, formatted_text)` の正規化 JSON の SHA-256 で、平文入力や API キーは保存しません。`output_dim` / `output_dims`・`encoding`（`float` / `f32_base64`）・全 5 ツール間で共有し、バッチ内重複排除と同時実行の singleflight 合流を行います。エラー応答はキャッシュしません。
+- 制御と確認: `embed`、`embed_batch`、`compare_texts`、`embed_set`、`submit_embedding_job` の `use_cache: false` でキャッシュ読取をバイパスして最新ベクトルで上書きします（ローカル CPU モデルでは無視されます）。OpenAI の項目応答に `cached`（真偽値）、`compare_texts` / `embed_set` に `cache_hits` と `api_inference_count`、`runtime_status` に `openai_cache`、`list_models` の `text_experiments` に `cache_enabled` を返します。
+- 上限設定（`service.env` / 起動引数、いずれも `0` で該当無効化）: `EMBED_MCP_OPENAI_CACHE_MAX_ENTRIES` / `--openai-cache-max-entries`（既定 `32768`）、`EMBED_MCP_OPENAI_CACHE_MAX_BYTES` / `--openai-cache-max-bytes`（既定 256 MiB）、`EMBED_MCP_OPENAI_CACHE_TTL_SECONDS` / `--openai-cache-ttl-seconds`（既定 `0` = 無期限）。
 - 非対応（`unsupported_feature` / `unsupported_modality` で API 呼び出し前に拒否）: アテンションマスク、スパン/層/ヘッド操作、`embed_mask_sweep`、`start_mask_sweep_job`、`inspect_sequence_set`、`embed_sequence_set`、メディア入力。
 - `raw_norm` は OpenAI API が返さないため `null` です。
 

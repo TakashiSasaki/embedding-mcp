@@ -22,6 +22,7 @@ description: >-
 
 - Do **not** point `embedding-mcp.service`'s `EnvironmentFile=` directly at another agent's `.env`, as that exposes unrelated secrets into the process environment.
 - Instead, set `EMBED_MCP_OPENAI_ENV_FILE=<shared-env-file>` in `<service-env-file>` (`0600`), verify `os.fstat(fd).st_mode & 0o077 == 0`, and extract only the required key via `dotenv_values()`.
+- OpenAI full-width `float32` vectors are cached in `<state-dir>/openai_cache.sqlite3` (`0600`, hashed keys only, no plaintext) with LRU bounds (`EMBED_MCP_OPENAI_CACHE_MAX_ENTRIES`, `EMBED_MCP_OPENAI_CACHE_MAX_BYTES`, `EMBED_MCP_OPENAI_CACHE_TTL_SECONDS`). Any new upstream OpenAI API parameter must be included in `openai_cache_key(..., upstream_params=...)`.
 
 ## 3. Hardcoded Counts & Contract Surfaces
 

@@ -123,6 +123,8 @@ class CallTimings:
     first_started_at: float | None = None
     phase_seconds: dict[str, float] = field(default_factory=dict)
     inference_count: int = 0
+    openai_cache_hits: int = 0
+    openai_cache_misses: int = 0
     active_phase: tuple[str, float] | None = None
 
     @contextmanager
@@ -144,8 +146,12 @@ class CallTimings:
         if self.queued_at is not None:
             start = self.first_started_at if self.first_started_at is not None else now
             seconds["queue_wait"] = start - self.queued_at
-        return {"inference_count": self.inference_count,
-                **{f"{phase}_ms": round(duration * 1000, 3) for phase, duration in seconds.items()}}
+        fields = {"inference_count": self.inference_count,
+                  **{f"{phase}_ms": round(duration * 1000, 3) for phase, duration in seconds.items()}}
+        if self.openai_cache_hits or self.openai_cache_misses:
+            fields["openai_cache_hits"] = self.openai_cache_hits
+            fields["openai_cache_misses"] = self.openai_cache_misses
+        return fields
 
 
 current_call_timings: ContextVar[CallTimings | None] = ContextVar("current_call_timings", default=None)
@@ -461,9 +467,17 @@ class Scheduler:
             else:
                 phase = timings.measure("openai_request") if timings is not None else nullcontext()
                 with phase:
-                    results = await self.openai_client.embed_items(model, items, deadline)
+                    if hasattr(self.openai_client, "embed_items_with_stats"):
+                        results, stats = await self.openai_client.embed_items_with_stats(model, items, deadline)
+                    else:
+                        results = await self.openai_client.embed_items(model, items, deadline)
+                        hits = sum(1 for r in results if r.get("cached") is True)
+                        ok = sum(1 for r in results if "error" not in r)
+                        stats = {"api_inputs": ok - hits, "cache_hits": hits, "cache_misses": ok - hits}
                 if timings is not None:
-                    timings.inference_count += sum(1 for r in results if "error" not in r)
+                    timings.inference_count += stats["api_inputs"]
+                    timings.openai_cache_hits += stats["cache_hits"]
+                    timings.openai_cache_misses += stats["cache_misses"]
             return results
         if background:
             queue = self.background = deque(e for e in self.background if not e.future.done())
@@ -695,8 +709,11 @@ class Scheduler:
 
     def status(self):
         memory = available_mib()
-        return {**self.worker.status(), "mem_available_mib": memory, "memory_pressure": memory < self.worker.min_available_mib,
-                "sync_timeout_sec": self.sync_timeout, "sweep_jobs": self.sweeps.status(),
-                "interactive_queued": sum(not entry.future.done() for entry in self.queue),
-                "active_request_model": self.active_request, "active_job": self.active_job,
-                "job_counts": self.storage.counts(), "scheduler_healthy": self.task is not None and not self.task.done()}
+        result = {**self.worker.status(), "mem_available_mib": memory, "memory_pressure": memory < self.worker.min_available_mib,
+                  "sync_timeout_sec": self.sync_timeout, "sweep_jobs": self.sweeps.status(),
+                  "interactive_queued": sum(not entry.future.done() for entry in self.queue),
+                  "active_request_model": self.active_request, "active_job": self.active_job,
+                  "job_counts": self.storage.counts(), "scheduler_healthy": self.task is not None and not self.task.done()}
+        if self.openai_client is not None and hasattr(self.openai_client, "cache_stats"):
+            result["openai_cache"] = self.openai_client.cache_stats()
+        return result

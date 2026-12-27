@@ -425,7 +425,7 @@ def check_dimensions(model, dims):
     return dims
 
 
-def experiment_items(model, inputs, *, mask=None, output_dim=None, **defaults):
+def experiment_items(model, inputs, *, mask=None, output_dim=None, use_cache=True, **defaults):
     """Apply explicit per-item overrides, including false and null, before validation."""
     if output_dim is not None:
         check_dimensions(model, [output_dim])
@@ -435,6 +435,8 @@ def experiment_items(model, inputs, *, mask=None, output_dim=None, **defaults):
         prepared = normalized_item(model, item, mask=mask)
         if output_dim is not None:
             prepared["output_dim"] = output_dim
+        if is_openai_model(model) and use_cache is False:
+            prepared["use_cache"] = False
         options = defaults
         if isinstance(item, TextOptions):
             options = {**defaults, **{k: getattr(item, k) for k in item.model_fields_set - {"input", "mask"}}}

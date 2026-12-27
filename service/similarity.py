@@ -76,7 +76,7 @@ def score_dimension(vectors, dimension, query_count, labels, return_vectors):
 
 
 async def compare(scheduler, model, *, queries=None, documents=None, texts=None, labels=None,
-                  output_dims=None, return_vectors=False, **defaults):
+                  output_dims=None, return_vectors=False, use_cache=True, **defaults):
     if texts is not None:
         if queries is not None or documents is not None:
             raise Failure("invalid_input", "Choose texts or queries and documents, never both")
@@ -93,7 +93,7 @@ async def compare(scheduler, model, *, queries=None, documents=None, texts=None,
         raise Failure("invalid_input", f"At most {MAX_COMPARE_ITEMS} total inputs per comparison")
     full = MODELS[model]["dimension"]
     dims = check_dimensions(model, [full] if output_dims is None else output_dims)
-    items = experiment_items(model, [entry for group in groups.values() for entry in group], **defaults)
+    items = experiment_items(model, [entry for group in groups.values() for entry in group], use_cache=use_cache, **defaults)
 
     # Duplicates share a forward pass only if formatting boundaries, controls,
     # observations and all interventions agree. Retain their original indices.
@@ -110,6 +110,9 @@ async def compare(scheduler, model, *, queries=None, documents=None, texts=None,
            "full_dimension": full,
            "engine_version": "openai-api" if is_openai_model(model) else scheduler.worker.version,
            "inference_count": len(unique)}
+    if is_openai_model(model):
+        out["cache_hits"] = sum(1 for r in evaluated if r.get("cached") is True)
+        out["api_inference_count"] = sum(1 for r in evaluated if "error" not in r and not r.get("cached"))
     vectors = []
     order = iter(keys)
     for role, group in groups.items():
@@ -120,7 +123,7 @@ async def compare(scheduler, model, *, queries=None, documents=None, texts=None,
                 raise Failure(error["code"], f"{role}[{index}]: {error['message']}", retryable=error["retryable"])
             vectors.append(render_embedding(row, "float")["embedding"])
             out[role].append({k: row[k] for k in ("raw_norm", "token_count", "formatted_text", "resolved_spans",
-                                                  "attention_stats", "pooling", "mask_id", "rule_count", "pad_gemm_rows")
+                                                  "attention_stats", "pooling", "mask_id", "rule_count", "pad_gemm_rows", "cached")
                               if row.get(k) is not None})
     if return_vectors:
         out["encoding"] = "f32_base64"
